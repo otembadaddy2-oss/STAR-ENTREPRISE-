@@ -12,7 +12,7 @@ import { ensureSchema, db, json } from "./_db.mts";
 import { requireAuth } from "./_auth.mts";
 import { randomBytes } from "node:crypto";
 import { chiffrer, dechiffrer, nettoyer } from "./_entreprise.mts";
-import { ALERTE_TEL_DEFAUT, CLES, bibliotheque, deciderEnvoi, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, definirProfilWhatsApp, ecrireReglage, envoyerWhatsApp, etatEnvironnement } from "./_sarah.mts";
+import { ALERTE_TEL_DEFAUT, CLES, bibliotheque, deciderEnvoi, proposerLivraisonLivre, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, definirProfilWhatsApp, ecrireReglage, envoyerWhatsApp, etatEnvironnement } from "./_sarah.mts";
 
 const ORG_STAFF = "star_entreprise";
 const PAUSE_HEURES = () => Number(process.env.SARAH_PAUSE_HEURES) > 0 ? Number(process.env.SARAH_PAUSE_HEURES) : 2;
@@ -180,7 +180,7 @@ export default async (req: Request, _context: Context) => {
   if (action === "commande_statut") {
     const id = Math.round(Number(b.id)); const st = String(b.statut || "");
     if (!id || !["recue", "payee", "confirmee", "livree", "annulee"].includes(st)) return json({ error: "Commande ou statut invalide" }, 400);
-    const o = (((await sql`SELECT o.id, o.filiale, o.statut, o.genre, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash WHERE o.id = ${id}`) as { id: number; filiale: string; statut: string; genre: string; tel_chiffre: string }[])[0]);
+    const o = (((await sql`SELECT o.id, o.tel_hash, o.resume, o.filiale, o.statut, o.genre, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash WHERE o.id = ${id}`) as { id: number; tel_hash: string; resume: string; filiale: string; statut: string; genre: string; tel_chiffre: string }[])[0]);
     if (!o) return json({ error: "Commande introuvable" }, 404);
     if (st === "confirmee" && !nettoyer(b.message, 400)) return json({ error: "Indiquez le jour et l'heure du rendez-vous confirmé" }, 400);
     await sql`UPDATE starvibe_sarah_commandes SET statut = ${st}, maj = now() WHERE id = ${id}`;
@@ -200,7 +200,8 @@ export default async (req: Request, _context: Context) => {
       const th = (((await sql`SELECT tel_hash FROM starvibe_sarah_commandes WHERE id = ${id}`) as { tel_hash: string }[])[0]?.tel_hash) || "";
       if (th) await sql`INSERT INTO starvibe_sarah_msg (tel_hash, role, auteur, texte) VALUES (${th}, 'assistant', 'equipe', ${texte})`;
     }
-    return json({ ok: true, accuse, avertissement: accuse === false ? "Le paiement est enregistré mais l'accusé n'a pas pu être livré (la fenêtre de 24 h après le dernier message du client est peut-être fermée) : écrivez-lui depuis la conversation." : undefined });
+    let livre = 0; if (st === "payee" && o.statut !== "payee" && accuse !== null) livre = await proposerLivraisonLivre(sql as never, await configSarah(sql as never), { id: o.id, tel_hash: o.tel_hash, filiale: o.filiale, resume: o.resume });
+    return json({ ok: true, accuse, livre, avertissement: accuse === false ? "Le paiement est enregistré mais l'accusé n'a pas pu être livré (la fenêtre de 24 h après le dernier message du client est peut-être fermée) : écrivez-lui depuis la conversation." : undefined });
   }
   const tel = nettoyer(b.tel_hash, 64);
   const c = tel ? (((await sql`SELECT * FROM starvibe_sarah_contacts WHERE tel_hash = ${tel}`) as { tel_chiffre: string }[])[0]) : null;

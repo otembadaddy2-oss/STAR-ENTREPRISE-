@@ -414,8 +414,8 @@
     if(st==='confirmee'){msg=prompt('Jour et heure confirmés pour '+o.ref+' (ex. mardi 3 décembre à 10 h, à la clinique) :')||'';if(!msg.trim())return;}
     api('',{action:'commande_statut',id:o.id,statut:st,message:msg}).then(function(x){
       if(!x.ok){note('cmdMsg',x.d.error);return;}
-      note('cmdMsg',(st==='payee'||st==='confirmee')?(x.d.accuse?(st==='payee'?'Paiement enregistré : l\'accusé de réception est parti.':'Rendez-vous confirmé : le client a reçu le message.'):(x.d.avertissement||'Enregistré, mais le message n\'a pas pu être livré : écrivez au client depuis sa conversation.')):'Demande mise à jour.',(st!=='payee'&&st!=='confirmee')||!!x.d.accuse);
-      chargerCmd();
+      note('cmdMsg',(st==='payee'||st==='confirmee')?(x.d.accuse?(st==='payee'?'Paiement enregistré : l\'accusé de réception est parti.'+(x.d.livre?' Le livre est proposé à l\'envoi : validez-le dans « Envois à valider » (ou répondez OUI n sur WhatsApp).':''):'Rendez-vous confirmé : le client a reçu le message.'):(x.d.avertissement||'Enregistré, mais le message n\'a pas pu être livré : écrivez au client depuis sa conversation.')):'Demande mise à jour.',(st!=='payee'&&st!=='confirmee')||!!x.d.accuse);
+      chargerCmd();chargerEnv();
     }).catch(function(e){note('cmdMsg',e.message);});
   }
   $('tabCmdOpen').onclick=function(){filtreCmd='ouvertes';$('tabCmdOpen').className='btn act';$('tabCmdAll').className='btn sec';chargerCmd();};
