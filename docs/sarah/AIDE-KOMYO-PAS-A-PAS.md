@@ -91,4 +91,4 @@ Pas d'insultes, de haine, de harcèlement, de contenu pour adultes, d'arnaques ;
 
 ## 15. Pas encore disponible (ne jamais promettre, aucune date)
 Rediffusion des directs ÉCLAT ; vœu d'anniversaire de Keydou (500 FCFA, voix de Clémence) ; bandeau et post-it BONUS, KOMYO Mboté (médailles et bonus, distinct de STAR MBOTÉ) ; nouveaux connecteurs (ChatGPT, Gmail, Agenda, Drive…) ; les 12 autres hymnes nationaux ; les prochaines séries PIOUPIOU. Réponse type : « C'est en préparation ; nous prévenons les membres dès que c'est ouvert. »
-Contacts : contact@starentreprise.com · WhatsApp +242 06 656 50 50 · formulaire de contact sur l'accueil de KOMYO.
+Contacts : contact@starentreprise.com · service à la clientèle WhatsApp +242 05 597 24 27 (https://wa.me/242055972427) · formulaire de contact sur l'accueil de KOMYO.
