@@ -13,6 +13,10 @@ Règle donnée par Carry OTEMBA (PDG) : **tout contenu public ou publicitaire (a
 
 À ne PAS publier comme « service client » : le **+242 06 656 50 50** (WhatsApp du groupe, Mobile Money, numéro qui reçoit les alertes de l'équipe). À ne plus utiliser : toute adresse Gmail (ex. `contact.starentreprise@gmail.com`, présente sur d'anciennes affiches).
 
+**Décision de Carry du 29 novembre 2026, valable à partir de ce jour** : sur **toutes** les affiches, créations publicitaires, pages de services et de produits, le **+242 06 656 50 50 n'apparaît plus**. Il est remplacé par le **lien direct de Sarah : https://wa.me/242055972427**. Le 06 656 50 50 reste seulement un numéro de **paiement Mobile Money** quand un client doit payer (à décider avec Carry pour les pages de paiement existantes) et le numéro qui reçoit les alertes de l'équipe.
+
+**Discrétion sur le fondateur** : Sarah ne donne jamais la position (pays, ville) de Monsieur Carry OTEMBA ni rien sur sa famille ; elle dit seulement qu'il n'est pas sur place en République du Congo et préfère la discrétion. Aucune affiche ne mentionne où il se trouve ni sa famille.
+
 ## Les deux textes autorisés (à reprendre mot pour mot)
 
 **Avec lien cliquable** (légende de publication, statut, bio) :
@@ -47,3 +51,12 @@ Corrections faites par rapport aux affiches d'origine : ancien numéro « +242 0
 Points non modifiés, à décider par Carry : le texte de l'affiche « Un pays a été choisi » (« Mais c'est pas la seule qui a été sélectionnée mais plusieurs. ») n'est pas en français correct ; il est dans l'image d'origine et nécessite une régénération de l'image.
 
 Script de génération : `tools/fabrique-affiches-contact.js` (Chromium/Playwright ; polices Montserrat et Playfair Display via `@fontsource` ; images de base à fournir).
+
+## Affiches des 21 filiales (dossier `affiches/filiales/`)
+Une affiche par filiale, 1080 × 1350 px (JPEG), numérotées 01 à 21 dans l'ordre du carnet, prêtes à télécharger et à publier une par une (WhatsApp, Facebook, TikTok, statut).
+
+Charte (décidée par Carry le 29 novembre 2026) : couleurs **claires et chaleureuses**, ni sombres ni froides, pas saturées ; typographie simple et classe (Playfair Display pour les titres, Montserrat pour le texte) ; **photos de joie, de bonheur et d'émotion** ; chaque affiche séparée des autres ; bandeau « Désormais plus près de vous » (« Projet en développement » pour STAR BEACH VILLAGE, qui n'est pas ouvert) ; logo officiel ; en bas : « Plus d'infos ? Joignez notre service à la clientèle sur WhatsApp : https://wa.me/242055972427 », puis contact@starentreprise.com et www.starentreprise.com.
+
+Les textes n'utilisent que ce qui est écrit dans les fiches des filiales (`docs/sarah/FILIALES-FICHES-DETAILLEES.md`) : aucun prix, aucune date, aucune promesse. Script : `tools/fabrique-affiches-filiales.js` (Chromium/Playwright ; photos à fournir dans `photos/`).
+
+Photos : Unsplash (licence libre, usage commercial, sans attribution obligatoire). Références : LIBOKÉ `I4xJ-pYlKb4` ; Clinique `AdWkBmVCB9Q` ; STAR VITAL `zQQ6Y5_RtHE` ; STAR IMMO `eBcKjIvXY78` ; P.A.M.E.P `4453DIQWtsQ` ; Galerie Meubles `x3mSC1WnWhc` ; Déco Baby `QYwo037ITqk` ; JET `IExPpjarNfE` ; Beach Village `uyJaWYeLYSw` ; Beauty Wedding `Rnpl4bDDBog` ; CASA `zaX_r3fBdos` ; TRANS `UjrvX1QwWJI` ; EXPRESS `m9cBmbOQCmQ` ; STARCAROS `5OOUed0eWAU` ; CARRY.O `NUFdnD2YP8U` ; CRÉAT `E2vYTaz-JvY` ; CLEANING `oa-VqoInBww` ; P'tits Grimpeurs `dOsUV-T5grA` ; EVENTS `FYq7zbi7iRE` ; ÉNERGIE `_XxvXRdacDo` ; MBOTÉ `R_TY9wsppBM`. Ce sont des images d'illustration : elles ne représentent pas les vrais clients ni les vrais locaux du groupe.

@@ -14,7 +14,7 @@ const SITE = "www.starentreprise.com";
 // logo : emplacement du logo officiel (coordonnées de l'image d'origine) qui recouvre l'ancien logo ; null = pas de logo à remplacer
 const BASES = {
   komyo: { file: "base1.jpg", w: 715, h: 1068, scale: 1.5, cutY: 1000, fade: 45, logo: null, nom: "komyo-creator" },
-  pays: { file: "base2.png", w: 1024, h: 1536, scale: 1, cutY: 1300, fade: 80, logo: { x: 705, y: 1168, s: 300 }, colRow: true, nom: "un-pays-a-ete-choisi" },
+  pays: { file: "base2-corrigee.png", w: 1024, h: 1536, scale: 1, cutY: 1300, fade: 80, logo: { x: 705, y: 1168, s: 300 }, colRow: true, nom: "un-pays-a-ete-choisi" },
   mbote: { file: "base3.png", w: 1254, h: 1254, scale: 1, cutY: 1108, fade: 110, logo: { x: 1008, y: 1000, s: 224 }, nom: "star-mbote" },
 };
 
