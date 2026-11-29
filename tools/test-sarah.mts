@@ -1,6 +1,7 @@
 // Test de bout en bout de Sarah sur WhatsApp : le vrai code serveur contre une vraie base PostgreSQL locale,
 // avec un FAUX service d'IA et un FAUX WhatsApp (Meta) : aucun réseau, aucun coût.
 // Lancer : service postgresql start ; NETLIFY_DB_URL=postgres://postgres:kt@localhost:5432/kt npx tsx tools/test-sarah.mts
+import { existsSync } from "node:fs";
 import { createHmac } from "node:crypto";
 process.env.JWT_SECRET = "secret-de-test-assez-long-0123456789-abcdef";
 process.env.ANTHROPIC_API_KEY = "faux"; process.env.VAPID_PUBLIC_KEY ||= "x";
@@ -21,7 +22,7 @@ await sql`DELETE FROM starvibe_sarah_msg`; await sql`DELETE FROM starvibe_sarah_
 
 // ---------- Faux services ----------
 const appelsIA: { system: string; messages: { role: string; content: string }[] }[] = []; const envoisWa: { a: string; texte: string; token: string; phone: string }[] = []; const lus: string[] = [];
-let iaEnPanne = false; let numeroMeta = "+242 05 597 24 27"; let bgAppeles = 0; let wabaAbonne = false;
+let iaEnPanne = false; let numeroMeta = "+242 05 597 24 27"; let bgAppeles = 0; let wabaAbonne = false; const profilEtapes: string[] = []; const docsWa: { a: string; fichier: string; lien: string }[] = [];
 const PHONE_ID = "109876543210123"; const TOKEN_WA = "EAAG-jeton-de-test-très-secret-1234567890";
 const vraiFetch = globalThis.fetch;
 globalThis.fetch = (async (u: string | URL, o?: RequestInit) => {
@@ -32,10 +33,16 @@ globalThis.fetch = (async (u: string | URL, o?: RequestInit) => {
     appelsIA.push({ system: sys, messages: msgs }); const dernier = msgs[msgs.length - 1].content;
     let texte = `Réponse de Sarah pour : ${dernier.slice(0, 60)}`;
     if (/paiement|payé/i.test(dernier)) texte = "Merci. Je note votre paiement et je transmets à l'équipe qui vérifie.\n[[HUMAIN: paiement à vérifier]]";
+    if (/catalogue|coiffure/i.test(dernier)) texte = "Avec plaisir ! Voici le catalogue et la fiche : notez le code de votre choix puis répondez-moi ici.\n[[ENVOI: catalogue-star-casa]]\n[[ENVOI: fiche-reservation-star-casa]]\n[[ENVOI: dossier-secret-interne]]";
+    if (/je confirme ma commande/i.test(dernier)) texte = "Parfait, votre demande est bien notée : l'équipe confirme le prix et le paiement.\n[[COMMANDE: STAR CASA | Coiffures C-7 et F-15, 2 personnes, samedi 14 h, Poto-Poto près de l'église, Mme Test 242061234567]]";
     if (/investir|investisseur/i.test(dernier)) texte = "Avec plaisir. Je transmets votre demande à Carry OTEMBA. [[HUMAIN: investisseur STAR BEACH VILLAGE]] ";
     return new Response(JSON.stringify({ content: [{ type: "text", text: texte }], stop_reason: "end_turn", usage: { input_tokens: 800, output_tokens: 70, cache_read_input_tokens: 20000, cache_creation_input_tokens: 0 } }), { status: 200 });
   }
   if (url.includes("sarah-whatsapp-background")) { bgAppeles++; try { await fondSarah(new Request(url, { method: "POST", body: String(o?.body), headers: o?.headers as HeadersInit })); } catch (er) { console.log("ERREUR TÂCHE DE FOND", er); } return new Response("", { status: 202 }); }
+  if (url.includes("star-photo-profil-whatsapp.png")) return new Response(new Uint8Array([137, 80, 78, 71, 1, 2, 3, 4]), { status: 200 });
+  if (url.includes("graph.facebook.com") && /\/1959588991686395\/uploads\?/.test(url)) { profilEtapes.push("session"); return new Response(JSON.stringify({ id: "upload:abc123" }), { status: 200 }); }
+  if (url.includes("graph.facebook.com") && url.includes("/upload:abc123")) { profilEtapes.push("fichier:" + String((o?.headers as Record<string, string>).file_offset)); return new Response(JSON.stringify({ h: "4::handle-test" }), { status: 200 }); }
+  if (url.includes("graph.facebook.com") && url.includes("/whatsapp_business_profile")) { profilEtapes.push("profil:" + JSON.parse(String(o?.body)).profile_picture_handle); return new Response(JSON.stringify({ success: true }), { status: 200 }); }
   if (url.includes("graph.facebook.com") && url.includes("/debug_token")) return new Response(JSON.stringify({ data: { granular_scopes: [{ scope: "whatsapp_business_management", target_ids: ["123456789012345"] }, { scope: "whatsapp_business_messaging", target_ids: ["123456789012345"] }] } }), { status: 200 });
   if (url.includes("graph.facebook.com") && url.includes("/subscribed_apps")) {
     if ((o?.method || "GET") === "POST") { wabaAbonne = true; return new Response(JSON.stringify({ success: true }), { status: 200 }); }
@@ -43,7 +50,7 @@ globalThis.fetch = (async (u: string | URL, o?: RequestInit) => {
   }
   if (url.includes("graph.facebook.com")) {
     if ((o?.method || "GET") === "GET") return new Response(JSON.stringify({ display_phone_number: numeroMeta, verified_name: "STAR ENTREPRISE", quality_rating: "GREEN" }), { status: 200 });
-    const c = JSON.parse(String(o?.body)); if (c.status === "read") { lus.push(c.message_id); return new Response("{}", { status: 200 }); }
+    const c = JSON.parse(String(o?.body)); if (c.type === "document") { docsWa.push({ a: c.to, fichier: c.document.filename, lien: c.document.link }); return new Response("{}", { status: 200 }); } if (c.status === "read") { lus.push(c.message_id); return new Response("{}", { status: 200 }); }
     envoisWa.push({ a: c.to, texte: c.text.body, token: String((o?.headers as Record<string, string>).authorization), phone: url.split("/").slice(-2)[0] }); return new Response("{}", { status: 200 });
   }
   return vraiFetch(u as string, o as RequestInit);
@@ -167,6 +174,31 @@ try {
   await admin("POST", "", { action: "effacer", tel_hash: cb.tel_hash }); ok(!(await contact(B)) && ((await sql`SELECT 1 FROM starvibe_sarah_msg WHERE tel_hash = ${cb.tel_hash}`) as any[]).length === 0, "« effacer » supprime le contact et tous ses messages (droit à l'effacement)");
   const e9 = await j(await admin("GET", "?etat=1")); ok(e9.stats.recus24h > 10 && e9.stats.repondus24h > 8 && e9.stats.aReprendre >= 1, "console : chiffres du jour (messages reçus, répondus, à reprendre)");
   await admin("POST", "", { action: "configurer", actif: false }); const nD = envoisWa.length; await texte(tel(20), "Bonjour désactivée"); await new Promise((r) => setTimeout(r, 350)); ok(envoisWa.length === nD, "ligne désactivée dans la console : plus aucune réponse");
+  // ================= 9. Documents, commandes, alertes, prix, profil =================
+  const tD = tel(31); await admin("POST", "", { action: "configurer", phone_id: PHONE_ID, token: TOKEN_WA });
+  await texte(tD, "Je voudrais voir le catalogue de coiffures"); await new Promise((r) => setTimeout(r, 500));
+  ok(docsWa.filter((d) => d.a === tD).length === 2 && docsWa.some((d) => d.fichier === "STAR-CASA-Catalogue-coiffures.pdf" && d.lien.endsWith("/envois/STAR-CASA-Catalogue-coiffures.pdf")) && docsWa.some((d) => d.fichier === "STAR-CASA-Fiche-de-reservation.pdf"), "Sarah envoie le catalogue STAR CASA et la fiche de réservation (et seulement les documents autorisés)");
+  ok(!docsWa.some((d) => /secret/i.test(d.fichier)) && !/ENVOI|\[\[/.test(dernierEnvoi(tD)?.texte || ""), "un document non autorisé n'est jamais envoyé ; les marqueurs ne sont jamais vus du client");
+  const nDocs = docsWa.length; await texte(tD, "Encore le catalogue svp"); await new Promise((r) => setTimeout(r, 400)); ok(docsWa.length === nDocs, "le même document n'est pas renvoyé en boucle");
+  ok(["catalogue-star-casa", "fiche-reservation-star-casa"].every((f) => existsSync(new URL("../envois/" + (f === "catalogue-star-casa" ? "STAR-CASA-Catalogue-coiffures.pdf" : "STAR-CASA-Fiche-de-reservation.pdf"), import.meta.url))), "les deux documents existent dans le dossier public /envois/");
+  const avantAl = envoisWa.length;
+  await texte(tD, "Je confirme ma commande : C-7 et F-15"); await new Promise((r) => setTimeout(r, 500));
+  const cmds = await j(await admin("GET", "?commandes=1&filtre=ouvertes")); const cm = cmds.commandes?.[0];
+  ok(cmds.commandes?.length === 1 && cm.ref === `CMD-${cm.id}` && cm.filiale === "STAR CASA" && /C-7 et F-15/.test(cm.resume) && cm.statut === "recue" && cm.tel === tD, "la commande est enregistrée avec sa référence CMD-n, la filiale, le résumé et le numéro du client");
+  ok(new RegExp(`Référence de votre demande : CMD-${cm.id}`).test(dernierEnvoi(tD)?.texte || "") && !/\[\[/.test(dernierEnvoi(tD)?.texte || ""), "le client reçoit sa référence de demande");
+  const alertes = envoisWa.slice(avantAl).filter((e) => e.a === "242066565050");
+  ok(alertes.length === 1 && /COMMANDE CMD-/.test(alertes[0].texte) && /C-7 et F-15/.test(alertes[0].texte), "la direction (242066565050) est prévenue sur WhatsApp, une seule fois, avec le détail de la commande");
+  const tN = tel(32); ok((await j(await admin("GET", "?commandes=1&filtre=ouvertes"))).commandes.length === 1, "une simple question ne crée aucune commande");
+  const ap = await j(await admin("POST", "", { action: "commande_statut", id: cm.id, statut: "payee" })); const accuse = [...envoisWa].reverse().find((e) => e.a === tD);
+  ok(ap.ok && ap.accuse === true && new RegExp(`réception de votre paiement pour votre demande CMD-${cm.id}`).test(accuse?.texte || ""), "« paiement vérifié » envoie l'accusé de réception au client");
+  const ap2 = await j(await admin("POST", "", { action: "commande_statut", id: cm.id, statut: "payee" })); ok(ap2.accuse === null, "l'accusé n'est envoyé qu'une fois");
+  ok((await admin("POST", "", { action: "commande_statut", id: cm.id, statut: "payee" }, membre)).status === 403 && (await admin("GET", "?commandes=1", undefined, null)).status === 401, "commandes : réservé à l'équipe");
+  await j(await admin("POST", "", { action: "notes", notes: "STAR CASA : tresses simples 5 000 FCFA (confirmé par la direction)." }));
+  const nbIA = appelsIA.length; await texte(tN, "Bonjour, quel est le prix des tresses ?"); await new Promise((r) => setTimeout(r, 400));
+  const dernierAppel = appelsIA[appelsIA.length - 1]; ok(appelsIA.length > nbIA && /INFORMATIONS CONFIRMÉES PAR LA DIRECTION/.test(dernierAppel.system) && /tresses simples 5 000 FCFA/.test(dernierAppel.system), "les prix saisis dans la console sont transmis à Sarah");
+  ok(/Monsieur Carry OTEMBA/.test(dernierAppel.system) && /l'assistante de STAR ENTREPRISE\. Merci de nous avoir écrit/.test(dernierAppel.system) && !/assistante numérique de STAR ENTREPRISE\. »/.test(dernierAppel.system), "consignes : « Monsieur Carry OTEMBA » et présentation sans le mot « numérique »");
+  const nt = await j(await admin("GET", "?notes=1")); ok(/tresses simples/.test(nt.notes) && nt.alerteTel === "242066565050", "console : prix relus et numéro d'alerte affiché");
+  const pf = await j(await admin("POST", "", { action: "photo_profil" })); ok(pf.ok && profilEtapes.join("|") === "session|fichier:0|profil:4::handle-test", "photo de profil : logo téléversé chez Meta puis appliqué au profil");
 } catch (e) { console.log("CRASH", e); ko++; }
 globalThis.fetch = vraiFetch;
 console.log(ko ? `\n${ko} ÉCHEC(S)` : "\nTous les contrôles passent"); process.exit(ko ? 1 : 0);

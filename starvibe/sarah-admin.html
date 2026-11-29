@@ -130,6 +130,29 @@
   </div>
 
   <div class="card">
+    <h2>Demandes et commandes</h2>
+    <div class="tabs"><button class="btn act" id="tabCmdOpen">Ouvertes</button><button class="btn sec" id="tabCmdAll">Toutes</button></div>
+    <div id="cmdList"></div>
+    <div class="msg" id="cmdMsg"></div>
+    <p class="hint">Chaque demande prise par Sarah reçoit une référence <b>CMD-n</b> et vous prévient aussitôt sur WhatsApp et par e-mail. « Paiement vérifié » envoie l'accusé de réception au client.</p>
+  </div>
+
+  <div class="card">
+    <h2>Prix et consignes de Sarah</h2>
+    <div class="field"><label for="fNotes">Informations confirmées (prix, offres, changements)</label><textarea id="fNotes" maxlength="6000" style="min-height:140px" placeholder="Exemples :&#10;STAR CASA : tresses simples 5 000 FCFA, knotless 10 000 FCFA (à confirmer par vous).&#10;STAR EXPRESS : bouteille de gaz 6 kg = ... FCFA."></textarea><p class="hint">Sarah n'annonce que les prix écrits ici. Elle les lit dès le message suivant.</p></div>
+    <div class="field"><label for="fAlerte">Numéro WhatsApp prévenu à chaque commande ou demande importante</label><input type="text" id="fAlerte" inputmode="numeric" autocomplete="off" placeholder="242066565050"><p class="hint">Format : indicatif + numéro, sans « + ». WhatsApp livre l'alerte si ce numéro a écrit à Sarah dans les dernières 24 h ; l'e-mail l'accompagne toujours.</p></div>
+    <div class="row"><button class="btn" id="btnNotes">Enregistrer</button></div>
+    <div class="msg" id="notesMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Profil WhatsApp</h2>
+    <p class="hint" style="margin:0 0 10px">Met le logo officiel STAR ENTREPRISE en photo de profil de la ligne, avec la phrase de présentation, le site et l'e-mail.</p>
+    <div class="row"><button class="btn sec" id="btnProfil">Mettre le logo officiel</button></div>
+    <div class="msg" id="profilMsg"></div>
+  </div>
+
+  <div class="card">
     <h2>Conversations</h2>
     <div class="tabs"><button class="btn act" id="tabTodo">À reprendre</button><button class="btn sec" id="tabAll">Toutes</button></div>
     <div id="convList"></div>
@@ -331,11 +354,52 @@
     simple('effacer','Conversation effacée.',true)();
   };
 
+  // ---------- demandes et commandes ----------
+  var filtreCmd='ouvertes';
+  var LIB={recue:'Reçue',payee:'Payée',livree:'Terminée',annulee:'Annulée'};
+  function chargerCmd(){
+    api('?commandes=1'+(filtreCmd==='ouvertes'?'&filtre=ouvertes':'')).then(function(x){
+      var box=$('cmdList');box.textContent='';
+      if(!x.ok){box.appendChild(el('div','empty',x.d.error));return;}
+      if(!x.d.commandes.length){box.appendChild(el('div','empty',filtreCmd==='ouvertes'?'Aucune demande en cours.':'Aucune demande pour le moment.'));return;}
+      x.d.commandes.forEach(function(o){
+        var b=el('div','conv'+(o.statut==='recue'?' todo':''));
+        var l1=el('div','l1');l1.appendChild(el('span','',o.ref+' · '+(o.filiale||'STAR ENTREPRISE')));l1.appendChild(el('span','',LIB[o.statut]||o.statut));
+        var rs=el('div','l2',o.resume);rs.style.whiteSpace='normal';b.appendChild(l1);b.appendChild(rs);
+        b.appendChild(el('div','l3',(o.nom||'Client')+' · '+(o.tel||'numéro inconnu')+' · '+quand(o.date)));
+        var r=el('div','row');r.style.marginTop='8px';
+        function bt(t,cl,st){var k=el('button','btn '+cl,t);k.type='button';k.onclick=function(){majCmd(o,st);};r.appendChild(k);}
+        if(o.statut==='recue')bt('Paiement vérifié','ok','payee');
+        if(o.statut==='recue'||o.statut==='payee')bt('Terminée','sec','livree');
+        if(o.statut!=='annulee'&&o.statut!=='livree')bt('Annuler','danger','annulee');
+        b.appendChild(r);box.appendChild(b);
+      });
+    }).catch(function(){});
+  }
+  function majCmd(o,st){
+    if(st==='payee'&&!confirm('Confirmer que le paiement de '+o.ref+' est vérifié ? Un accusé de réception part tout de suite au client.'))return;
+    api('',{action:'commande_statut',id:o.id,statut:st}).then(function(x){
+      if(!x.ok){note('cmdMsg',x.d.error);return;}
+      note('cmdMsg',st==='payee'?(x.d.accuse?'Paiement enregistré : l\'accusé de réception est parti.':(x.d.avertissement||'Paiement enregistré.')):'Demande mise à jour.',st!=='payee'||!!x.d.accuse);
+      chargerCmd();
+    }).catch(function(e){note('cmdMsg',e.message);});
+  }
+  $('tabCmdOpen').onclick=function(){filtreCmd='ouvertes';$('tabCmdOpen').className='btn act';$('tabCmdAll').className='btn sec';chargerCmd();};
+  $('tabCmdAll').onclick=function(){filtreCmd='toutes';$('tabCmdAll').className='btn act';$('tabCmdOpen').className='btn sec';chargerCmd();};
+  function chargerNotes(){api('?notes=1').then(function(x){if(x.ok){$('fNotes').value=x.d.notes||'';$('fAlerte').value=x.d.alerteTel||'';}}).catch(function(){});}
+  $('btnNotes').onclick=function(){
+    api('',{action:'notes',notes:$('fNotes').value,alerte_tel:$('fAlerte').value.replace(/\D/g,'')}).then(function(x){note('notesMsg',x.ok?'Enregistré. Sarah l\'utilise dès le prochain message.':x.d.error,x.ok);}).catch(function(e){note('notesMsg',e.message);});
+  };
+  $('btnProfil').onclick=function(){
+    note('profilMsg','Envoi du logo à Meta…',true);
+    api('',{action:'photo_profil'}).then(function(x){note('profilMsg',x.d.ok?'Photo de profil et présentation mises à jour. WhatsApp peut mettre quelques minutes à l\'afficher.':'Échec : '+(x.d.error||'inconnu'),!!x.d.ok);}).catch(function(e){note('profilMsg',e.message);});
+  };
+
   function start(){
-    show('mainView');chargerEtat();chargerListe();
+    show('mainView');chargerEtat();chargerListe();chargerCmd();chargerNotes();
     clearInterval(timer);timer=setInterval(function(){
       if(document.hidden)return;
-      if(!$('mainView').hidden){chargerEtat();chargerListe();}
+      if(!$('mainView').hidden){chargerEtat();chargerListe();chargerCmd();}
       else if(!$('convView').hidden&&current){rafraichirConv();}
     },20000);
   }
