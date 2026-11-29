@@ -27,9 +27,11 @@ Règle donnée par Carry OTEMBA (PDG) : **tout contenu public ou publicitaire (a
 
 > Besoin d'informations ?
 > Notre service à la clientèle est à votre écoute sur WhatsApp, 24 h sur 24 :
-> +242 05 597 24 27
+> https://wa.me/242055972427
 > Services, prix, catalogues, commandes, rendez-vous, devis : Sarah vous répond.
 > contact@starentreprise.com | www.starentreprise.com
+
+**Toujours publier le lien, jamais le numéro seul** (décision du 29 novembre 2026) : en tapant seulement le numéro dans WhatsApp, certains téléphones affichent « Inviter sur WhatsApp » au lieu d'ouvrir la discussion avec Sarah (la ligne est une ligne WhatsApp d'entreprise). Les trois affiches « version complète » (KOMYO, « Un pays a été choisi », STAR MBOTÉ) montrent donc le lien et non plus le numéro. Ne jamais toucher « Inviter ». Si une personne ne peut pas ouvrir la discussion : lui envoyer le lien, ou WhatsApp → nouvelle discussion → ⋮ → Actualiser.
 
 Sur une affiche (image), un lien n'est pas cliquable : la légende de la publication doit reprendre le lien `https://wa.me/242055972427`.
 

@@ -40,7 +40,7 @@ function html(b, variante) {
        <div class="mail">${mailSvg(Math.round(22 * u))}<span>${MAIL}</span></div>`
     : `<div class="t">Besoin d'informations&nbsp;?</div>
        <div class="s">Notre service à la clientèle est à votre écoute sur WhatsApp, 24&nbsp;h sur 24&nbsp;:</div>
-       <div class="pill">${waSvg(Math.round(46 * u))}<span>${TEL}</span></div>
+       <div class="pill">${waSvg(Math.round(46 * u))}<span>${LINK}</span></div>
        <div class="s2">Services, prix, catalogues, commandes, rendez-vous, devis&nbsp;: <b>Sarah vous répond.</b></div>
        <div class="row"><span class="it">${mailSvg(Math.round(22 * u))}${MAIL}</span><span class="sep"></span><span class="it">${globeSvg(Math.round(22 * u))}${SITE}</span></div>`;
   return `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -63,7 +63,7 @@ body{width:${W}px;background:#0a1330}
 .s2{font-weight:400;font-size:${f(21)};line-height:1.35;color:#e9edf8;text-wrap:balance}
 .s2 b{font-weight:700;color:#f3d173}
 .pill{display:inline-flex;align-items:center;gap:${f(14)};padding:${f(10)} ${f(26)} ${f(10)} ${f(14)};border:${Math.max(2, Math.round(2.4 * u))}px solid #e8c15a;border-radius:999px;background:linear-gradient(180deg,#14224f,#0c1740);margin-top:${f(2)}}
-.pill span{font-weight:800;font-size:${f(lien ? 30 : 40)};letter-spacing:.2px;color:#fff;white-space:nowrap}
+.pill span{font-weight:800;font-size:${f(30)};letter-spacing:.2px;color:#fff;white-space:nowrap}
 .mail{display:flex;align-items:center;gap:${f(10)};font-weight:600;font-size:${f(21)};color:#f3d173;margin-top:${f(4)}}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:${f(8)} ${f(18)};margin-top:${f(2)}}
 .it{display:inline-flex;align-items:center;gap:${f(9)};font-weight:600;font-size:${f(21)};color:#f3d173}
