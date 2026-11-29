@@ -6,6 +6,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import nodemailer from "nodemailer";
 import { chiffrer, dechiffrer, masquer, filtreEntrant, filtreSortant, nettoyer } from "./_entreprise.mts";
 import { SAVOIR_SARAH } from "./_sarah_savoir.mts";
+import { BIBLIO } from "./_sarah_biblio.mts";
 
 export const NUMERO_SERVICE = "+242055972427";
 export const NUMERO_SERVICE_LISIBLE = "+242 05 597 24 27";
@@ -61,6 +62,12 @@ ENVOYER DES DOCUMENTS ET PRENDRE UNE DEMANDE (tu es autonome, comme une excellen
 - STAR CASA : dès que le client veut une coiffure ou une réservation à domicile, tu envoies le catalogue ET la fiche, puis tu expliques en trois étapes : (1) choisir ses coiffures dans le catalogue (code = lettre de la planche + numéro, par exemple C-7) ; (2) te répondre ici avec les codes choisis, le nombre de personnes, l'adresse avec un repère, la date et l'heure souhaitées, son nom et son téléphone ; (3) tu enregistres la demande, l'équipe confirme le tarif et l'heure, et le client reçoit un accusé de réception. Tu ne décris pas une photo précise du catalogue : tu renvoies au code.
 - Pour toute filiale qui prend des demandes (réservation, bon de commande, devis…), tu récoltes les informations nécessaires une question à la fois. Quand tu as tout (choix, quantité, lieu, date si utile, nom et téléphone), tu récapitules en une phrase et tu ajoutes, seul sur sa ligne : [[COMMANDE: Filiale | récapitulatif complet en une ligne : codes ou articles, quantités, adresse, date, heure, nom, téléphone]]. Tu annonces au client que sa demande est enregistrée, que l'équipe confirme le prix et le paiement, et qu'il recevra un accusé de réception. Un seul [[COMMANDE]] par demande, jamais pour une simple question, jamais avant d'avoir les informations.
 - PRIX : tu ne donnes un prix que s'il est écrit dans la section « INFORMATIONS CONFIRMÉES PAR LA DIRECTION » qui peut suivre ces consignes. Sinon tu dis que les tarifs sont confirmés par l'équipe selon le choix du client. Tu ne calcules jamais un total sans prix confirmés, et tu n'inventes jamais un numéro de paiement.
+DOCUMENTS ET DEVIS SOUMIS À LA VALIDATION DE L'ÉQUIPE (rien ne part chez le client sans accord)
+- Tu as accès à tous les documents ci-dessous. Pour en proposer un au client, écris à la fin de ta réponse, seul sur sa ligne : [[DOCUMENT: clé]] (une ligne par document, 3 au plus). L'équipe est prévenue aussitôt, elle valide, puis le document est envoyé au client dans cette conversation. Tu ne dis JAMAIS qu'il est déjà envoyé : tu dis « je prépare le document, l'équipe le valide et vous le recevez ici », sans promettre de délai.
+- Si le client veut un devis : récolte d'abord ce qu'il faut (ce qu'il veut, quantité ou surface, lieu, date souhaitée, nom, téléphone), une question à la fois. Puis écris, seul sur sa ligne : [[DEVIS: Filiale | brouillon du devis en quelques lignes claires : prestations demandées, quantités, lieu, date, contact du client ; tu n'y mets AUCUN prix sauf ceux écrits dans les informations confirmées par la direction]]. L'équipe complète les prix, valide, et le devis est envoyé au client. Tu dis au client que tu prépares son devis et que l'équipe le valide avant l'envoi.
+- Documents que tu peux proposer (clé : contenu) :
+${Object.entries(BIBLIO).map(([k, v]) => `  ${k} : ${v.titre}`).join("\n")}
+- Le catalogue et la fiche STAR CASA restent envoyés tout de suite par toi ([[ENVOI: …]], voir plus haut). Tout autre document (business plan, stratégie, contrats de travail, dossier de l'association HAVRE DE VIE, données d'un autre client, accès) est interne : tu ne le proposes jamais et tu réponds « ce document est interne : je transmets votre demande à l'équipe ».
 PASSER LA MAIN À L'ÉQUIPE
 Dans ces cas : réclamation, litige, remboursement ; paiement à vérifier ou fiches à envoyer après paiement ; partenaire, investisseur, hôtel, entreprise, administration ou presse ; demande de document, de contrat ou de certificat ; menace, harcèlement, demande dangereuse ou illégale ; information absente de tes fiches ; client qui demande une personne. Écris au client que tu transmets à l'équipe STAR ENTREPRISE qui le recontacte, puis ajoute À LA FIN de ta réponse, seule sur sa ligne : [[HUMAIN: motif en douze mots maximum]]. Cette ligne n'est jamais vue du client.`;
 
@@ -167,12 +174,15 @@ export async function appelerSarah(messages: { role: string; content: string }[]
   return null;
 }
 const RE_ENVOI = /\[\[\s*ENVOI\s*:\s*([a-z0-9-]{1,60})\s*\]\]/gi;
-export function extraireMarqueurs(texte: string): { sans: string; envois: string[]; commande: { filiale: string; resume: string } | null } {
+export function extraireMarqueurs(texte: string): { sans: string; envois: string[]; commande: { filiale: string; resume: string } | null; documents: string[]; devis: { filiale: string; texte: string } | null } {
+  const documents = [...new Set([...texte.matchAll(/\[\[\s*DOCUMENT\s*:\s*([a-z0-9-]{1,60})\s*\]\]/gi)].map((m) => m[1].toLowerCase()).filter((k) => k in BIBLIO))].slice(0, 3);
+  const dv = texte.match(/\[\[\s*DEVIS\s*:\s*([^\]]{0,1800})\]\]/i); let devis: { filiale: string; texte: string } | null = null;
+  if (dv) { const parts = dv[1].split("|"); const t = nettoyer(parts.slice(1).join("|") || parts[0], 1500); if (t) devis = { filiale: nettoyer(parts.length > 1 ? parts[0] : "", 80), texte: t }; }
   const envois = [...new Set([...texte.matchAll(RE_ENVOI)].map((m) => m[1].toLowerCase()).filter((k) => k in ENVOIS))];
   const cm = texte.match(/\[\[\s*COMMANDE\s*:\s*([^\]]{0,900})\]\]/i); let commande: { filiale: string; resume: string } | null = null;
   if (cm) { const parts = cm[1].split("|"); const filiale = nettoyer(parts[0], 80); const resume = nettoyer(parts.slice(1).join("|") || parts[0], 700); if (resume) commande = { filiale, resume }; }
-  const sans = texte.replace(/\[\[\s*ENVOI[^\]]*\]\]/gi, "").replace(/\[\[\s*COMMANDE[^\]]*\]\]/gi, "").replace(/\n{3,}/g, "\n\n").trim();
-  return { sans, envois, commande };
+  const sans = texte.replace(/\[\[\s*ENVOI[^\]]*\]\]/gi, "").replace(/\[\[\s*COMMANDE[^\]]*\]\]/gi, "").replace(/\[\[\s*DOCUMENT[^\]]*\]\]/gi, "").replace(/\[\[\s*DEVIS[^\]]*\]\]/gi, "").replace(/\n{3,}/g, "\n\n").trim();
+  return { sans, envois, commande, documents, devis };
 }
 const RE_HUMAIN = /\[\[\s*HUMAIN\s*(?::\s*([^\]]{0,200}))?\]\]/i;
 export function extraireEscalade(texte: string): { visible: string; escalade: boolean; motif: string } {
@@ -204,15 +214,54 @@ export async function alerterEquipeWhatsApp(sql: Sql, cfg: ConfigSarah, texte: s
   return envoyerWhatsApp(cfg.phoneId, cfg.token, tel, texte);   // part seulement si ce numéro a écrit à Sarah dans les dernières 24 h (règle de WhatsApp) ; l'e-mail double toujours l'alerte
 }
 
+// Décision de l'équipe sur un envoi proposé par Sarah (console ou réponse « OUI n » sur WhatsApp).
+export async function deciderEnvoi(sql: Sql, cfg: ConfigSarah, id: number, decision: "valider" | "refuser", texteModifie = ""): Promise<{ ok: boolean; deja?: boolean; erreur?: string; titre?: string }> {
+  const e = (((await sql`SELECT e.*, c.tel_chiffre FROM starvibe_sarah_envois e LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = e.tel_hash WHERE e.id = ${id}`) as { id: number; tel_hash: string; type: string; cle: string; objet: string; texte: string; statut: string; tel_chiffre: string }[])[0]);
+  if (!e) return { ok: false, erreur: "Envoi introuvable" };
+  const titre = e.type === "devis" ? `Devis ${e.objet}`.trim() : (BIBLIO[e.cle]?.titre || e.cle);
+  if (e.statut !== "attente") return { ok: false, deja: true, titre };
+  if (decision === "refuser") {
+    await sql`UPDATE starvibe_sarah_envois SET statut = 'refuse', traite_at = now() WHERE id = ${id}`;
+    await sql`UPDATE starvibe_sarah_contacts SET a_repondre = true, motif = ${`Envoi refusé (${titre}) : à traiter par l'équipe`.slice(0, 190)} WHERE tel_hash = ${e.tel_hash}`;
+    return { ok: true, titre };
+  }
+  const dest = dechiffrer(String(e.tel_chiffre || "")); if (!cfg.phoneId || !cfg.token || !dest) return { ok: false, erreur: "Ligne WhatsApp non connectée ou numéro du client introuvable", titre };
+  let ok = false; let trace = "";
+  if (e.type === "devis") {
+    const texte = nettoyer(texteModifie || e.texte, 3500); if (!texte) return { ok: false, erreur: "Le devis est vide", titre };
+    ok = await envoyerWhatsApp(cfg.phoneId, cfg.token, dest, texte); trace = texte;
+    if (ok) await sql`UPDATE starvibe_sarah_envois SET texte = ${texte} WHERE id = ${id}`;
+  } else {
+    const d = BIBLIO[e.cle]; if (!d) return { ok: false, erreur: "Document inconnu", titre };
+    ok = await envoyerDocument(cfg.phoneId, cfg.token, dest, { link: `${urlSite()}/envois/${d.chemin}`, filename: d.fichier, caption: d.legende }); trace = `[document envoyé : ${d.fichier}]`;
+  }
+  if (!ok) return { ok: false, erreur: "Meta n'a pas livré l'envoi (la fenêtre de 24 h après le dernier message du client est peut-être fermée) : écrivez-lui depuis sa conversation.", titre };
+  await sql`UPDATE starvibe_sarah_envois SET statut = 'envoye', traite_at = now() WHERE id = ${id}`;
+  await sql`INSERT INTO starvibe_sarah_msg (tel_hash, role, auteur, texte) VALUES (${e.tel_hash}, 'assistant', 'equipe', ${trace})`;
+  return { ok: true, titre };
+}
+export async function alerterEnvoi(sql: Sql, cfg: ConfigSarah, id: number, titre: string, client: string, detail: string): Promise<void> {
+  await alerterEquipe(`Sarah (WhatsApp) : ENVOI À VALIDER n°${id} — ${titre}`, `Sarah propose un envoi à un client (rien ne part sans votre accord).\n\nEnvoi n°${id} : ${titre}\nClient : ${client}\n${detail ? `Détail : ${detail}\n` : ""}\nValider ou refuser : console Sarah (starvibe/sarah-admin.html, « Envois à valider ») ou répondre sur WhatsApp « OUI ${id} » / « NON ${id} » au numéro du service clientèle.`);
+  await alerterEquipeWhatsApp(sql, cfg, `📎 Sarah : ENVOI À VALIDER n°${id}\n${titre}\nClient : ${client}${detail ? `\n${detail.slice(0, 500)}` : ""}\n\nRépondez OUI ${id} pour envoyer, NON ${id} pour refuser. (Ou dans la console.)`);
+}
+
 // ---------- Traitement d'un message ----------
 export interface Resultat { statut: "inactif" | "deja" | "pause" | "limite" | "repondu" | "echec_envoi" | "sans_ia" | "remplace"; escalade?: boolean }
-export async function purgerAnciens(sql: Sql) { await sql`DELETE FROM starvibe_sarah_commandes WHERE created_at < now() - make_interval(days => ${RETENTION_JOURS})`; await sql`DELETE FROM starvibe_sarah_msg WHERE created_at < now() - make_interval(days => ${RETENTION_JOURS})`; await sql`DELETE FROM starvibe_sarah_contacts WHERE dernier_message < now() - make_interval(days => ${RETENTION_JOURS}) AND a_repondre = false`; }
+export async function purgerAnciens(sql: Sql) { await sql`DELETE FROM starvibe_sarah_envois WHERE created_at < now() - make_interval(days => ${RETENTION_JOURS})`; await sql`DELETE FROM starvibe_sarah_commandes WHERE created_at < now() - make_interval(days => ${RETENTION_JOURS})`; await sql`DELETE FROM starvibe_sarah_msg WHERE created_at < now() - make_interval(days => ${RETENTION_JOURS})`; await sql`DELETE FROM starvibe_sarah_contacts WHERE dernier_message < now() - make_interval(days => ${RETENTION_JOURS}) AND a_repondre = false`; }
 
 export async function traiterMessage(sql: Sql, m: MessageEntrant): Promise<Resultat> {
   const cfg = await configSarah(sql);
   if (!cfg.actif || cfg.urgence || !cfg.phoneId || cfg.phoneId !== m.phone || !cfg.token) return { statut: "inactif" };
   const deja = (await sql`SELECT 1 FROM starvibe_sarah_msg WHERE ext_id = ${m.id} LIMIT 1`) as unknown[];
   if (deja.length) return { statut: "deja" };   // Meta renvoie parfois le même message : on ne répond qu'une fois
+  // Le numéro de la direction valide ou refuse un envoi par un simple « OUI 12 » / « NON 12 » (aucune autre instruction n'est acceptée par ce canal).
+  const numAlerte = String((await lireReglage(sql, CLES.alerte)) || process.env.SARAH_ALERTE_TEL || ALERTE_TEL_DEFAUT).replace(/\D/g, "");
+  const cmdDir = m.type === "text" && m.from === numAlerte ? m.texte.trim().match(/^(oui|ok|valide[rz]?|non|refuse[rz]?)\s*#?\s*(\d{1,7})\s*[.!]?$/i) : null;
+  if (cmdDir) {
+    const r = await deciderEnvoi(sql, cfg, Number(cmdDir[2]), /^(oui|ok|valide)/i.test(cmdDir[1]) ? "valider" : "refuser");
+    await envoyerWhatsApp(cfg.phoneId, cfg.token, m.from, r.ok ? (/^(oui|ok|valide)/i.test(cmdDir[1]) ? `✅ Envoi n°${cmdDir[2]} parti chez le client : ${r.titre}.` : `Envoi n°${cmdDir[2]} refusé : ${r.titre}. La conversation est à reprendre par l'équipe.`) : r.deja ? `Envoi n°${cmdDir[2]} déjà traité.` : `⚠️ Envoi n°${cmdDir[2]} non traité : ${r.erreur || "erreur"}`);
+    return { statut: "repondu" };
+  }
   const tel = masquer(m.from, "sarah"); const texteClient = m.type === "text" ? nettoyer(m.texte, 4000).replace(/\[\[/g, "[ [") : "";
   void marquerLu(cfg.phoneId, cfg.token, m.id);
   const c = (await sql`
@@ -258,7 +307,7 @@ export async function traiterMessage(sql: Sql, m: MessageEntrant): Promise<Resul
   const plusRecent = (await sql`SELECT 1 FROM starvibe_sarah_msg WHERE tel_hash = ${tel} AND role = 'user' AND id > ${monId} LIMIT 1`) as unknown[];
   if (plusRecent.length) return { statut: "remplace" };
   if (!ia || !ia.texte) return repondre(MESSAGE_PANNE, { escalade: true, motif: process.env.ANTHROPIC_API_KEY ? "L'IA n'a pas répondu (panne ou limite)" : "Clé de l'IA absente : Sarah ne peut pas répondre" });
-  const { sans, envois, commande } = extraireMarqueurs(ia.texte);
+  const { sans, envois, commande, documents, devis } = extraireMarqueurs(ia.texte);
   const { visible, escalade, motif } = extraireEscalade(sans);
   const sortie = filtreSortant(visible || sans, "STAR ENTREPRISE");
   let texteFinal = sortie.texte; let cmd: { id: number; filiale: string; resume: string } | undefined;
@@ -267,6 +316,19 @@ export async function traiterMessage(sql: Sql, m: MessageEntrant): Promise<Resul
     if (id) { cmd = { id, filiale: commande.filiale, resume: commande.resume }; texteFinal += `\n\nRéférence de votre demande : CMD-${id}`; }
   }
   const res = await repondre(texteFinal, { escalade: escalade || sortie.bloque || !!cmd, motif: cmd ? `Commande CMD-${cmd.id} ${cmd.filiale} : ${cmd.resume}`.slice(0, 190) : escalade ? motif : sortie.bloque ? "Réponse bloquée par le filtre de sortie" : "", tokensIn: ia.tokensIn, tokensOut: ia.tokensOut, commande: cmd });
+  if (res.statut === "repondu") {   // envois proposés : en attente de la validation de l'équipe
+    const client = `${m.nom || "nom non communiqué"} · +${m.from}`;
+    for (const k of documents) {
+      const dejaLa = (await sql`SELECT 1 FROM starvibe_sarah_envois WHERE tel_hash = ${tel} AND cle = ${k} AND (statut = 'attente' OR (statut = 'envoye' AND traite_at > now() - interval '6 hours')) LIMIT 1`) as unknown[];
+      if (dejaLa.length) continue;
+      const id = Number((((await sql`INSERT INTO starvibe_sarah_envois (tel_hash, type, cle, objet) VALUES (${tel}, 'document', ${k}, ${BIBLIO[k].titre}) RETURNING id`) as { id: number | string }[])[0]?.id) || 0);
+      if (id) await alerterEnvoi(sql, cfg, id, BIBLIO[k].titre, client, "");
+    }
+    if (devis) {
+      const id = Number((((await sql`INSERT INTO starvibe_sarah_envois (tel_hash, type, objet, texte) VALUES (${tel}, 'devis', ${devis.filiale}, ${devis.texte}) RETURNING id`) as { id: number | string }[])[0]?.id) || 0);
+      if (id) await alerterEnvoi(sql, cfg, id, `Devis ${devis.filiale}`.trim(), client, devis.texte);
+    }
+  }
   if (res.statut === "repondu") for (const k of envois) {
     const d = ENVOIS[k]; const trace = `[document envoyé : ${d.fichier}]`;
     const recent = (await sql`SELECT 1 FROM starvibe_sarah_msg WHERE tel_hash = ${tel} AND texte = ${trace} AND created_at > now() - interval '6 hours' LIMIT 1`) as unknown[];

@@ -34,6 +34,8 @@ globalThis.fetch = (async (u: string | URL, o?: RequestInit) => {
     let texte = `Réponse de Sarah pour : ${dernier.slice(0, 60)}`;
     if (/paiement|payé/i.test(dernier)) texte = "Merci. Je note votre paiement et je transmets à l'équipe qui vérifie.\n[[HUMAIN: paiement à vérifier]]";
     if (/catalogue|coiffure/i.test(dernier)) texte = "Avec plaisir ! Voici le catalogue et la fiche : notez le code de votre choix puis répondez-moi ici.\n[[ENVOI: catalogue-star-casa]]\n[[ENVOI: fiche-reservation-star-casa]]\n[[ENVOI: dossier-secret-interne]]";
+    if (/dossier de partenariat|brochure/i.test(dernier)) texte = "Avec plaisir : je prépare le dossier, l'équipe le valide et vous le recevez ici.\n[[DOCUMENT: dossier-partenariat]]\n[[DOCUMENT: business-plan]]";
+    if (/je voudrais un devis/i.test(dernier)) texte = "Très bien, je prépare votre devis : l'équipe le valide avant l'envoi.\n[[DEVIS: STAR CRÉAT | Site vitrine de 5 pages pour un restaurant à Brazzaville, livraison souhaitée en janvier, contact M. Test 242061112233]]";
     if (/je confirme ma commande/i.test(dernier)) texte = "Parfait, votre demande est bien notée : l'équipe confirme le prix et le paiement.\n[[COMMANDE: STAR CASA | Coiffures C-7 et F-15, 2 personnes, samedi 14 h, Poto-Poto près de l'église, Mme Test 242061234567]]";
     if (/investir|investisseur/i.test(dernier)) texte = "Avec plaisir. Je transmets votre demande à Carry OTEMBA. [[HUMAIN: investisseur STAR BEACH VILLAGE]] ";
     return new Response(JSON.stringify({ content: [{ type: "text", text: texte }], stop_reason: "end_turn", usage: { input_tokens: 800, output_tokens: 70, cache_read_input_tokens: 20000, cache_creation_input_tokens: 0 } }), { status: 200 });
@@ -175,6 +177,7 @@ try {
   const e9 = await j(await admin("GET", "?etat=1")); ok(e9.stats.recus24h > 10 && e9.stats.repondus24h > 8 && e9.stats.aReprendre >= 1, "console : chiffres du jour (messages reçus, répondus, à reprendre)");
   await admin("POST", "", { action: "configurer", actif: false }); const nD = envoisWa.length; await texte(tel(20), "Bonjour désactivée"); await new Promise((r) => setTimeout(r, 350)); ok(envoisWa.length === nD, "ligne désactivée dans la console : plus aucune réponse");
   // ================= 9. Documents, commandes, alertes, prix, profil =================
+  await sql`DELETE FROM starvibe_sarah_commandes`; await sql`DELETE FROM starvibe_sarah_envois`;   // le test ne dépend pas des exécutions précédentes
   const tD = tel(31); await admin("POST", "", { action: "configurer", phone_id: PHONE_ID, token: TOKEN_WA });
   await texte(tD, "Je voudrais voir le catalogue de coiffures"); await new Promise((r) => setTimeout(r, 500));
   ok(docsWa.filter((d) => d.a === tD).length === 2 && docsWa.some((d) => d.fichier === "STAR-CASA-Catalogue-coiffures.pdf" && d.lien.endsWith("/envois/STAR-CASA-Catalogue-coiffures.pdf")) && docsWa.some((d) => d.fichier === "STAR-CASA-Fiche-de-reservation.pdf"), "Sarah envoie le catalogue STAR CASA et la fiche de réservation (et seulement les documents autorisés)");
@@ -199,6 +202,40 @@ try {
   ok(/Monsieur Carry OTEMBA/.test(dernierAppel.system) && /l'assistante de STAR ENTREPRISE\. Merci de nous avoir écrit/.test(dernierAppel.system) && !/assistante numérique de STAR ENTREPRISE\. »/.test(dernierAppel.system), "consignes : « Monsieur Carry OTEMBA » et présentation sans le mot « numérique »");
   const nt = await j(await admin("GET", "?notes=1")); ok(/tresses simples/.test(nt.notes) && nt.alerteTel === "242066565050", "console : prix relus et numéro d'alerte affiché");
   const pf = await j(await admin("POST", "", { action: "photo_profil" })); ok(pf.ok && profilEtapes.join("|") === "session|fichier:0|profil:4::handle-test", "photo de profil : logo téléversé chez Meta puis appliqué au profil");
+  // ================= 10. Envois à valider (documents du groupe et devis) =================
+  const { BIBLIO } = await import("../netlify/functions/_sarah_biblio.mts"); const cles = Object.keys(BIBLIO);
+  ok(cles.length >= 30 && cles.every((k) => existsSync(new URL("../envois/" + BIBLIO[k].chemin, import.meta.url))) && !cles.some((k) => /business|plan-de-croissance|strategie|havre-de-vie-dossier|contrat-de-travail|cdi|cdd|identite|inventaire/i.test(k + BIBLIO[k].fichier)), "bibliothèque : tous les fichiers existent et aucun document interne (business plan, RH, stratégie…) n'y figure");
+  const tV = tel(41); const nDoc0 = docsWa.length; await texte(tV, "Envoyez-moi le dossier de partenariat"); await new Promise((r) => setTimeout(r, 500));
+  ok(docsWa.length === nDoc0, "un document proposé par Sarah ne part PAS tant que l'équipe n'a pas validé");
+  let env = await j(await admin("GET", "?envois=1")); let att = env.envois.filter((e: any) => e.statut === "attente" && e.tel === tV);
+  ok(att.length === 1 && att[0].type === "document" && /partenariat/i.test(att[0].titre), "l'envoi est en attente de validation (document inconnu comme « business-plan » ignoré)");
+  ok(!/\[\[|DOCUMENT/.test(dernierEnvoi(tV)?.texte || ""), "le client ne voit jamais les marqueurs");
+  const alV = envoisWa.filter((e) => e.a === "242066565050" && new RegExp(`ENVOI À VALIDER n°${att[0].id}`).test(e.texte)); ok(alV.length === 1 && new RegExp(`OUI ${att[0].id}`).test(alV[0].texte), "la direction reçoit l'alerte avec « OUI n » / « NON n »");
+  await texte(tV, "Envoyez-moi le dossier de partenariat svp"); await new Promise((r) => setTimeout(r, 400)); env = await j(await admin("GET", "?envois=1")); ok(env.envois.filter((e: any) => e.statut === "attente" && e.tel === tV).length === 1, "pas de doublon tant que la première demande est en attente");
+  ok((await admin("POST", "", { action: "envoi_decision", id: att[0].id, decision: "valider" }, membre)).status === 403, "validation : réservée à l'équipe");
+  const dv = await j(await admin("POST", "", { action: "envoi_decision", id: att[0].id, decision: "valider" })); const dpart = docsWa.find((d) => d.a === tV && /Dossier-de-partenariat/.test(d.fichier));
+  ok(dv.ok && dpart && /\/envois\/valides\/[0-9a-f]{16}\/STAR-ENTREPRISE-Dossier-de-partenariat\.pdf$/.test(dpart.lien), "après validation dans la console, le document part chez le client (lien non listé)");
+  ok((await j(await admin("POST", "", { action: "envoi_decision", id: att[0].id, decision: "valider" }))).ok === false, "un envoi déjà traité ne repart pas");
+  // devis : brouillon modifiable
+  await texte(tV, "Je voudrais un devis pour un site"); await new Promise((r) => setTimeout(r, 500));
+  env = await j(await admin("GET", "?envois=1")); const dev = env.envois.find((e: any) => e.statut === "attente" && e.type === "devis" && e.tel === tV);
+  ok(dev && /Site vitrine de 5 pages/.test(dev.texte) && !/FCFA/.test(dev.texte), "devis : brouillon préparé par Sarah, sans prix inventé");
+  const texteDevis = "Devis STAR CRÉAT : site vitrine de 5 pages, 350 000 FCFA, livraison janvier. Valable 15 jours. L'équipe STAR ENTREPRISE.";
+  const nEnv = envoisWa.length; const vd = await j(await admin("POST", "", { action: "envoi_decision", id: dev.id, decision: "valider", texte: texteDevis }));
+  ok(vd.ok && envoisWa.slice(nEnv).some((e) => e.a === tV && e.texte === texteDevis), "devis : l'équipe ajoute les prix, valide, et le texte corrigé part chez le client");
+  // refus
+  await texte(tel(42), "Envoyez-moi le dossier de partenariat"); await new Promise((r) => setTimeout(r, 500));
+  env = await j(await admin("GET", "?envois=1")); const aRef = env.envois.find((e: any) => e.statut === "attente" && e.tel === tel(42)); const nDocR = docsWa.length;
+  const rf = await j(await admin("POST", "", { action: "envoi_decision", id: aRef.id, decision: "refuser" })); const cR = await contact(tel(42));
+  ok(rf.ok && docsWa.length === nDocR && cR?.a_repondre === true && /refusé/i.test(cR?.motif || ""), "refus : rien ne part, la conversation est signalée à l'équipe");
+  // validation par WhatsApp (« OUI n ») depuis le numéro de la direction
+  await texte(tel(43), "Envoyez-moi le dossier de partenariat"); await new Promise((r) => setTimeout(r, 500));
+  env = await j(await admin("GET", "?envois=1")); const aW = env.envois.find((e: any) => e.statut === "attente" && e.tel === tel(43)); const nDw = docsWa.length; const nEw = envoisWa.length;
+  await texte(tel(44), `OUI ${aW.id}`); await new Promise((r) => setTimeout(r, 300)); ok(docsWa.length === nDw, "« OUI n » écrit par un client quelconque ne valide rien");
+  await texte("242066565050", `OUI ${aW.id}`); await new Promise((r) => setTimeout(r, 500));
+  ok(docsWa.length === nDw + 1 && docsWa[docsWa.length - 1].a === tel(43) && envoisWa.slice(nEw).some((e) => e.a === "242066565050" && /✅ Envoi n°/.test(e.texte)), "« OUI n » depuis le numéro de la direction : le document part chez le client et la direction reçoit la confirmation");
+  const nE2 = envoisWa.length; await texte("242066565050", `OUI ${aW.id}`); await new Promise((r) => setTimeout(r, 400));
+  ok(docsWa.length === nDw + 1 && envoisWa.slice(nE2).some((e) => e.a === "242066565050" && /déjà traité/.test(e.texte)), "un second « OUI n » ne renvoie rien");
 } catch (e) { console.log("CRASH", e); ko++; }
 globalThis.fetch = vraiFetch;
 console.log(ko ? `\n${ko} ÉCHEC(S)` : "\nTous les contrôles passent"); process.exit(ko ? 1 : 0);
