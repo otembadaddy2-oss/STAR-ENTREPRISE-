@@ -109,6 +109,7 @@
       <button class="btn danger" id="btnOff">Désactiver</button>
     </div>
     <div class="msg" id="cfgMsg"></div>
+    <div class="field" style="margin-top:10px"><label for="fWaba">Identifiant du compte WhatsApp Business (facultatif, pour le diagnostic)</label><input type="text" id="fWaba" inputmode="numeric" autocomplete="off" placeholder="Visible dans Meta, WhatsApp → Configuration de l'API"></div>
     <div class="row" style="margin-top:10px">
       <button class="btn sec" id="btnDiag">Diagnostic Meta</button>
       <button class="btn sec" id="btnAbo">Réabonner les messages</button>
@@ -236,7 +237,7 @@
   };
   function diag(abonner){
     note('diagMsg','Interrogation de Meta…',true);
-    api('',{action:'diagnostic',abonner:abonner===true}).then(function(x){
+    api('',{action:'diagnostic',abonner:abonner===true,waba_id:$('fWaba').value.replace(/\D/g,'')}).then(function(x){
       var d=x.d;
       if(!x.ok||d.ok===false){note('diagMsg','Échec : '+(d.error||d.erreur||'inconnu'));return;}
       var n=d.numero||{},l=[];
@@ -247,6 +248,7 @@
         if(c.action)l.push(c.action);
         if(c.erreur)l.push('Erreur : '+c.erreur);
       });
+      if(d.droits&&d.droits.length)l.push('Droits du jeton : '+d.droits.join(', '));
       if(d.avertissement)l.push(d.avertissement);
       var tousAbonnes=(d.comptes||[]).length>0&&d.comptes.every(function(c){return c.abonne;});
       note('diagMsg',l.join('\n'),tousAbonnes);
