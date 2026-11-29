@@ -10,6 +10,7 @@ process.env.SARAH_MAX_PAR_CONTACT_HEURE = "6"; delete process.env.SMTP_PASS;
 if (!process.env.NETLIFY_DB_URL) process.env.NETLIFY_DB_URL = "postgres://postgres:kt@localhost:5432/kt";
 const { ensureSchema, db } = await import("../netlify/functions/_db.mts");
 const { issueToken } = await import("../netlify/functions/_auth.mts");
+const apiDoc = (await import("../netlify/functions/api-sarah-doc.mts")).default;
 const S = await import("../netlify/functions/_sarah.mts");
 const { SAVOIR_SARAH } = await import("../netlify/functions/_sarah_savoir.mts");
 const apiSarah = (await import("../netlify/functions/api-sarah-whatsapp.mts")).default;
@@ -34,6 +35,9 @@ globalThis.fetch = (async (u: string | URL, o?: RequestInit) => {
     let texte = `Réponse de Sarah pour : ${dernier.slice(0, 60)}`;
     if (/paiement|payé/i.test(dernier)) texte = "Merci. Je note votre paiement et je transmets à l'équipe qui vérifie.\n[[HUMAIN: paiement à vérifier]]";
     if (/catalogue|coiffure/i.test(dernier)) texte = "Avec plaisir ! Voici le catalogue et la fiche : notez le code de votre choix puis répondez-moi ici.\n[[ENVOI: catalogue-star-casa]]\n[[ENVOI: fiche-reservation-star-casa]]\n[[ENVOI: dossier-secret-interne]]";
+    if (/rendez-vous.*clinique|consultation/i.test(dernier)) texte = "Avec plaisir, je note votre demande : l'équipe confirme le créneau et vous le recevez ici.\n[[RDV: Clinique Havre de Vie | Consultation pédiatrique pour un enfant de 4 ans | mardi matin | Mme Test 242061110000]]";
+    if (/catalogue gaz/i.test(dernier)) texte = "Je prépare le catalogue : l'équipe le valide et vous le recevez ici.\n[[DOCUMENT: catalogue-star-express-gaz-avec-prix]]";
+    if (/publication|tiktok/i.test(dernier)) texte = `PUB: ${/TikTok · Nouvelles tresses STAR CASA/.test(sys) ? "connue" : "inconnue"}`;
     if (/dossier de partenariat|brochure/i.test(dernier)) texte = "Avec plaisir : je prépare le dossier, l'équipe le valide et vous le recevez ici.\n[[DOCUMENT: dossier-partenariat]]\n[[DOCUMENT: business-plan]]";
     if (/je voudrais un devis/i.test(dernier)) texte = "Très bien, je prépare votre devis : l'équipe le valide avant l'envoi.\n[[DEVIS: STAR CRÉAT | Site vitrine de 5 pages pour un restaurant à Brazzaville, livraison souhaitée en janvier, contact M. Test 242061112233]]";
     if (/je confirme ma commande/i.test(dernier)) texte = "Parfait, votre demande est bien notée : l'équipe confirme le prix et le paiement.\n[[COMMANDE: STAR CASA | Coiffures C-7 et F-15, 2 personnes, samedi 14 h, Poto-Poto près de l'église, Mme Test 242061234567]]";
@@ -177,7 +181,7 @@ try {
   const e9 = await j(await admin("GET", "?etat=1")); ok(e9.stats.recus24h > 10 && e9.stats.repondus24h > 8 && e9.stats.aReprendre >= 1, "console : chiffres du jour (messages reçus, répondus, à reprendre)");
   await admin("POST", "", { action: "configurer", actif: false }); const nD = envoisWa.length; await texte(tel(20), "Bonjour désactivée"); await new Promise((r) => setTimeout(r, 350)); ok(envoisWa.length === nD, "ligne désactivée dans la console : plus aucune réponse");
   // ================= 9. Documents, commandes, alertes, prix, profil =================
-  await sql`DELETE FROM starvibe_sarah_commandes`; await sql`DELETE FROM starvibe_sarah_envois`;   // le test ne dépend pas des exécutions précédentes
+  await sql`DELETE FROM starvibe_sarah_commandes`; await sql`DELETE FROM starvibe_sarah_envois`; await sql`DELETE FROM starvibe_sarah_publications`; await sql`DELETE FROM starvibe_sarah_docs`;   // le test ne dépend pas des exécutions précédentes
   const tD = tel(31); await admin("POST", "", { action: "configurer", phone_id: PHONE_ID, token: TOKEN_WA });
   await texte(tD, "Je voudrais voir le catalogue de coiffures"); await new Promise((r) => setTimeout(r, 500));
   ok(docsWa.filter((d) => d.a === tD).length === 2 && docsWa.some((d) => d.fichier === "STAR-CASA-Catalogue-coiffures.pdf" && d.lien.endsWith("/envois/STAR-CASA-Catalogue-coiffures.pdf")) && docsWa.some((d) => d.fichier === "STAR-CASA-Fiche-de-reservation.pdf"), "Sarah envoie le catalogue STAR CASA et la fiche de réservation (et seulement les documents autorisés)");
@@ -236,6 +240,40 @@ try {
   ok(docsWa.length === nDw + 1 && docsWa[docsWa.length - 1].a === tel(43) && envoisWa.slice(nEw).some((e) => e.a === "242066565050" && /✅ Envoi n°/.test(e.texte)), "« OUI n » depuis le numéro de la direction : le document part chez le client et la direction reçoit la confirmation");
   const nE2 = envoisWa.length; await texte("242066565050", `OUI ${aW.id}`); await new Promise((r) => setTimeout(r, 400));
   ok(docsWa.length === nDw + 1 && envoisWa.slice(nE2).some((e) => e.a === "242066565050" && /déjà traité/.test(e.texte)), "un second « OUI n » ne renvoie rien");
+  // ================= 11. Rendez-vous, publications, catalogues ajoutés, devis relié au site =================
+  const tR = tel(51); await texte(tR, "Je veux un rendez-vous à la clinique pour mon fils"); await new Promise((r) => setTimeout(r, 500));
+  const rdvs = await j(await admin("GET", "?commandes=1&filtre=ouvertes")); const rv = rdvs.commandes.find((c: any) => c.tel === tR);
+  ok(rv && rv.genre === "rdv" && /Clinique Havre de Vie/.test(rv.filiale) && /Consultation pédiatrique/.test(rv.resume) && /de rendez-vous : CMD-/.test(dernierEnvoi(tR)?.texte || ""), "rendez-vous : la demande est enregistrée (genre « rdv ») et le client reçoit sa référence");
+  ok(envoisWa.some((e) => e.a === "242066565050" && /RENDEZ-VOUS À CONFIRMER CMD-/.test(e.texte)), "rendez-vous : la direction est prévenue aussitôt");
+  ok((await j(await admin("POST", "", { action: "commande_statut", id: rv.id, statut: "confirmee" }))).error?.length > 0, "rendez-vous : impossible de confirmer sans indiquer le jour et l'heure");
+  const cfr = await j(await admin("POST", "", { action: "commande_statut", id: rv.id, statut: "confirmee", message: "mardi 3 décembre à 10 h à la clinique" }));
+  ok(cfr.ok && cfr.accuse === true && /rendez-vous \(demande CMD-\d+, Clinique Havre de Vie\) est confirmé : mardi 3 décembre à 10 h/.test(dernierEnvoi(tR)?.texte || ""), "rendez-vous : l'équipe confirme le créneau et le client reçoit la confirmation");
+  // publications
+  const tP = tel(52); await texte(tP, "J'ai vu votre publication TikTok"); await new Promise((r) => setTimeout(r, 400)); ok(/inconnue/.test(dernierEnvoi(tP)?.texte || ""), "publications : sans publication notée, Sarah ne connaît rien");
+  const pb = await j(await admin("POST", "", { action: "publication_ajouter", plateforme: "TikTok", date: "2026-11-28", titre: "Nouvelles tresses STAR CASA", texte: "Vidéo des nouvelles tresses", avec_prix: false }));
+  await texte(tP, "Et cette publication TikTok ?"); await new Promise((r) => setTimeout(r, 400)); ok(pb.ok && /connue/.test(dernierEnvoi(tP)?.texte || ""), "publications : une publication notée dans la console est connue de Sarah au message suivant");
+  const lp = await j(await admin("GET", "?publications=1")); ok(lp.publications.length >= 1 && lp.publications[0].plateforme === "TikTok", "publications : liste lisible dans la console");
+  ok((await j(await admin("POST", "", { action: "publication_ajouter", titre: "" }))).error?.length > 0 && (await admin("POST", "", { action: "publication_ajouter", titre: "x" }, membre)).status === 403, "publications : titre obligatoire, réservé à l'équipe");
+  // catalogue ajouté depuis la console (PDF en base, lien non listé)
+  const pdf = Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(600, 65), Buffer.from("\n%%EOF")]);
+  ok((await j(await admin("POST", "", { action: "document_ajouter", titre: "Catalogue STAR EXPRESS gaz", avec_prix: true, base64: Buffer.from("pas un pdf, simple texte assez long ".repeat(20)).toString("base64") }))).error?.length > 0, "catalogue : un fichier qui n'est pas un PDF est refusé");
+  const ad = await j(await admin("POST", "", { action: "document_ajouter", titre: "Catalogue STAR EXPRESS gaz", avec_prix: true, base64: pdf.toString("base64") }));
+  ok(ad.ok && ad.cle === "catalogue-star-express-gaz-avec-prix", "catalogue : un PDF ajouté depuis la console reçoit une clé (avec prix)");
+  const ld = await j(await admin("GET", "?documents=1")); const dtok = ((await sql`SELECT token FROM starvibe_sarah_docs WHERE cle = 'catalogue-star-express-gaz-avec-prix'`) as any[])[0]?.token;
+  ok(ld.documents.length === 1 && ld.documents[0].avecPrix === true && /^[0-9a-f]{16}$/.test(dtok), "catalogue : listé avec la mention « avec prix », lien à jeton non listé");
+  const svc = await apiDoc(new Request(`https://t.test/api/sarah-doc/${dtok}/catalogue-star-express-gaz-avec-prix.pdf`), {} as any); const oc = Buffer.from(await svc.arrayBuffer());
+  ok(svc.status === 200 && svc.headers.get("content-type") === "application/pdf" && oc.subarray(0, 4).toString() === "%PDF" && /noindex/.test(svc.headers.get("x-robots-tag") || ""), "catalogue : le lien sert bien le PDF (non indexé)");
+  ok((await apiDoc(new Request("https://t.test/api/sarah-doc/0000000000000000/x.pdf"), {} as any)).status === 404 && (await apiDoc(new Request("https://t.test/api/sarah-doc/zz/x.pdf"), {} as any)).status === 404, "catalogue : un mauvais jeton ne donne rien");
+  const tG = tel(53); const nDg = docsWa.length; await texte(tG, "Envoyez-moi le catalogue gaz"); await new Promise((r) => setTimeout(r, 500));
+  env = await j(await admin("GET", "?envois=1")); const eg = env.envois.find((e: any) => e.statut === "attente" && e.tel === tG);
+  ok(docsWa.length === nDg && eg && /Catalogue STAR EXPRESS gaz/.test(eg.titre) && envoisWa.some((e) => e.a === "242066565050" && /version AVEC prix/.test(e.texte)), "catalogue ajouté : proposé par Sarah, en attente de validation, la direction est prévenue (version avec prix signalée)");
+  await j(await admin("POST", "", { action: "envoi_decision", id: eg.id, decision: "valider" })); const dgz = docsWa.find((d) => d.a === tG);
+  ok(dgz && dgz.lien === `https://star-entreprise.netlify.app/api/sarah-doc/${dtok}/catalogue-star-express-gaz-avec-prix.pdf`, "catalogue ajouté : après validation il part avec son lien");
+  ok(/DOCUMENTS AJOUTÉS PAR L'ÉQUIPE/.test(appelsIA[appelsIA.length - 1].system) && /catalogue-star-express-gaz-avec-prix/.test(appelsIA[appelsIA.length - 1].system), "catalogue ajouté : Sarah le connaît (clé, titre, avec/sans prix)");
+  await j(await admin("POST", "", { action: "document_supprimer", cle: "catalogue-star-express-gaz-avec-prix" })); ok((await j(await admin("GET", "?documents=1"))).documents.length === 0, "catalogue : retiré de la bibliothèque");
+  // savoir
+  const sysFin = appelsIA[appelsIA.length - 1].system; const SAVOIR_TXT = (await import("../netlify/functions/_sarah_savoir.mts")).SAVOIR_SARAH;
+  ok(/Bordereau de versement/.test(SAVOIR_TXT) && /Clinique Havre de Vie/.test(SAVOIR_TXT) && /RENDEZ-VOUS \(consultation Clinique/.test(sysFin) && /STAR-ANNÉE-XXXXXXXX|devis\.html/.test(SAVOIR_TXT), "savoir : LIBOKÉ fiche par fiche, Clinique, rendez-vous et devis (application du site)");
 } catch (e) { console.log("CRASH", e); ko++; }
 globalThis.fetch = vraiFetch;
 console.log(ko ? `\n${ko} ÉCHEC(S)` : "\nTous les contrôles passent"); process.exit(ko ? 1 : 0);

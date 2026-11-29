@@ -145,6 +145,31 @@
   </div>
 
   <div class="card">
+    <h2>Publications du groupe</h2>
+    <p class="hint" style="margin:0 0 10px">Notez ici chaque publication (WhatsApp, TikTok, Facebook…) : Sarah sait ainsi ce qui a déjà été publié et s'y réfère avec les clients.</p>
+    <div class="field"><label for="pPlat">Plateforme</label><input type="text" id="pPlat" placeholder="TikTok, Facebook, Statut WhatsApp…"></div>
+    <div class="field"><label for="pDate">Date</label><input type="date" id="pDate"></div>
+    <div class="field"><label for="pTitre">Sujet de la publication</label><input type="text" id="pTitre" maxlength="200" placeholder="Ex. Nouvelle collection de tresses STAR CASA"></div>
+    <div class="field"><label for="pTexte">Texte ou précisions (facultatif)</label><textarea id="pTexte" maxlength="1200" style="min-height:70px"></textarea></div>
+    <div class="field"><label for="pLien">Lien (facultatif)</label><input type="text" id="pLien" maxlength="300" placeholder="https://…"></div>
+    <div class="field"><label><input type="checkbox" id="pPrix" style="width:auto"> La publication contient des prix</label></div>
+    <div class="row"><button class="btn" id="btnPub">Ajouter la publication</button></div>
+    <div class="msg" id="pubMsg"></div>
+    <div id="pubList" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Catalogues et documents de Sarah</h2>
+    <p class="hint" style="margin:0 0 10px">Ajoutez ici chaque nouveau catalogue (PDF, 3,9 Mo au maximum), en version <b>sans prix</b> ou <b>avec prix</b>. Sarah peut ensuite le proposer ; chaque envoi passe par votre validation.</p>
+    <div class="field"><label for="dTitre">Titre du catalogue</label><input type="text" id="dTitre" maxlength="150" placeholder="Ex. Catalogue STAR EXPRESS gaz"></div>
+    <div class="field"><label for="dFichier">Fichier PDF</label><input type="file" id="dFichier" accept="application/pdf"></div>
+    <div class="field"><label><input type="checkbox" id="dPrix" style="width:auto"> Cette version contient les prix</label></div>
+    <div class="row"><button class="btn" id="btnDoc">Ajouter le catalogue</button></div>
+    <div class="msg" id="docMsg"></div>
+    <div id="docList" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
     <h2>Prix et consignes de Sarah</h2>
     <div class="field"><label for="fNotes">Informations confirmées (prix, offres, changements)</label><textarea id="fNotes" maxlength="6000" style="min-height:140px" placeholder="Exemples :&#10;STAR CASA : tresses simples 5 000 FCFA, knotless 10 000 FCFA (à confirmer par vous).&#10;STAR EXPRESS : bouteille de gaz 6 kg = ... FCFA."></textarea><p class="hint">Sarah n'annonce que les prix écrits ici. Elle les lit dès le message suivant.</p></div>
     <div class="field"><label for="fAlerte">Numéro WhatsApp prévenu à chaque commande ou demande importante</label><input type="text" id="fAlerte" inputmode="numeric" autocomplete="off" placeholder="242066565050"><p class="hint">Format : indicatif + numéro, sans « + ». WhatsApp livre l'alerte si ce numéro a écrit à Sarah dans les dernières 24 h ; l'e-mail l'accompagne toujours.</p></div>
@@ -363,7 +388,7 @@
 
   // ---------- demandes et commandes ----------
   var filtreCmd='ouvertes';
-  var LIB={recue:'Reçue',payee:'Payée',livree:'Terminée',annulee:'Annulée'};
+  var LIB={recue:'Reçue',payee:'Payée',confirmee:'Confirmé',livree:'Terminée',annulee:'Annulée'};
   function chargerCmd(){
     api('?commandes=1'+(filtreCmd==='ouvertes'?'&filtre=ouvertes':'')).then(function(x){
       var box=$('cmdList');box.textContent='';
@@ -371,23 +396,25 @@
       if(!x.d.commandes.length){box.appendChild(el('div','empty',filtreCmd==='ouvertes'?'Aucune demande en cours.':'Aucune demande pour le moment.'));return;}
       x.d.commandes.forEach(function(o){
         var b=el('div','conv'+(o.statut==='recue'?' todo':''));
-        var l1=el('div','l1');l1.appendChild(el('span','',o.ref+' · '+(o.filiale||'STAR ENTREPRISE')));l1.appendChild(el('span','',LIB[o.statut]||o.statut));
+        var l1=el('div','l1');l1.appendChild(el('span','',(o.genre==='rdv'?'Rendez-vous ':'')+o.ref+' · '+(o.filiale||'STAR ENTREPRISE')));l1.appendChild(el('span','',LIB[o.statut]||o.statut));
         var rs=el('div','l2',o.resume);rs.style.whiteSpace='normal';b.appendChild(l1);b.appendChild(rs);
         b.appendChild(el('div','l3',(o.nom||'Client')+' · '+(o.tel||'numéro inconnu')+' · '+quand(o.date)));
         var r=el('div','row');r.style.marginTop='8px';
         function bt(t,cl,st){var k=el('button','btn '+cl,t);k.type='button';k.onclick=function(){majCmd(o,st);};r.appendChild(k);}
-        if(o.statut==='recue')bt('Paiement vérifié','ok','payee');
-        if(o.statut==='recue'||o.statut==='payee')bt('Terminée','sec','livree');
+        if(o.genre==='rdv'){if(o.statut==='recue')bt('Confirmer le rendez-vous','ok','confirmee');}else if(o.statut==='recue')bt('Paiement vérifié','ok','payee');
+        if(o.statut==='recue'||o.statut==='payee'||o.statut==='confirmee')bt('Terminée','sec','livree');
         if(o.statut!=='annulee'&&o.statut!=='livree')bt('Annuler','danger','annulee');
         b.appendChild(r);box.appendChild(b);
       });
     }).catch(function(){});
   }
   function majCmd(o,st){
+    var msg='';
     if(st==='payee'&&!confirm('Confirmer que le paiement de '+o.ref+' est vérifié ? Un accusé de réception part tout de suite au client.'))return;
-    api('',{action:'commande_statut',id:o.id,statut:st}).then(function(x){
+    if(st==='confirmee'){msg=prompt('Jour et heure confirmés pour '+o.ref+' (ex. mardi 3 décembre à 10 h, à la clinique) :')||'';if(!msg.trim())return;}
+    api('',{action:'commande_statut',id:o.id,statut:st,message:msg}).then(function(x){
       if(!x.ok){note('cmdMsg',x.d.error);return;}
-      note('cmdMsg',st==='payee'?(x.d.accuse?'Paiement enregistré : l\'accusé de réception est parti.':(x.d.avertissement||'Paiement enregistré.')):'Demande mise à jour.',st!=='payee'||!!x.d.accuse);
+      note('cmdMsg',(st==='payee'||st==='confirmee')?(x.d.accuse?(st==='payee'?'Paiement enregistré : l\'accusé de réception est parti.':'Rendez-vous confirmé : le client a reçu le message.'):(x.d.avertissement||'Enregistré, mais le message n\'a pas pu être livré : écrivez au client depuis sa conversation.')):'Demande mise à jour.',(st!=='payee'&&st!=='confirmee')||!!x.d.accuse);
       chargerCmd();
     }).catch(function(e){note('cmdMsg',e.message);});
   }
@@ -400,6 +427,47 @@
   $('btnProfil').onclick=function(){
     note('profilMsg','Envoi du logo à Meta…',true);
     api('',{action:'photo_profil'}).then(function(x){note('profilMsg',x.d.ok?'Photo de profil et présentation mises à jour. WhatsApp peut mettre quelques minutes à l\'afficher.':'Échec : '+(x.d.error||'inconnu'),!!x.d.ok);}).catch(function(e){note('profilMsg',e.message);});
+  };
+
+  // ---------- publications et catalogues ----------
+  function chargerPub(){
+    api('?publications=1').then(function(x){
+      var box=$('pubList');box.textContent='';if(!x.ok)return;
+      if(!x.d.publications.length){box.appendChild(el('div','empty','Aucune publication notée pour le moment.'));return;}
+      x.d.publications.slice(0,15).forEach(function(p){
+        var b=el('div','conv');var l1=el('div','l1');l1.appendChild(el('span','',p.plateforme+' · '+p.titre));l1.appendChild(el('span','',p.date));b.appendChild(l1);
+        b.appendChild(el('div','l3',p.avecPrix?'Avec prix':'Sans prix'));
+        var k=el('button','btn danger','Retirer');k.type='button';k.style.marginTop='6px';k.onclick=function(){if(confirm('Retirer cette publication de la mémoire de Sarah ?'))api('',{action:'publication_supprimer',id:p.id}).then(chargerPub);};b.appendChild(k);box.appendChild(b);
+      });
+    }).catch(function(){});
+  }
+  $('btnPub').onclick=function(){
+    api('',{action:'publication_ajouter',plateforme:$('pPlat').value,date:$('pDate').value,titre:$('pTitre').value,texte:$('pTexte').value,lien:$('pLien').value,avec_prix:$('pPrix').checked}).then(function(x){
+      if(!x.ok){note('pubMsg',x.d.error);return;}
+      note('pubMsg','Publication ajoutée : Sarah la connaît dès le prochain message.',true);$('pTitre').value='';$('pTexte').value='';$('pLien').value='';$('pPrix').checked=false;chargerPub();
+    }).catch(function(e){note('pubMsg',e.message);});
+  };
+  function chargerDocs(){
+    api('?documents=1').then(function(x){
+      var box=$('docList');box.textContent='';if(!x.ok)return;
+      if(!x.d.documents.length){box.appendChild(el('div','empty','Aucun catalogue ajouté pour le moment.'));return;}
+      x.d.documents.forEach(function(d){
+        var b=el('div','conv');var l1=el('div','l1');l1.appendChild(el('span','',d.titre));l1.appendChild(el('span','',d.avecPrix?'Avec prix':'Sans prix'));b.appendChild(l1);
+        b.appendChild(el('div','l3',Math.round(d.taille/1024)+' Ko · '+quand(d.date)));
+        var k=el('button','btn danger','Retirer');k.type='button';k.style.marginTop='6px';k.onclick=function(){if(confirm('Retirer ce catalogue ?'))api('',{action:'document_supprimer',cle:d.cle}).then(chargerDocs);};b.appendChild(k);box.appendChild(b);
+      });
+    }).catch(function(){});
+  }
+  $('btnDoc').onclick=function(){
+    var f=$('dFichier').files[0];if(!$('dTitre').value.trim()){note('docMsg','Donnez un titre au catalogue.');return;}
+    if(!f){note('docMsg','Choisissez le fichier PDF.');return;}
+    if(f.size>3900000){note('docMsg','PDF trop lourd (3,9 Mo au maximum) : compressez-le puis réessayez.');return;}
+    note('docMsg','Envoi du catalogue…',true);var r=new FileReader();
+    r.onload=function(){api('',{action:'document_ajouter',titre:$('dTitre').value,avec_prix:$('dPrix').checked,nom:f.name,base64:String(r.result).split(',')[1]||''}).then(function(x){
+      if(!x.ok){note('docMsg',x.d.error);return;}
+      note('docMsg','Catalogue ajouté : Sarah peut le proposer (avec votre validation).',true);$('dTitre').value='';$('dFichier').value='';$('dPrix').checked=false;chargerDocs();
+    }).catch(function(e){note('docMsg',e.message);});};
+    r.onerror=function(){note('docMsg','Lecture du fichier impossible.');};r.readAsDataURL(f);
   };
 
   // ---------- envois à valider ----------
@@ -435,7 +503,7 @@
   }
 
   function start(){
-    show('mainView');chargerEtat();chargerListe();chargerEnv();chargerCmd();chargerNotes();
+    show('mainView');chargerEtat();chargerListe();chargerEnv();chargerCmd();chargerPub();chargerDocs();chargerNotes();
     clearInterval(timer);timer=setInterval(function(){
       if(document.hidden)return;
       if(!$('mainView').hidden){chargerEtat();chargerListe();chargerEnv();chargerCmd();}

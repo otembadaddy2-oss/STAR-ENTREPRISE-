@@ -13,7 +13,7 @@ export function db() {
 // Version du schéma = empreinte du texte de ensureSchema() ci-dessous (vérifiée par tools/test-schema.mts).
 // Quand tu modifies une instruction du schéma : lance « node --experimental-strip-types tools/test-schema.mts --ecrire »
 // pour mettre à jour cette ligne. Sans cela, la base ne serait pas mise à jour (le test échoue pour te le rappeler).
-const SCHEMA_VERSION = "afc45a43e72ee87c";
+const SCHEMA_VERSION = "a3d2997626b2e4f6";
 
 // Idempotent schema setup — safe to call on every cold start.
 // Rapide : les ~80 instructions ne sont rejouées que si SCHEMA_VERSION a changé depuis la dernière fois
@@ -903,6 +903,10 @@ export async function ensureSchema() {
   // Envois à valider : documents du groupe ou devis proposés par Sarah ; rien ne part chez le client sans l'accord de l'équipe (statut : attente → envoye ou refuse).
   await sql`CREATE TABLE IF NOT EXISTS starvibe_sarah_envois (id SERIAL PRIMARY KEY, tel_hash TEXT NOT NULL, type TEXT NOT NULL DEFAULT 'document', cle TEXT NOT NULL DEFAULT '', objet TEXT NOT NULL DEFAULT '', texte TEXT NOT NULL DEFAULT '', statut TEXT NOT NULL DEFAULT 'attente', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), traite_at TIMESTAMPTZ)`;
   await sql`CREATE INDEX IF NOT EXISTS starvibe_sarah_envois_idx ON starvibe_sarah_envois (statut, id)`;
+  await sql`ALTER TABLE starvibe_sarah_commandes ADD COLUMN IF NOT EXISTS genre TEXT NOT NULL DEFAULT 'commande'`;   // 'commande' ou 'rdv' (rendez-vous à confirmer par l'équipe)
+  // Publications du groupe (WhatsApp, TikTok, Facebook…) connues de Sarah, et catalogues/documents ajoutés par l'équipe depuis la console (avec ou sans prix).
+  await sql`CREATE TABLE IF NOT EXISTS starvibe_sarah_publications (id SERIAL PRIMARY KEY, plateforme TEXT NOT NULL DEFAULT '', publie_le DATE NOT NULL DEFAULT CURRENT_DATE, titre TEXT NOT NULL DEFAULT '', texte TEXT NOT NULL DEFAULT '', lien TEXT NOT NULL DEFAULT '', avec_prix BOOLEAN NOT NULL DEFAULT false, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`CREATE TABLE IF NOT EXISTS starvibe_sarah_docs (cle TEXT PRIMARY KEY, titre TEXT NOT NULL DEFAULT '', fichier TEXT NOT NULL DEFAULT '', avec_prix BOOLEAN NOT NULL DEFAULT false, token TEXT NOT NULL, octets BYTEA NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
 
   await sql`CREATE TABLE IF NOT EXISTS schema_meta (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL, maj TIMESTAMPTZ NOT NULL DEFAULT now())`;
   await sql`INSERT INTO schema_meta (cle, valeur) VALUES ('ddl', ${empreinte}) ON CONFLICT (cle) DO UPDATE SET valeur = EXCLUDED.valeur, maj = now()`;
