@@ -16,7 +16,7 @@ export default async (req: Request, _context: Context) => {
     return new Response("Refusé", { status: 403 });
   }
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
-  const secretApp = process.env.SARAH_WA_APP_SECRET || process.env.WHATSAPP_APP_SECRET || "";
+  const secretApp = (process.env.SARAH_WA_APP_SECRET || process.env.WHATSAPP_APP_SECRET || "").trim();
   if (!secretApp) return new Response("WhatsApp n'est pas configuré", { status: 503 });
   const brut = await req.text();
   if (!signatureMetaValide(brut, req.headers.get("x-hub-signature-256"), secretApp)) return new Response("Signature invalide", { status: 401 });
