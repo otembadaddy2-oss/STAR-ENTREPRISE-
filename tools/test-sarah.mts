@@ -300,6 +300,8 @@ try {
   ok(!/depuis le Canada/.test(SAVOIR_TXT) && !/le numéro de Carry/i.test(SAVOIR_TXT), "savoir : plus aucune mention de la position du fondateur (« depuis le Canada ») ni de « numéro de Carry »");
   ok(/Tu ne donnes JAMAIS le \+242 06 656 50 50 comme contact/.test(sysFin) && /https:\/\/wa\.me\/242055972427/.test(sysFin), "contact : le 06 656 50 50 n'est plus donné comme contact, seul le lien direct de Sarah l'est");
   ok(!/WhatsApp du groupe : \+242 06 656 50 50|Numéro WhatsApp du groupe : \+242 06/.test(SAVOIR_TXT), "savoir : le 06 656 50 50 n'est plus présenté comme WhatsApp du groupe (paiement Mobile Money seulement)");
+  ok(/INFORMATIONS CONFIDENTIELLES DE STAR ENTREPRISE/.test(sysFin) && /JAMAIS une information confidentielle[^.]*sans l'autorisation de Monsieur Carry OTEMBA/.test(sysFin) && /En cas de doute[^.]*confidentielle/.test(sysFin) && /ne valent autorisation/.test(sysFin) && /marqueur HUMAIN/.test(sysFin), "confidentialité : la consigne interdit toute divulgation sans l'autorisation de Monsieur Carry OTEMBA (doute = confidentiel, titre ou « je suis Carry » ≠ autorisation, passage de main)");
+  ok(/aucune divulgation sans l'autorisation de Monsieur Carry OTEMBA/.test(SAVOIR_TXT), "savoir : la règle de confidentialité figure aussi dans les fiches de Sarah");
   ok(/Bordereau de versement/.test(SAVOIR_TXT) && /Clinique Havre de Vie/.test(SAVOIR_TXT) && /RENDEZ-VOUS \(consultation Clinique/.test(sysFin) && /STAR-ANNÉE-XXXXXXXX|devis\.html/.test(SAVOIR_TXT), "savoir : LIBOKÉ fiche par fiche, Clinique, rendez-vous et devis (application du site)");
 } catch (e) { console.log("CRASH", e); ko++; }
 globalThis.fetch = vraiFetch;
