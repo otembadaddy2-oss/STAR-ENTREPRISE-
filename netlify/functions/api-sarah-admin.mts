@@ -3,13 +3,15 @@
 //   GET  ?contacts=1[&filtre=a_repondre] → conversations (celles à reprendre d'abord)
 //   GET  ?conv=<tel_hash>              → messages d'une conversation
 //   GET  ?commandes=1[&filtre=ouvertes]  → demandes et commandes prises par Sarah (CMD-n)
+//   GET  ?envois=1                      → documents et devis proposés par Sarah, à valider
 //   GET  ?notes=1                      → consignes et prix confirmés + numéro d'alerte
-//   POST { action: configurer | urgence | tester | diagnostic | notes | photo_profil | commande_statut | repondre | pause | reprendre | traite | effacer }
+//   POST { action: configurer | urgence | tester | diagnostic | notes | photo_profil | commande_statut | envoi_decision | repondre | pause | reprendre | traite | effacer }
 import type { Context, Config } from "@netlify/functions";
 import { ensureSchema, db, json } from "./_db.mts";
 import { requireAuth } from "./_auth.mts";
 import { chiffrer, dechiffrer, nettoyer } from "./_entreprise.mts";
-import { ALERTE_TEL_DEFAUT, CLES, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, definirProfilWhatsApp, ecrireReglage, envoyerWhatsApp, etatEnvironnement } from "./_sarah.mts";
+import { BIBLIO } from "./_sarah_biblio.mts";
+import { ALERTE_TEL_DEFAUT, CLES, deciderEnvoi, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, definirProfilWhatsApp, ecrireReglage, envoyerWhatsApp, etatEnvironnement } from "./_sarah.mts";
 
 const ORG_STAFF = "star_entreprise";
 const PAUSE_HEURES = () => Number(process.env.SARAH_PAUSE_HEURES) > 0 ? Number(process.env.SARAH_PAUSE_HEURES) : 2;
@@ -53,6 +55,10 @@ export default async (req: Request, _context: Context) => {
         ? await sql`SELECT o.*, c.nom, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash WHERE o.statut IN ('recue', 'payee') ORDER BY o.id DESC LIMIT 100`
         : await sql`SELECT o.*, c.nom, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash ORDER BY o.id DESC LIMIT 100`) as Record<string, unknown>[];
       return json({ commandes: l.map((o) => ({ id: o.id, ref: `CMD-${o.id}`, filiale: o.filiale, resume: o.resume, statut: o.statut, nom: o.nom || "", tel: dechiffrer(String(o.tel_chiffre || "")), date: o.created_at })) });
+    }
+    if (url.searchParams.get("envois") === "1") {
+      const l = (await sql`SELECT e.*, c.nom, c.tel_chiffre FROM starvibe_sarah_envois e LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = e.tel_hash ORDER BY (e.statut = 'attente') DESC, e.id DESC LIMIT 40`) as Record<string, unknown>[];
+      return json({ envois: l.map((e) => ({ id: e.id, type: e.type, titre: e.type === "devis" ? `Devis ${e.objet || ""}`.trim() : (BIBLIO[String(e.cle)]?.titre || e.cle), texte: e.texte, statut: e.statut, nom: e.nom || "", tel: dechiffrer(String(e.tel_chiffre || "")), date: e.created_at })) });
     }
     if (url.searchParams.get("notes") === "1") {
       const lire = async (k: string) => (((await sql`SELECT value FROM starvibe_settings WHERE key = ${k}`) as { value: string }[])[0]?.value) || "";
@@ -135,6 +141,12 @@ export default async (req: Request, _context: Context) => {
     const r = await definirProfilWhatsApp(cfg.phoneId, cfg.token);
     return json(r.ok ? { ok: true } : { ok: false, error: r.erreur }, 200);
   }
+  if (action === "envoi_decision") {
+    const id = Math.round(Number(b.id)); const dec = b.decision === "valider" ? "valider" : b.decision === "refuser" ? "refuser" : "";
+    if (!id || !dec) return json({ error: "Envoi ou décision invalide" }, 400);
+    const cfg = await configSarah(sql as never); const r = await deciderEnvoi(sql as never, cfg, id, dec, nettoyer(b.texte, 3500));
+    return json(r.ok ? { ok: true, titre: r.titre } : { ok: false, error: r.deja ? "Cet envoi a déjà été traité." : r.erreur }, r.ok || r.deja ? 200 : 200);
+  }
   if (action === "commande_statut") {
     const id = Math.round(Number(b.id)); const st = String(b.statut || "");
     if (!id || !["recue", "payee", "livree", "annulee"].includes(st)) return json({ error: "Commande ou statut invalide" }, 400);
@@ -166,7 +178,7 @@ export default async (req: Request, _context: Context) => {
   if (action === "pause") { const h = Math.min(72, Math.max(1, Math.round(Number(b.heures)) || PAUSE_HEURES())); await sql`UPDATE starvibe_sarah_contacts SET pause_ia_jusqu = now() + make_interval(hours => ${h}), statut = 'humain' WHERE tel_hash = ${tel}`; return json({ ok: true, heures: h }); }
   if (action === "reprendre") { await sql`UPDATE starvibe_sarah_contacts SET pause_ia_jusqu = NULL, statut = 'ia', motif = '' WHERE tel_hash = ${tel}`; return json({ ok: true }); }
   if (action === "traite") { await sql`UPDATE starvibe_sarah_contacts SET a_repondre = false, motif = '', statut = CASE WHEN statut = 'escalade' THEN 'ia' ELSE statut END WHERE tel_hash = ${tel}`; return json({ ok: true }); }
-  if (action === "effacer") { await sql`DELETE FROM starvibe_sarah_msg WHERE tel_hash = ${tel}`; await sql`DELETE FROM starvibe_sarah_commandes WHERE tel_hash = ${tel}`; await sql`DELETE FROM starvibe_sarah_contacts WHERE tel_hash = ${tel}`; return json({ ok: true }); }
+  if (action === "effacer") { await sql`DELETE FROM starvibe_sarah_msg WHERE tel_hash = ${tel}`; await sql`DELETE FROM starvibe_sarah_commandes WHERE tel_hash = ${tel}`; await sql`DELETE FROM starvibe_sarah_envois WHERE tel_hash = ${tel}`; await sql`DELETE FROM starvibe_sarah_contacts WHERE tel_hash = ${tel}`; return json({ ok: true }); }
   return json({ error: "Action inconnue" }, 400);
 };
 

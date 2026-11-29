@@ -13,7 +13,7 @@ export function db() {
 // Version du schéma = empreinte du texte de ensureSchema() ci-dessous (vérifiée par tools/test-schema.mts).
 // Quand tu modifies une instruction du schéma : lance « node --experimental-strip-types tools/test-schema.mts --ecrire »
 // pour mettre à jour cette ligne. Sans cela, la base ne serait pas mise à jour (le test échoue pour te le rappeler).
-const SCHEMA_VERSION = "3f57dfaaa045ebc3";
+const SCHEMA_VERSION = "afc45a43e72ee87c";
 
 // Idempotent schema setup — safe to call on every cold start.
 // Rapide : les ~80 instructions ne sont rejouées que si SCHEMA_VERSION a changé depuis la dernière fois
@@ -900,6 +900,9 @@ export async function ensureSchema() {
   // Demandes et commandes prises par Sarah (référence CMD-n, statut : recue → payee → livree, ou annulee) ; effacées après 90 jours comme les messages.
   await sql`CREATE TABLE IF NOT EXISTS starvibe_sarah_commandes (id SERIAL PRIMARY KEY, tel_hash TEXT NOT NULL, filiale TEXT NOT NULL DEFAULT '', resume TEXT NOT NULL DEFAULT '', statut TEXT NOT NULL DEFAULT 'recue', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), maj TIMESTAMPTZ NOT NULL DEFAULT now())`;
   await sql`CREATE INDEX IF NOT EXISTS starvibe_sarah_commandes_idx ON starvibe_sarah_commandes (statut, id)`;
+  // Envois à valider : documents du groupe ou devis proposés par Sarah ; rien ne part chez le client sans l'accord de l'équipe (statut : attente → envoye ou refuse).
+  await sql`CREATE TABLE IF NOT EXISTS starvibe_sarah_envois (id SERIAL PRIMARY KEY, tel_hash TEXT NOT NULL, type TEXT NOT NULL DEFAULT 'document', cle TEXT NOT NULL DEFAULT '', objet TEXT NOT NULL DEFAULT '', texte TEXT NOT NULL DEFAULT '', statut TEXT NOT NULL DEFAULT 'attente', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), traite_at TIMESTAMPTZ)`;
+  await sql`CREATE INDEX IF NOT EXISTS starvibe_sarah_envois_idx ON starvibe_sarah_envois (statut, id)`;
 
   await sql`CREATE TABLE IF NOT EXISTS schema_meta (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL, maj TIMESTAMPTZ NOT NULL DEFAULT now())`;
   await sql`INSERT INTO schema_meta (cle, valeur) VALUES ('ddl', ${empreinte}) ON CONFLICT (cle) DO UPDATE SET valeur = EXCLUDED.valeur, maj = now()`;

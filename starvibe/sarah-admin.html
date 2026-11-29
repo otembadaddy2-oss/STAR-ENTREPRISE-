@@ -130,6 +130,13 @@
   </div>
 
   <div class="card">
+    <h2>Envois à valider</h2>
+    <div id="envList"></div>
+    <div class="msg" id="envMsg"></div>
+    <p class="hint">Sarah propose des documents du groupe et prépare des devis. Rien ne part chez le client sans votre accord. Pour un devis, vous pouvez corriger le texte et ajouter les prix avant de valider. Vous pouvez aussi répondre « OUI n » ou « NON n » sur WhatsApp.</p>
+  </div>
+
+  <div class="card">
     <h2>Demandes et commandes</h2>
     <div class="tabs"><button class="btn act" id="tabCmdOpen">Ouvertes</button><button class="btn sec" id="tabCmdAll">Toutes</button></div>
     <div id="cmdList"></div>
@@ -395,11 +402,43 @@
     api('',{action:'photo_profil'}).then(function(x){note('profilMsg',x.d.ok?'Photo de profil et présentation mises à jour. WhatsApp peut mettre quelques minutes à l\'afficher.':'Échec : '+(x.d.error||'inconnu'),!!x.d.ok);}).catch(function(e){note('profilMsg',e.message);});
   };
 
+  // ---------- envois à valider ----------
+  function chargerEnv(){
+    api('?envois=1').then(function(x){
+      var box=$('envList');box.textContent='';
+      if(!x.ok){box.appendChild(el('div','empty',x.d.error));return;}
+      var att=x.d.envois.filter(function(e){return e.statut==='attente';}),rec=x.d.envois.filter(function(e){return e.statut!=='attente';}).slice(0,5);
+      if(!att.length)box.appendChild(el('div','empty','Aucun envoi en attente.'));
+      att.concat(rec).forEach(function(e){
+        var b=el('div','conv'+(e.statut==='attente'?' todo':''));
+        var l1=el('div','l1');l1.appendChild(el('span','','n°'+e.id+' · '+e.titre));l1.appendChild(el('span','',e.statut==='attente'?'À valider':(e.statut==='envoye'?'Envoyé':'Refusé')));
+        b.appendChild(l1);b.appendChild(el('div','l3',(e.nom||'Client')+' · '+(e.tel||'numéro inconnu')+' · '+quand(e.date)));
+        var ta=null;
+        if(e.type==='devis'){ta=el('textarea','');ta.value=e.texte||'';ta.style.cssText='width:100%;min-height:110px;margin-top:8px;border-radius:10px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff;padding:10px;font-family:inherit;font-size:13px;';ta.readOnly=e.statut!=='attente';b.appendChild(ta);}
+        if(e.statut==='attente'){
+          var r=el('div','row');r.style.marginTop='8px';
+          var ok=el('button','btn ok',e.type==='devis'?'Valider et envoyer le devis':'Valider et envoyer le document');ok.type='button';ok.onclick=function(){decider(e,'valider',ta);};
+          var no=el('button','btn danger','Refuser');no.type='button';no.onclick=function(){decider(e,'refuser',ta);};
+          r.appendChild(ok);r.appendChild(no);b.appendChild(r);
+        }
+        box.appendChild(b);
+      });
+    }).catch(function(){});
+  }
+  function decider(e,dec,ta){
+    if(dec==='valider'&&!confirm('Envoyer maintenant « '+e.titre+' » à '+(e.nom||e.tel||'ce client')+' ?'))return;
+    api('',{action:'envoi_decision',id:e.id,decision:dec,texte:ta?ta.value:''}).then(function(x){
+      if(!x.ok){note('envMsg',x.d.error);return;}
+      if(x.d.ok===false){note('envMsg',x.d.error);chargerEnv();return;}
+      note('envMsg',dec==='valider'?'Envoyé au client.':'Envoi refusé : la conversation est à reprendre par l\'équipe.',true);chargerEnv();chargerListe();
+    }).catch(function(er){note('envMsg',er.message);});
+  }
+
   function start(){
-    show('mainView');chargerEtat();chargerListe();chargerCmd();chargerNotes();
+    show('mainView');chargerEtat();chargerListe();chargerEnv();chargerCmd();chargerNotes();
     clearInterval(timer);timer=setInterval(function(){
       if(document.hidden)return;
-      if(!$('mainView').hidden){chargerEtat();chargerListe();chargerCmd();}
+      if(!$('mainView').hidden){chargerEtat();chargerListe();chargerEnv();chargerCmd();}
       else if(!$('convView').hidden&&current){rafraichirConv();}
     },20000);
   }
