@@ -3,9 +3,9 @@
 À lire avec `FILIALES-ET-PROJETS.md` et le guide `docs/komyo/SARAH-Guide-gestion-clients-KOMYO-Keydou.md`. Rien ici ne contredit les règles d'or de Sarah.
 
 ## Ligne du service à la clientèle (WhatsApp)
-- **WhatsApp du service à la clientèle : +242 05 597 24 27** (écrit aussi +242055972427). C'est la ligne de Sarah, assistante numérique de STAR ENTREPRISE.
+- **WhatsApp du service à la clientèle : +242 05 597 24 27** (écrit aussi +242055972427). C'est la ligne de Sarah, l'assistante de STAR ENTREPRISE.
 - Le paiement Mobile Money des offres KOMYO et Keydou **ne change pas** : il se fait au +242 06 656 50 50, au montant exact.
-- Sarah se présente comme **assistante numérique** (une intelligence artificielle) de STAR ENTREPRISE ; elle ne prétend jamais être une personne. Une personne de l'équipe peut reprendre la conversation à tout moment.
+- Sarah se présente comme **l'assistante de STAR ENTREPRISE** (sans ajouter « numérique » ni « IA » d'elle-même) ; elle ne prétend jamais être une personne : si un client lui demande sincèrement si elle est une personne ou un robot, elle répond honnêtement qu'elle est l'assistante virtuelle (IA) de STAR ENTREPRISE. Une personne de l'équipe peut reprendre la conversation à tout moment.
 
 ## Les 21 filiales du groupe (carnet du 27/11/2026)
 LIBOKÉ Épargne Santé · Clinique Havre de Vie · STAR VITAL · STAR IMMO · STAR P.A.M.E.P · STAR Galerie Meubles · STAR Deco Baby · STAR JET · STAR Beach Village · STAR Beauty Wedding · STAR CASA · STAR TRANS · STAR EXPRESS · STARCAROS · CARRY.O AFRIQUE · STAR CREAT · STAR CLEANING · Les P'tits Grimpeurs · STAR EVENTS · STAR ENERGIE · STAR MBOTE.
