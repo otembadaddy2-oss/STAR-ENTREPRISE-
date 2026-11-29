@@ -288,6 +288,7 @@ try {
   ok(docsWa.some((d) => d.a === tL && /version-bd/.test(d.fichier)), "livre : après validation, le client reçoit son PDF");
   await j(await admin("POST", "", { action: "document_supprimer", cle: "livre-de-l-ombre-a-la-lumiere-version-manuscrite-sans-prix" })); await j(await admin("POST", "", { action: "document_supprimer", cle: "livre-de-l-ombre-a-la-lumiere-version-bd-sans-prix" }));
   // savoir
+  ok(/E-mail professionnel de STAR ENTREPRISE : \*contact@starentreprise\.com\*/.test(appelsIA[appelsIA.length - 1].system), "consignes : l'e-mail professionnel contact@starentreprise.com et les coordonnées officielles");
   const sysFin = appelsIA[appelsIA.length - 1].system; const SAVOIR_TXT = (await import("../netlify/functions/_sarah_savoir.mts")).SAVOIR_SARAH;
   ok(/12 550 FCFA/.test(SAVOIR_TXT) && /10 550 FCFA/.test(SAVOIR_TXT), "savoir : prix du livre (Manuscrite 12 550 FCFA, BD 10 550 FCFA)");
   const tabl = [["Regards croisés", "150 000"], ["Fragments de mémoire", "180 000"], ["Éclats d'ébène", "120 000"], ["La porteuse", "140 000"], ["Racines", "220 000"], ["Regard sauvage", "200 000"], ["Marché de couleurs", "250 000"], ["Portrait d'un sage", "160 000"], ["Élégance", "230 000"], ["Scène de vie", "300 000"], ["Visages multiples", "190 000"], ["Kaléidoscope", "170 000"], ["Vibrations d'Afrique", "190 000"], ["Empreintes", "175 000"], ["Mosaïque Urbaine", "240 000"]];
