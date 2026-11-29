@@ -32,7 +32,7 @@ const path = require('path');
   await p.fill('#cNom', 'Test'); await p.fill('#cTel', '060000000'); await p.click('#cvBtn'); console.log('msg sans CV:', await p.textContent('#cvMsg'));
   const fs = require('fs'); fs.writeFileSync('/tmp/cv-test.pdf', '%PDF-1.4 test'); await p.setInputFiles('#cCv', '/tmp/cv-test.pdf');
   const [popup] = await Promise.all([ctx.waitForEvent('page', { timeout: 3000 }).catch(() => null), p.click('#cvBtn')]);
-  console.log('repli WhatsApp ouvert:', !!popup && /wa\.me\/242066565050/.test(popup.url()), '|', (await p.textContent('#cvMsg')).slice(0, 60));
+  console.log('repli WhatsApp ouvert:', !!popup && /wa\.me\/242055972427/.test(popup.url()), '|', (await p.textContent('#cvMsg')).slice(0, 60));
   await shot('99-formulaire');
   console.log('erreurs:', err.length ? err : 'aucune'); console.log('requêtes échouées:', rate.length ? rate.slice(0, 5) : 'aucune');
   await nav.close();

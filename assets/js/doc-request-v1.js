@@ -64,7 +64,7 @@
   }
 
   function waLink(text) {
-    var num = window.STAR_WA_NUMBER || "242066565050";
+    var num = window.STAR_WA_NUMBER || "242055972427";
     return window.buildWhatsAppLink ? window.buildWhatsAppLink(text) : "https://wa.me/" + num + "?text=" + encodeURIComponent(text);
   }
 

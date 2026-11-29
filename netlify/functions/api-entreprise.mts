@@ -18,7 +18,7 @@ import {
 
 const ORG_MEMBRE = "star_vibe";
 const ORG_STAFF = "star_entreprise";
-const NUMERO_CONTACT = "+242 06 656 50 50";
+const NUMERO_CONTACT = "+242 05 597 24 27";
 
 // deno-lint-ignore no-explicit-any
 type Sql = any;

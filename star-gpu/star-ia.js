@@ -1,5 +1,5 @@
 /*!
- * © STAR ENTREPRISE, Brazzaville. Tous droits réservés. Utilisation sous licence (voir LICENCE.txt) : contact@starentreprise.com · WhatsApp +242 06 656 50 50
+ * © STAR ENTREPRISE, Brazzaville. Tous droits réservés. Utilisation sous licence (voir LICENCE.txt) : contact@starentreprise.com · WhatsApp +242 05 597 24 27
  * STAR IA v1.1 — moteur de modèles de langage de STAR ENTREPRISE (fait partie de STAR GPU).
  * Lit un fichier GGUF (Qwen2 / Qwen2.5 et architectures proches), le fait tourner mot par mot,
  * sur le GPU de l'appareil (WebGL2, poids compressés en 4 ou 8 bits) ou, à défaut, sur le processeur.
