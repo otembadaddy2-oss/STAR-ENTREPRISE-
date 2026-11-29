@@ -35,6 +35,7 @@ globalThis.fetch = (async (u: string | URL, o?: RequestInit) => {
     let texte = `Réponse de Sarah pour : ${dernier.slice(0, 60)}`;
     if (/paiement|payé/i.test(dernier)) texte = "Merci. Je note votre paiement et je transmets à l'équipe qui vérifie.\n[[HUMAIN: paiement à vérifier]]";
     if (/catalogue|coiffure/i.test(dernier)) texte = "Avec plaisir ! Voici le catalogue et la fiche : notez le code de votre choix puis répondez-moi ici.\n[[ENVOI: catalogue-star-casa]]\n[[ENVOI: fiche-reservation-star-casa]]\n[[ENVOI: dossier-secret-interne]]";
+    if (/acheter le livre/i.test(dernier)) texte = "Avec plaisir ! Je note votre achat : le paiement est vérifié par l'équipe, puis le PDF vous est transmis.\n[[COMMANDE: Livre « De l'Ombre à la Lumière » | Version BD (PDF), Mme Livre 242061119999]]\n[[ENVOI: affiche-livre-ombre-lumiere]]";
     if (/rendez-vous.*clinique|consultation/i.test(dernier)) texte = "Avec plaisir, je note votre demande : l'équipe confirme le créneau et vous le recevez ici.\n[[RDV: Clinique Havre de Vie | Consultation pédiatrique pour un enfant de 4 ans | mardi matin | Mme Test 242061110000]]";
     if (/catalogue gaz/i.test(dernier)) texte = "Je prépare le catalogue : l'équipe le valide et vous le recevez ici.\n[[DOCUMENT: catalogue-star-express-gaz-avec-prix]]";
     if (/publication|tiktok/i.test(dernier)) texte = `PUB: ${/TikTok · Nouvelles tresses STAR CASA/.test(sys) ? "connue" : "inconnue"}`;
@@ -271,8 +272,24 @@ try {
   ok(dgz && dgz.lien === `https://star-entreprise.netlify.app/api/sarah-doc/${dtok}/catalogue-star-express-gaz-avec-prix.pdf`, "catalogue ajouté : après validation il part avec son lien");
   ok(/DOCUMENTS AJOUTÉS PAR L'ÉQUIPE/.test(appelsIA[appelsIA.length - 1].system) && /catalogue-star-express-gaz-avec-prix/.test(appelsIA[appelsIA.length - 1].system), "catalogue ajouté : Sarah le connaît (clé, titre, avec/sans prix)");
   await j(await admin("POST", "", { action: "document_supprimer", cle: "catalogue-star-express-gaz-avec-prix" })); ok((await j(await admin("GET", "?documents=1"))).documents.length === 0, "catalogue : retiré de la bibliothèque");
+  // livre : achat → paiement vérifié → PDF proposé à l'envoi → validation
+  const pdfLivre = (t: string) => Buffer.concat([Buffer.from("%PDF-1.4\n" + t), Buffer.alloc(500, 66), Buffer.from("\n%%EOF")]).toString("base64");
+  await admin("POST", "", { action: "document_ajouter", titre: "Livre De l'Ombre à la Lumière version manuscrite", avec_prix: false, base64: pdfLivre("M") });
+  await admin("POST", "", { action: "document_ajouter", titre: "Livre De l'Ombre à la Lumière version BD", avec_prix: false, base64: pdfLivre("B") });
+  const tL = tel(61); const nDl = docsWa.length; await texte(tL, "Je voudrais acheter le livre version BD"); await new Promise((r) => setTimeout(r, 500));
+  ok(docsWa.some((d) => d.a === tL && /Livre-De-l-ombre-a-la-lumiere\.pdf$/.test(d.fichier)) && !docsWa.slice(nDl).some((d) => d.a === tL && /version-bd/.test(d.fichier)), "livre : l'affiche est envoyée tout de suite, jamais le PDF du livre avant paiement");
+  const cmL = (await j(await admin("GET", "?commandes=1&filtre=ouvertes"))).commandes.find((c: any) => c.tel === tL);
+  ok(cmL && /Ombre/.test(cmL.filiale), "livre : l'achat est enregistré comme commande");
+  const pl = await j(await admin("POST", "", { action: "commande_statut", id: cmL.id, statut: "payee" }));
+  env = await j(await admin("GET", "?envois=1")); const eL = env.envois.filter((e: any) => e.statut === "attente" && e.tel === tL);
+  ok(pl.ok && pl.livre === 1 && eL.length === 1 && /version BD/.test(eL[0].titre), "livre : après « paiement vérifié », seul le PDF de la version choisie (BD) est proposé à l'envoi");
+  ok(envoisWa.some((e) => e.a === "242066565050" && /livraison après paiement vérifié/.test(e.texte) && new RegExp(`OUI ${eL[0].id}`).test(e.texte)), "livre : la direction reçoit l'alerte « OUI n » pour livrer le PDF");
+  await texte("242066565050", `OUI ${eL[0].id}`); await new Promise((r) => setTimeout(r, 500));
+  ok(docsWa.some((d) => d.a === tL && /version-bd/.test(d.fichier)), "livre : après validation, le client reçoit son PDF");
+  await j(await admin("POST", "", { action: "document_supprimer", cle: "livre-de-l-ombre-a-la-lumiere-version-manuscrite-sans-prix" })); await j(await admin("POST", "", { action: "document_supprimer", cle: "livre-de-l-ombre-a-la-lumiere-version-bd-sans-prix" }));
   // savoir
   const sysFin = appelsIA[appelsIA.length - 1].system; const SAVOIR_TXT = (await import("../netlify/functions/_sarah_savoir.mts")).SAVOIR_SARAH;
+  ok(/12 550 FCFA/.test(SAVOIR_TXT) && /10 550 FCFA/.test(SAVOIR_TXT) && /150 000 FCFA/.test(SAVOIR_TXT), "savoir : prix du livre (Manuscrite 12 550 FCFA, BD 10 550 FCFA) et du tableau « Regards croisés »");
   ok(/Bordereau de versement/.test(SAVOIR_TXT) && /Clinique Havre de Vie/.test(SAVOIR_TXT) && /RENDEZ-VOUS \(consultation Clinique/.test(sysFin) && /STAR-ANNÉE-XXXXXXXX|devis\.html/.test(SAVOIR_TXT), "savoir : LIBOKÉ fiche par fiche, Clinique, rendez-vous et devis (application du site)");
 } catch (e) { console.log("CRASH", e); ko++; }
 globalThis.fetch = vraiFetch;
