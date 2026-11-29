@@ -338,4 +338,12 @@ try {
   ok(/Bordereau de versement/.test(SAVOIR_TXT) && /Clinique Havre de Vie/.test(SAVOIR_TXT) && /RENDEZ-VOUS \(consultation Clinique/.test(sysFin) && /STAR-ANNÉE-XXXXXXXX|devis\.html/.test(SAVOIR_TXT), "savoir : LIBOKÉ fiche par fiche, Clinique, rendez-vous et devis (application du site)");
 } catch (e) { console.log("CRASH", e); ko++; }
 globalThis.fetch = vraiFetch;
+// ---- STAR CASA : la consigne et les fiches de Sarah décrivent la page de commande et les accusés ----
+{
+  const consigne = S.CONSIGNE_CANAL; const savoirTxt = (await import("../netlify/functions/_sarah_savoir.mts")).SAVOIR_SARAH;
+  ok(/star-casa\/commande\.html/.test(consigne) && /Bonjour Sarah, je souhaite réserver une coiffure à domicile STAR CASA/.test(consigne) && /AUCUNE question déjà répondue/.test(consigne) && /« B-5 »/.test(consigne), "STAR CASA : la consigne connaît la page de commande, son message prérempli (aucune question répétée) et le choix par simple code");
+  ok(/carte « Rendez-vous pris »/.test(consigne) && /carte « Paiement effectué »/.test(consigne) && /jamais toi-même un paiement/.test(consigne), "STAR CASA : Sarah sait que les cartes d'accusé partent automatiquement et ne confirme jamais un paiement");
+  ok(/AGENT n Prénom/.test(savoirTxt) && /PAYE n/.test(savoirTxt) && /commande\.html/.test(savoirTxt) && /images d'illustration/.test(savoirTxt), "STAR CASA : les fiches de Sarah décrivent la page, les commandes de la direction et les photos d'illustration");
+  ok(existsSync(new URL("../star-casa/commande.html", import.meta.url)) && !/06 656 50 50|242066565050/.test((await import("node:fs")).readFileSync(new URL("../star-casa/commande.html", import.meta.url), "utf8")), "la page de commande existe et ne montre pas le numéro de paiement");
+}
 console.log(ko ? `\n${ko} ÉCHEC(S)` : "\nTous les contrôles passent"); process.exit(ko ? 1 : 0);
