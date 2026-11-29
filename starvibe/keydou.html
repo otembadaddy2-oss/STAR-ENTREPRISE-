@@ -925,8 +925,8 @@
     function controleMontant(){
       var m = lireMontant(), msg = $('payMontantMsg'), ok = false;
       if (m === null){ msg.style.color = ''; msg.textContent = 'Écrivez le montant de votre dépôt : exactement 1 000 FCFA.'; }
-      else if (m < 1000){ msg.style.color = '#b3261e'; msg.textContent = 'Montant incorrect : ' + fmt(m) + ' FCFA, il manque ' + fmt(1000 - m) + ' FCFA. Le montant à payer est exactement 1 000 FCFA. Si vous avez déjà déposé moins, contactez l\'équipe STAR ENTREPRISE au +242 06 656 50 50 avant de refaire un dépôt.'; }
-      else if (m > 1000){ msg.style.color = '#b3261e'; msg.textContent = 'Montant incorrect : ' + fmt(m) + ' FCFA, c\'est ' + fmt(m - 1000) + ' FCFA de trop. Le montant à payer est exactement 1 000 FCFA, ni plus ni moins. Si vous avez déjà déposé plus, contactez l\'équipe STAR ENTREPRISE au +242 06 656 50 50.'; }
+      else if (m < 1000){ msg.style.color = '#b3261e'; msg.textContent = 'Montant incorrect : ' + fmt(m) + ' FCFA, il manque ' + fmt(1000 - m) + ' FCFA. Le montant à payer est exactement 1 000 FCFA. Si vous avez déjà déposé moins, contactez l\'équipe STAR ENTREPRISE au +242 05 597 24 27 avant de refaire un dépôt.'; }
+      else if (m > 1000){ msg.style.color = '#b3261e'; msg.textContent = 'Montant incorrect : ' + fmt(m) + ' FCFA, c\'est ' + fmt(m - 1000) + ' FCFA de trop. Le montant à payer est exactement 1 000 FCFA, ni plus ni moins. Si vous avez déjà déposé plus, contactez l\'équipe STAR ENTREPRISE au +242 05 597 24 27.'; }
       else { msg.style.color = '#0a7a3a'; msg.textContent = 'Montant correct : 1 000 FCFA.'; ok = true; }
       $('btnPaid').disabled = !ok;
     }

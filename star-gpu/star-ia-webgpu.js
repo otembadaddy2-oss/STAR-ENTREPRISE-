@@ -1,5 +1,5 @@
 /*!
- * © STAR ENTREPRISE, Brazzaville. Tous droits réservés. Utilisation sous licence (voir LICENCE.txt) : contact@starentreprise.com · WhatsApp +242 06 656 50 50
+ * © STAR ENTREPRISE, Brazzaville. Tous droits réservés. Utilisation sous licence (voir LICENCE.txt) : contact@starentreprise.com · WhatsApp +242 05 597 24 27
  * STAR IA — moteur WebGPU (étapes 1 et 2 : produit matrice × vecteur 4 et 8 bits + un mot complet du modèle Qwen2 sur le GPU).
  * WebGPU donne de vrais « compute shaders » et la mémoire partagée rapide du GPU (SMEM). Ce module est OPTIONNEL :
  * si le navigateur ne propose pas WebGPU, STAR IA continue avec le moteur WebGL2 (star-ia.js), rien ne change pour l'utilisateur.
