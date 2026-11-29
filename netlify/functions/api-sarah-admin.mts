@@ -94,7 +94,8 @@ export default async (req: Request, _context: Context) => {
     const num = await appel("GET", `${cfg.phoneId}?fields=display_phone_number,verified_name,status,platform_type,name_status,quality_rating,code_verification_status,account_mode`);
     const dbg = await appel("GET", `debug_token?input_token=${encodeURIComponent(cfg.token)}`);
     const scopes = (dbg.d?.data?.granular_scopes || []) as { scope?: string; target_ids?: string[] }[];
-    const idsWaba = [...new Set(scopes.filter((s) => /whatsapp_business_management|whatsapp_business_messaging/.test(String(s.scope))).flatMap((s) => (s.target_ids || []).map(String)))].filter((x) => /^\d{5,25}$/.test(x)).slice(0, 5);
+    const idManuel = chiffres(nettoyer(b.waba_id, 30));
+    const idsWaba = [...new Set([...(idManuel.length >= 8 ? [idManuel] : []), ...scopes.filter((s) => /whatsapp_business_management|whatsapp_business_messaging/.test(String(s.scope))).flatMap((s) => (s.target_ids || []).map(String))])].filter((x) => /^\d{5,25}$/.test(x)).slice(0, 5);
     const comptes: { id: string; abonne: boolean; applications: string[]; action?: string; erreur?: string }[] = [];
     for (const id of idsWaba) {
       let action_ = "";
@@ -106,7 +107,8 @@ export default async (req: Request, _context: Context) => {
     const n = num.d || {};
     return json({ ok: num.ok, erreur: num.erreur || undefined,
       numero: { affiche: String(n.display_phone_number || ""), nom: String(n.verified_name || ""), statut: String(n.status || ""), plateforme: String(n.platform_type || ""), statutNom: String(n.name_status || ""), verification: String(n.code_verification_status || ""), mode: String(n.account_mode || "") },
-      comptes, jetonLisible: dbg.ok, avertissement: idsWaba.length ? undefined : "Aucun compte WhatsApp Business n'est rattaché à ce jeton : donnez-lui le compte « STAR Entreprise » dans Meta (utilisateur système → affecter des éléments)." });
+      comptes, jetonLisible: dbg.ok, droits: scopes.map((x) => String(x.scope)), detailJeton: dbg.ok ? undefined : dbg.erreur,
+      avertissement: idsWaba.length ? undefined : "Meta ne montre pas le compte WhatsApp Business à partir du jeton" + (dbg.ok ? "" : ` (${dbg.erreur})`) + ". Saisissez l'identifiant du compte WhatsApp Business dans la case prévue, puis refaites le diagnostic." });
   }
   const tel = nettoyer(b.tel_hash, 64);
   const c = tel ? (((await sql`SELECT * FROM starvibe_sarah_contacts WHERE tel_hash = ${tel}`) as { tel_chiffre: string }[])[0]) : null;
