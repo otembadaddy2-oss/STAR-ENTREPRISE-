@@ -3,15 +3,16 @@
 //   GET  ?contacts=1[&filtre=a_repondre] → conversations (celles à reprendre d'abord)
 //   GET  ?conv=<tel_hash>              → messages d'une conversation
 //   GET  ?commandes=1[&filtre=ouvertes]  → demandes et commandes prises par Sarah (CMD-n)
+//   GET  ?publications=1 | ?documents=1  → publications connues de Sarah / catalogues ajoutés
 //   GET  ?envois=1                      → documents et devis proposés par Sarah, à valider
 //   GET  ?notes=1                      → consignes et prix confirmés + numéro d'alerte
-//   POST { action: configurer | urgence | tester | diagnostic | notes | photo_profil | commande_statut | envoi_decision | repondre | pause | reprendre | traite | effacer }
+//   POST { action: configurer | urgence | tester | diagnostic | notes | photo_profil | commande_statut | envoi_decision | publication_ajouter | publication_supprimer | document_ajouter | document_supprimer | repondre | pause | reprendre | traite | effacer }
 import type { Context, Config } from "@netlify/functions";
 import { ensureSchema, db, json } from "./_db.mts";
 import { requireAuth } from "./_auth.mts";
+import { randomBytes } from "node:crypto";
 import { chiffrer, dechiffrer, nettoyer } from "./_entreprise.mts";
-import { BIBLIO } from "./_sarah_biblio.mts";
-import { ALERTE_TEL_DEFAUT, CLES, deciderEnvoi, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, definirProfilWhatsApp, ecrireReglage, envoyerWhatsApp, etatEnvironnement } from "./_sarah.mts";
+import { ALERTE_TEL_DEFAUT, CLES, bibliotheque, deciderEnvoi, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, definirProfilWhatsApp, ecrireReglage, envoyerWhatsApp, etatEnvironnement } from "./_sarah.mts";
 
 const ORG_STAFF = "star_entreprise";
 const PAUSE_HEURES = () => Number(process.env.SARAH_PAUSE_HEURES) > 0 ? Number(process.env.SARAH_PAUSE_HEURES) : 2;
@@ -52,13 +53,22 @@ export default async (req: Request, _context: Context) => {
     if (url.searchParams.get("commandes") === "1") {
       const ouv = url.searchParams.get("filtre") === "ouvertes";
       const l = (ouv
-        ? await sql`SELECT o.*, c.nom, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash WHERE o.statut IN ('recue', 'payee') ORDER BY o.id DESC LIMIT 100`
+        ? await sql`SELECT o.*, c.nom, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash WHERE o.statut IN ('recue', 'payee', 'confirmee') ORDER BY o.id DESC LIMIT 100`
         : await sql`SELECT o.*, c.nom, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash ORDER BY o.id DESC LIMIT 100`) as Record<string, unknown>[];
-      return json({ commandes: l.map((o) => ({ id: o.id, ref: `CMD-${o.id}`, filiale: o.filiale, resume: o.resume, statut: o.statut, nom: o.nom || "", tel: dechiffrer(String(o.tel_chiffre || "")), date: o.created_at })) });
+      return json({ commandes: l.map((o) => ({ id: o.id, genre: o.genre || "commande", ref: `CMD-${o.id}`, filiale: o.filiale, resume: o.resume, statut: o.statut, nom: o.nom || "", tel: dechiffrer(String(o.tel_chiffre || "")), date: o.created_at })) });
+    }
+    if (url.searchParams.get("publications") === "1") {
+      const l = (await sql`SELECT id, plateforme, publie_le, titre, texte, lien, avec_prix FROM starvibe_sarah_publications ORDER BY publie_le DESC, id DESC LIMIT 60`) as Record<string, unknown>[];
+      return json({ publications: l.map((p) => ({ id: p.id, plateforme: p.plateforme, date: new Date(String(p.publie_le)).toISOString().slice(0, 10), titre: p.titre, texte: p.texte, lien: p.lien, avecPrix: !!p.avec_prix })) });
+    }
+    if (url.searchParams.get("documents") === "1") {
+      const l = (await sql`SELECT cle, titre, fichier, avec_prix, created_at, length(octets) AS taille FROM starvibe_sarah_docs ORDER BY created_at DESC LIMIT 100`) as Record<string, unknown>[];
+      return json({ documents: l.map((d) => ({ cle: d.cle, titre: d.titre, fichier: d.fichier, avecPrix: !!d.avec_prix, taille: Number(d.taille), date: d.created_at })) });
     }
     if (url.searchParams.get("envois") === "1") {
+      const bib = await bibliotheque(sql as never);
       const l = (await sql`SELECT e.*, c.nom, c.tel_chiffre FROM starvibe_sarah_envois e LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = e.tel_hash ORDER BY (e.statut = 'attente') DESC, e.id DESC LIMIT 40`) as Record<string, unknown>[];
-      return json({ envois: l.map((e) => ({ id: e.id, type: e.type, titre: e.type === "devis" ? `Devis ${e.objet || ""}`.trim() : (BIBLIO[String(e.cle)]?.titre || e.cle), texte: e.texte, statut: e.statut, nom: e.nom || "", tel: dechiffrer(String(e.tel_chiffre || "")), date: e.created_at })) });
+      return json({ envois: l.map((e) => ({ id: e.id, type: e.type, titre: e.type === "devis" ? `Devis ${e.objet || ""}`.trim() : (bib[String(e.cle)]?.titre || e.cle), texte: e.texte, statut: e.statut, nom: e.nom || "", tel: dechiffrer(String(e.tel_chiffre || "")), date: e.created_at })) });
     }
     if (url.searchParams.get("notes") === "1") {
       const lire = async (k: string) => (((await sql`SELECT value FROM starvibe_settings WHERE key = ${k}`) as { value: string }[])[0]?.value) || "";
@@ -141,6 +151,26 @@ export default async (req: Request, _context: Context) => {
     const r = await definirProfilWhatsApp(cfg.phoneId, cfg.token);
     return json(r.ok ? { ok: true } : { ok: false, error: r.erreur }, 200);
   }
+  if (action === "publication_ajouter") {
+    const titre = nettoyer(b.titre, 200); const plateforme = nettoyer(b.plateforme, 30) || "Autre";
+    if (!titre) return json({ error: "Donnez un titre ou le sujet de la publication" }, 400);
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date || "")) ? String(b.date) : new Date().toISOString().slice(0, 10);
+    await sql`INSERT INTO starvibe_sarah_publications (plateforme, publie_le, titre, texte, lien, avec_prix) VALUES (${plateforme}, ${date}, ${titre}, ${nettoyer(b.texte, 1200)}, ${nettoyer(b.lien, 300)}, ${b.avec_prix === true})`;
+    return json({ ok: true });
+  }
+  if (action === "publication_supprimer") { await sql`DELETE FROM starvibe_sarah_publications WHERE id = ${Math.round(Number(b.id)) || 0}`; return json({ ok: true }); }
+  if (action === "document_ajouter") {
+    const titre = nettoyer(b.titre, 150); if (!titre) return json({ error: "Donnez un titre au document" }, 400);
+    const brut = String(b.base64 || "").replace(/^data:[^,]*,/, ""); const octets = Buffer.from(brut, "base64");
+    if (octets.length < 200 || octets.subarray(0, 4).toString("latin1") !== "%PDF") return json({ error: "Le fichier doit être un PDF." }, 400);
+    if (octets.length > 3_900_000) return json({ error: "PDF trop lourd (3,9 Mo au maximum) : compressez-le puis réessayez." }, 400);
+    const avec = b.avec_prix === true; const base = titre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "document";
+    const cle = `${base}-${avec ? "avec" : "sans"}-prix`; const fichier = `${base}-${avec ? "avec" : "sans"}-prix.pdf`;
+    const deja = (await sql`SELECT token FROM starvibe_sarah_docs WHERE cle = ${cle}`) as { token: string }[]; const token = deja[0]?.token || randomBytes(8).toString("hex");
+    await sql`INSERT INTO starvibe_sarah_docs (cle, titre, fichier, avec_prix, token, octets) VALUES (${cle}, ${titre}, ${fichier}, ${avec}, ${token}, ${octets}) ON CONFLICT (cle) DO UPDATE SET titre = EXCLUDED.titre, avec_prix = EXCLUDED.avec_prix, octets = EXCLUDED.octets, created_at = now()`;
+    return json({ ok: true, cle });
+  }
+  if (action === "document_supprimer") { await sql`DELETE FROM starvibe_sarah_docs WHERE cle = ${nettoyer(b.cle, 80)}`; return json({ ok: true }); }
   if (action === "envoi_decision") {
     const id = Math.round(Number(b.id)); const dec = b.decision === "valider" ? "valider" : b.decision === "refuser" ? "refuser" : "";
     if (!id || !dec) return json({ error: "Envoi ou décision invalide" }, 400);
@@ -149,11 +179,19 @@ export default async (req: Request, _context: Context) => {
   }
   if (action === "commande_statut") {
     const id = Math.round(Number(b.id)); const st = String(b.statut || "");
-    if (!id || !["recue", "payee", "livree", "annulee"].includes(st)) return json({ error: "Commande ou statut invalide" }, 400);
-    const o = (((await sql`SELECT o.id, o.filiale, o.statut, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash WHERE o.id = ${id}`) as { id: number; filiale: string; statut: string; tel_chiffre: string }[])[0]);
+    if (!id || !["recue", "payee", "confirmee", "livree", "annulee"].includes(st)) return json({ error: "Commande ou statut invalide" }, 400);
+    const o = (((await sql`SELECT o.id, o.filiale, o.statut, o.genre, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash WHERE o.id = ${id}`) as { id: number; filiale: string; statut: string; genre: string; tel_chiffre: string }[])[0]);
     if (!o) return json({ error: "Commande introuvable" }, 404);
+    if (st === "confirmee" && !nettoyer(b.message, 400)) return json({ error: "Indiquez le jour et l'heure du rendez-vous confirmé" }, 400);
     await sql`UPDATE starvibe_sarah_commandes SET statut = ${st}, maj = now() WHERE id = ${id}`;
     let accuse: boolean | null = null;
+    if (st === "confirmee" && o.statut !== "confirmee") {   // confirmation du rendez-vous envoyée au client
+      const cfg = await configSarah(sql as never); const dest = dechiffrer(String(o.tel_chiffre || ""));
+      const texte = `Bonjour, votre rendez-vous (demande CMD-${o.id}, ${o.filiale || "STAR ENTREPRISE"}) est confirmé : ${nettoyer(b.message, 400)}.\n\nPour modifier ou annuler, répondez simplement ici. À très bientôt !\n\nSarah, STAR ENTREPRISE`;
+      accuse = !!(cfg.phoneId && cfg.token && dest) && (await envoyerWhatsApp(cfg.phoneId, cfg.token, dest, texte));
+      const th = (((await sql`SELECT tel_hash FROM starvibe_sarah_commandes WHERE id = ${id}`) as { tel_hash: string }[])[0]?.tel_hash) || "";
+      if (th) await sql`INSERT INTO starvibe_sarah_msg (tel_hash, role, auteur, texte) VALUES (${th}, 'assistant', 'equipe', ${texte})`;
+    }
     if (st === "payee" && o.statut !== "payee") {   // accusé de réception envoyé au client dès que l'équipe a vérifié le paiement
       const cfg = await configSarah(sql as never); const dest = dechiffrer(String(o.tel_chiffre || ""));
       const mot = nettoyer(b.message, 400);
