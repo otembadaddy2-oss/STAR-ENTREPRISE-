@@ -2,7 +2,7 @@
 //   GET  ?etat=1                       → état de la connexion, des variables nécessaires (oui/non, jamais les valeurs) et chiffres du jour
 //   GET  ?contacts=1[&filtre=a_repondre] → conversations (celles à reprendre d'abord)
 //   GET  ?conv=<tel_hash>              → messages d'une conversation
-//   POST { action: configurer | urgence | tester | repondre | pause | reprendre | traite | effacer }
+//   POST { action: configurer | urgence | tester | diagnostic | repondre | pause | reprendre | traite | effacer }
 import type { Context, Config } from "@netlify/functions";
 import { ensureSchema, db, json } from "./_db.mts";
 import { requireAuth } from "./_auth.mts";
@@ -79,6 +79,34 @@ export default async (req: Request, _context: Context) => {
       const bonNumero = chiffres(d.display_phone_number || "").endsWith(chiffres(NUMERO_SERVICE).slice(-9));
       return json({ ok: true, numeroMeta: d.display_phone_number || "", nomVerifie: d.verified_name || "", qualite: d.quality_rating || "", bonNumero, message: bonNumero ? "Connexion réussie : le numéro correspond au service à la clientèle." : `Attention : ce numéro (${d.display_phone_number || "inconnu"}) n'est pas ${NUMERO_SERVICE_LISIBLE}.` });
     } catch { return json({ ok: false, error: "Meta n'a pas répondu à temps" }, 200); }
+  }
+  if (action === "diagnostic") {   // pourquoi Meta ne transmet-il pas les messages ? (état du numéro + abonnement du compte WhatsApp à l'application) ; { abonner: true } réabonne le compte
+    const cfg = await configSarah(sql as never);
+    if (!cfg.phoneId || !cfg.token) return json({ ok: false, error: "Identifiant du numéro ou jeton manquant" }, 400);
+    const base = (process.env.WHATSAPP_API_BASE || "https://graph.facebook.com").replace(/\/+$/, ""); const v = process.env.WHATSAPP_GRAPH_VERSION || "v21.0";
+    const appel = async (methode: string, chemin: string) => {
+      try {
+        const r = await fetch(`${base}/${v}/${chemin}`, { method: methode, headers: { authorization: `Bearer ${cfg.token}` }, signal: AbortSignal.timeout(12000) });
+        const d = (await r.json().catch(() => ({}))) as Record<string, any>;
+        return { ok: r.ok, d, erreur: r.ok ? "" : String(d?.error?.message || `Meta a répondu ${r.status}`) };
+      } catch { return { ok: false, d: {} as Record<string, any>, erreur: "Meta n'a pas répondu à temps" }; }
+    };
+    const num = await appel("GET", `${cfg.phoneId}?fields=display_phone_number,verified_name,status,platform_type,name_status,quality_rating,code_verification_status,account_mode`);
+    const dbg = await appel("GET", `debug_token?input_token=${encodeURIComponent(cfg.token)}`);
+    const scopes = (dbg.d?.data?.granular_scopes || []) as { scope?: string; target_ids?: string[] }[];
+    const idsWaba = [...new Set(scopes.filter((s) => /whatsapp_business_management|whatsapp_business_messaging/.test(String(s.scope))).flatMap((s) => (s.target_ids || []).map(String)))].filter((x) => /^\d{5,25}$/.test(x)).slice(0, 5);
+    const comptes: { id: string; abonne: boolean; applications: string[]; action?: string; erreur?: string }[] = [];
+    for (const id of idsWaba) {
+      let action_ = "";
+      if (b.abonner === true) { const p = await appel("POST", `${id}/subscribed_apps`); action_ = p.ok ? "Abonnement demandé à Meta." : `Abonnement refusé : ${p.erreur}`; }
+      const l = await appel("GET", `${id}/subscribed_apps`);
+      const apps = ((l.d?.data || []) as { whatsapp_business_api_data?: { name?: string } }[]).map((x) => String(x.whatsapp_business_api_data?.name || "application"));
+      comptes.push({ id: masquerId(id), abonne: apps.length > 0, applications: apps, action: action_ || undefined, erreur: l.ok ? undefined : l.erreur });
+    }
+    const n = num.d || {};
+    return json({ ok: num.ok, erreur: num.erreur || undefined,
+      numero: { affiche: String(n.display_phone_number || ""), nom: String(n.verified_name || ""), statut: String(n.status || ""), plateforme: String(n.platform_type || ""), statutNom: String(n.name_status || ""), verification: String(n.code_verification_status || ""), mode: String(n.account_mode || "") },
+      comptes, jetonLisible: dbg.ok, avertissement: idsWaba.length ? undefined : "Aucun compte WhatsApp Business n'est rattaché à ce jeton : donnez-lui le compte « STAR Entreprise » dans Meta (utilisateur système → affecter des éléments)." });
   }
   const tel = nettoyer(b.tel_hash, 64);
   const c = tel ? (((await sql`SELECT * FROM starvibe_sarah_contacts WHERE tel_hash = ${tel}`) as { tel_chiffre: string }[])[0]) : null;

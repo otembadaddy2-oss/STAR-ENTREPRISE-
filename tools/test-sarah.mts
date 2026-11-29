@@ -21,7 +21,7 @@ await sql`DELETE FROM starvibe_sarah_msg`; await sql`DELETE FROM starvibe_sarah_
 
 // ---------- Faux services ----------
 const appelsIA: { system: string; messages: { role: string; content: string }[] }[] = []; const envoisWa: { a: string; texte: string; token: string; phone: string }[] = []; const lus: string[] = [];
-let iaEnPanne = false; let numeroMeta = "+242 05 597 24 27"; let bgAppeles = 0;
+let iaEnPanne = false; let numeroMeta = "+242 05 597 24 27"; let bgAppeles = 0; let wabaAbonne = false;
 const PHONE_ID = "109876543210123"; const TOKEN_WA = "EAAG-jeton-de-test-très-secret-1234567890";
 const vraiFetch = globalThis.fetch;
 globalThis.fetch = (async (u: string | URL, o?: RequestInit) => {
@@ -36,6 +36,11 @@ globalThis.fetch = (async (u: string | URL, o?: RequestInit) => {
     return new Response(JSON.stringify({ content: [{ type: "text", text: texte }], stop_reason: "end_turn", usage: { input_tokens: 800, output_tokens: 70, cache_read_input_tokens: 20000, cache_creation_input_tokens: 0 } }), { status: 200 });
   }
   if (url.includes("sarah-whatsapp-background")) { bgAppeles++; try { await fondSarah(new Request(url, { method: "POST", body: String(o?.body), headers: o?.headers as HeadersInit })); } catch (er) { console.log("ERREUR TÂCHE DE FOND", er); } return new Response("", { status: 202 }); }
+  if (url.includes("graph.facebook.com") && url.includes("/debug_token")) return new Response(JSON.stringify({ data: { granular_scopes: [{ scope: "whatsapp_business_management", target_ids: ["123456789012345"] }, { scope: "whatsapp_business_messaging", target_ids: ["123456789012345"] }] } }), { status: 200 });
+  if (url.includes("graph.facebook.com") && url.includes("/subscribed_apps")) {
+    if ((o?.method || "GET") === "POST") { wabaAbonne = true; return new Response(JSON.stringify({ success: true }), { status: 200 }); }
+    return new Response(JSON.stringify({ data: wabaAbonne ? [{ whatsapp_business_api_data: { id: "1959588991686395", name: "STAR ENTREPRISE Sarah" } }] : [] }), { status: 200 });
+  }
   if (url.includes("graph.facebook.com")) {
     if ((o?.method || "GET") === "GET") return new Response(JSON.stringify({ display_phone_number: numeroMeta, verified_name: "STAR ENTREPRISE", quality_rating: "GREEN" }), { status: 200 });
     const c = JSON.parse(String(o?.body)); if (c.status === "read") { lus.push(c.message_id); return new Response("{}", { status: 200 }); }
@@ -104,6 +109,9 @@ try {
   const t1 = await j(await admin("POST", "", { action: "tester" })); ok(t1.ok && t1.bonNumero && /réussie/.test(t1.message), "test de connexion : Meta confirme que c'est bien le +242 05 597 24 27");
   numeroMeta = "+242 06 111 22 33"; const t2 = await j(await admin("POST", "", { action: "tester" })); ok(t2.ok && !t2.bonNumero && /Attention/.test(t2.message), "test de connexion : un autre numéro est signalé");
   numeroMeta = "+242 05 597 24 27";
+  const dg1 = await j(await admin("POST", "", { action: "diagnostic" })); ok(dg1.ok && dg1.comptes.length === 1 && dg1.comptes[0].abonne === false && !JSON.stringify(dg1).includes("123456789012345") && !JSON.stringify(dg1).includes("EAAG"), "diagnostic Meta : détecte un compte WhatsApp non relié à l'application (identifiant masqué, jeton jamais renvoyé)");
+  const dg2 = await j(await admin("POST", "", { action: "diagnostic", abonner: true })); ok(dg2.comptes[0].abonne === true && /Abonnement demandé/.test(dg2.comptes[0].action || "") && dg2.comptes[0].applications.includes("STAR ENTREPRISE Sarah"), "diagnostic Meta : « Réabonner » relie le compte WhatsApp à l'application");
+  ok((await admin("POST", "", { action: "diagnostic" }, membre)).status === 403 && (await admin("POST", "", { action: "diagnostic" }, null)).status === 401, "diagnostic Meta : réservé à l'équipe (membre refusé, anonyme refusé)");
 
   // ================= 4. Une vraie conversation =================
   const A = tel(10);
