@@ -109,6 +109,12 @@
       <button class="btn danger" id="btnOff">Désactiver</button>
     </div>
     <div class="msg" id="cfgMsg"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sec" id="btnDiag">Diagnostic Meta</button>
+      <button class="btn sec" id="btnAbo">Réabonner les messages</button>
+    </div>
+    <div class="msg" id="diagMsg" style="white-space:pre-line"></div>
+    <p class="hint">« Diagnostic Meta » vérifie l'état du numéro et si Meta envoie bien les messages à Sarah. « Réabonner » relie le compte WhatsApp à l'application si ce n'est pas le cas.</p>
     <p class="hint" style="margin-top:12px">Adresse à donner à Meta (Webhook) : <code id="urlHook"></code></p>
     <details style="margin-top:12px"><summary>Comment obtenir ces deux informations ?</summary>
       <ol class="steps">
@@ -228,6 +234,26 @@
       else note('cfgMsg','Échec : '+(d.error||'inconnu'));
     }).catch(function(e){note('cfgMsg',e.message);});
   };
+  function diag(abonner){
+    note('diagMsg','Interrogation de Meta…',true);
+    api('',{action:'diagnostic',abonner:abonner===true}).then(function(x){
+      var d=x.d;
+      if(!x.ok||d.ok===false){note('diagMsg','Échec : '+(d.error||d.erreur||'inconnu'));return;}
+      var n=d.numero||{},l=[];
+      l.push('Numéro : '+(n.affiche||'?')+' · nom : '+(n.nom||'?')+' ('+(n.statutNom||'?')+')');
+      l.push('Statut : '+(n.statut||'?')+' · plateforme : '+(n.plateforme||'?')+' · vérification : '+(n.verification||'?'));
+      (d.comptes||[]).forEach(function(c){
+        l.push('Compte WhatsApp '+c.id+' : '+(c.abonne?'relié à l\'application ('+c.applications.join(', ')+') ✓':'PAS relié à l\'application ✗ → appuyez sur « Réabonner les messages »'));
+        if(c.action)l.push(c.action);
+        if(c.erreur)l.push('Erreur : '+c.erreur);
+      });
+      if(d.avertissement)l.push(d.avertissement);
+      var tousAbonnes=(d.comptes||[]).length>0&&d.comptes.every(function(c){return c.abonne;});
+      note('diagMsg',l.join('\n'),tousAbonnes);
+    }).catch(function(e){note('diagMsg',e.message);});
+  }
+  $('btnDiag').onclick=function(){diag(false);};
+  $('btnAbo').onclick=function(){diag(true);};
   $('btnOff').onclick=function(){
     if(!confirm('Désactiver Sarah sur WhatsApp ? Plus aucune réponse ne partira.'))return;
     api('',{action:'configurer',actif:false}).then(function(x){note('cfgMsg',x.ok?'Ligne désactivée.':x.d.error,x.ok);chargerEtat();}).catch(function(e){note('cfgMsg',e.message);});
