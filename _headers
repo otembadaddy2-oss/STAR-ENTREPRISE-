@@ -91,3 +91,7 @@
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /starvibe/assets/*.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/envois/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: public, max-age=3600

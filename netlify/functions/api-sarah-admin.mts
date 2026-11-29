@@ -2,12 +2,14 @@
 //   GET  ?etat=1                       → état de la connexion, des variables nécessaires (oui/non, jamais les valeurs) et chiffres du jour
 //   GET  ?contacts=1[&filtre=a_repondre] → conversations (celles à reprendre d'abord)
 //   GET  ?conv=<tel_hash>              → messages d'une conversation
-//   POST { action: configurer | urgence | tester | diagnostic | repondre | pause | reprendre | traite | effacer }
+//   GET  ?commandes=1[&filtre=ouvertes]  → demandes et commandes prises par Sarah (CMD-n)
+//   GET  ?notes=1                      → consignes et prix confirmés + numéro d'alerte
+//   POST { action: configurer | urgence | tester | diagnostic | notes | photo_profil | commande_statut | repondre | pause | reprendre | traite | effacer }
 import type { Context, Config } from "@netlify/functions";
 import { ensureSchema, db, json } from "./_db.mts";
 import { requireAuth } from "./_auth.mts";
 import { chiffrer, dechiffrer, nettoyer } from "./_entreprise.mts";
-import { CLES, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, ecrireReglage, envoyerWhatsApp, etatEnvironnement } from "./_sarah.mts";
+import { ALERTE_TEL_DEFAUT, CLES, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, definirProfilWhatsApp, ecrireReglage, envoyerWhatsApp, etatEnvironnement } from "./_sarah.mts";
 
 const ORG_STAFF = "star_entreprise";
 const PAUSE_HEURES = () => Number(process.env.SARAH_PAUSE_HEURES) > 0 ? Number(process.env.SARAH_PAUSE_HEURES) : 2;
@@ -44,6 +46,17 @@ export default async (req: Request, _context: Context) => {
         ? await sql`SELECT c.*, (SELECT texte FROM starvibe_sarah_msg m WHERE m.tel_hash = c.tel_hash ORDER BY id DESC LIMIT 1) AS dernier FROM starvibe_sarah_contacts c WHERE c.a_repondre = true ORDER BY c.dernier_message DESC LIMIT 100`
         : await sql`SELECT c.*, (SELECT texte FROM starvibe_sarah_msg m WHERE m.tel_hash = c.tel_hash ORDER BY id DESC LIMIT 1) AS dernier FROM starvibe_sarah_contacts c ORDER BY c.a_repondre DESC, c.dernier_message DESC LIMIT 100`) as Record<string, unknown>[];
       return json({ contacts: l.map((c) => ({ id: c.tel_hash, nom: c.nom, tel: dechiffrer(String(c.tel_chiffre || "")), statut: c.statut, motif: c.motif, pauseJusqu: c.pause_ia_jusqu, aRepondre: c.a_repondre, nb: c.nb_messages, dernierMessage: c.dernier_message, dernier: String(c.dernier || "").slice(0, 140) })) });
+    }
+    if (url.searchParams.get("commandes") === "1") {
+      const ouv = url.searchParams.get("filtre") === "ouvertes";
+      const l = (ouv
+        ? await sql`SELECT o.*, c.nom, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash WHERE o.statut IN ('recue', 'payee') ORDER BY o.id DESC LIMIT 100`
+        : await sql`SELECT o.*, c.nom, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash ORDER BY o.id DESC LIMIT 100`) as Record<string, unknown>[];
+      return json({ commandes: l.map((o) => ({ id: o.id, ref: `CMD-${o.id}`, filiale: o.filiale, resume: o.resume, statut: o.statut, nom: o.nom || "", tel: dechiffrer(String(o.tel_chiffre || "")), date: o.created_at })) });
+    }
+    if (url.searchParams.get("notes") === "1") {
+      const lire = async (k: string) => (((await sql`SELECT value FROM starvibe_settings WHERE key = ${k}`) as { value: string }[])[0]?.value) || "";
+      return json({ notes: await lire(CLES.notes), alerteTel: (await lire(CLES.alerte)) || ALERTE_TEL_DEFAUT });
     }
     const conv = url.searchParams.get("conv");
     if (conv) {
@@ -110,6 +123,35 @@ export default async (req: Request, _context: Context) => {
       comptes, jetonLisible: dbg.ok, droits: scopes.map((x) => String(x.scope)), detailJeton: dbg.ok ? undefined : dbg.erreur,
       avertissement: idsWaba.length ? undefined : "Meta ne montre pas le compte WhatsApp Business à partir du jeton" + (dbg.ok ? "" : ` (${dbg.erreur})`) + ". Saisissez l'identifiant du compte WhatsApp Business dans la case prévue, puis refaites le diagnostic." });
   }
+  if (action === "notes") {
+    const notes = String(b.notes ?? "").replace(/\u0000/g, "").slice(0, 6000);
+    await ecrireReglage(sql as never, CLES.notes, notes);
+    const alerte = chiffres(nettoyer(b.alerte_tel, 30));
+    if (alerte) { if (alerte.length < 8) return json({ error: "Numéro d'alerte invalide" }, 400); await ecrireReglage(sql as never, CLES.alerte, alerte); }
+    return json({ ok: true });
+  }
+  if (action === "photo_profil") {
+    const cfg = await configSarah(sql as never); if (!cfg.phoneId || !cfg.token) return json({ ok: false, error: "Identifiant du numéro ou jeton manquant" }, 400);
+    const r = await definirProfilWhatsApp(cfg.phoneId, cfg.token);
+    return json(r.ok ? { ok: true } : { ok: false, error: r.erreur }, 200);
+  }
+  if (action === "commande_statut") {
+    const id = Math.round(Number(b.id)); const st = String(b.statut || "");
+    if (!id || !["recue", "payee", "livree", "annulee"].includes(st)) return json({ error: "Commande ou statut invalide" }, 400);
+    const o = (((await sql`SELECT o.id, o.filiale, o.statut, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash WHERE o.id = ${id}`) as { id: number; filiale: string; statut: string; tel_chiffre: string }[])[0]);
+    if (!o) return json({ error: "Commande introuvable" }, 404);
+    await sql`UPDATE starvibe_sarah_commandes SET statut = ${st}, maj = now() WHERE id = ${id}`;
+    let accuse: boolean | null = null;
+    if (st === "payee" && o.statut !== "payee") {   // accusé de réception envoyé au client dès que l'équipe a vérifié le paiement
+      const cfg = await configSarah(sql as never); const dest = dechiffrer(String(o.tel_chiffre || ""));
+      const mot = nettoyer(b.message, 400);
+      const texte = `Bonjour, nous confirmons la bonne réception de votre paiement pour votre demande CMD-${o.id} (${o.filiale || "STAR ENTREPRISE"}). Merci de votre confiance !${mot ? "\n\n" + mot : "\n\nL'équipe STAR ENTREPRISE vous contacte pour les détails pratiques."}\n\nSarah, STAR ENTREPRISE`;
+      accuse = !!(cfg.phoneId && cfg.token && dest) && (await envoyerWhatsApp(cfg.phoneId, cfg.token, dest, texte));
+      const th = (((await sql`SELECT tel_hash FROM starvibe_sarah_commandes WHERE id = ${id}`) as { tel_hash: string }[])[0]?.tel_hash) || "";
+      if (th) await sql`INSERT INTO starvibe_sarah_msg (tel_hash, role, auteur, texte) VALUES (${th}, 'assistant', 'equipe', ${texte})`;
+    }
+    return json({ ok: true, accuse, avertissement: accuse === false ? "Le paiement est enregistré mais l'accusé n'a pas pu être livré (la fenêtre de 24 h après le dernier message du client est peut-être fermée) : écrivez-lui depuis la conversation." : undefined });
+  }
   const tel = nettoyer(b.tel_hash, 64);
   const c = tel ? (((await sql`SELECT * FROM starvibe_sarah_contacts WHERE tel_hash = ${tel}`) as { tel_chiffre: string }[])[0]) : null;
   if (!c) return json({ error: "Conversation introuvable" }, 404);
@@ -124,7 +166,7 @@ export default async (req: Request, _context: Context) => {
   if (action === "pause") { const h = Math.min(72, Math.max(1, Math.round(Number(b.heures)) || PAUSE_HEURES())); await sql`UPDATE starvibe_sarah_contacts SET pause_ia_jusqu = now() + make_interval(hours => ${h}), statut = 'humain' WHERE tel_hash = ${tel}`; return json({ ok: true, heures: h }); }
   if (action === "reprendre") { await sql`UPDATE starvibe_sarah_contacts SET pause_ia_jusqu = NULL, statut = 'ia', motif = '' WHERE tel_hash = ${tel}`; return json({ ok: true }); }
   if (action === "traite") { await sql`UPDATE starvibe_sarah_contacts SET a_repondre = false, motif = '', statut = CASE WHEN statut = 'escalade' THEN 'ia' ELSE statut END WHERE tel_hash = ${tel}`; return json({ ok: true }); }
-  if (action === "effacer") { await sql`DELETE FROM starvibe_sarah_msg WHERE tel_hash = ${tel}`; await sql`DELETE FROM starvibe_sarah_contacts WHERE tel_hash = ${tel}`; return json({ ok: true }); }
+  if (action === "effacer") { await sql`DELETE FROM starvibe_sarah_msg WHERE tel_hash = ${tel}`; await sql`DELETE FROM starvibe_sarah_commandes WHERE tel_hash = ${tel}`; await sql`DELETE FROM starvibe_sarah_contacts WHERE tel_hash = ${tel}`; return json({ ok: true }); }
   return json({ error: "Action inconnue" }, 400);
 };
 
