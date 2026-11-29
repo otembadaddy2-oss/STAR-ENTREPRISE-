@@ -289,7 +289,9 @@ try {
   await j(await admin("POST", "", { action: "document_supprimer", cle: "livre-de-l-ombre-a-la-lumiere-version-manuscrite-sans-prix" })); await j(await admin("POST", "", { action: "document_supprimer", cle: "livre-de-l-ombre-a-la-lumiere-version-bd-sans-prix" }));
   // savoir
   const sysFin = appelsIA[appelsIA.length - 1].system; const SAVOIR_TXT = (await import("../netlify/functions/_sarah_savoir.mts")).SAVOIR_SARAH;
-  ok(/12 550 FCFA/.test(SAVOIR_TXT) && /10 550 FCFA/.test(SAVOIR_TXT) && /150 000 FCFA/.test(SAVOIR_TXT), "savoir : prix du livre (Manuscrite 12 550 FCFA, BD 10 550 FCFA) et du tableau « Regards croisés »");
+  ok(/12 550 FCFA/.test(SAVOIR_TXT) && /10 550 FCFA/.test(SAVOIR_TXT), "savoir : prix du livre (Manuscrite 12 550 FCFA, BD 10 550 FCFA)");
+  const tabl = [["Regards croisés", "150 000"], ["Fragments de mémoire", "180 000"], ["Éclats d'ébène", "120 000"], ["La porteuse", "140 000"], ["Racines", "220 000"], ["Regard sauvage", "200 000"], ["Marché de couleurs", "250 000"], ["Portrait d'un sage", "160 000"], ["Élégance", "230 000"], ["Scène de vie", "300 000"], ["Visages multiples", "190 000"], ["Kaléidoscope", "170 000"], ["Vibrations d'Afrique", "190 000"], ["Empreintes", "175 000"], ["Mosaïque Urbaine", "240 000"]];
+  ok(tabl.every(([t, p]) => new RegExp(`\\*\\*${t}\\*\\* \\| [^|]+ \\| \\*\\*${p} FCFA\\*\\*`).test(SAVOIR_TXT)) && /carryo-oeuvre-achat\.html\?id=/.test(SAVOIR_TXT), "savoir : les 15 tableaux de CARRY.O AFRIQUE avec leur prix exact (catalogue officiel) et la page d'achat en ligne");
   ok(/Bordereau de versement/.test(SAVOIR_TXT) && /Clinique Havre de Vie/.test(SAVOIR_TXT) && /RENDEZ-VOUS \(consultation Clinique/.test(sysFin) && /STAR-ANNÉE-XXXXXXXX|devis\.html/.test(SAVOIR_TXT), "savoir : LIBOKÉ fiche par fiche, Clinique, rendez-vous et devis (application du site)");
 } catch (e) { console.log("CRASH", e); ko++; }
 globalThis.fetch = vraiFetch;
