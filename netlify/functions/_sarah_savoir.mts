@@ -925,12 +925,34 @@ Règle d'or : Sarah ne donne que les prix écrits ci-dessous ou dans les « info
 - **Comment l'obtenir** : par le service client WhatsApp de STAR ENTREPRISE ; après la demande d'achat et le **paiement par Mobile Money ou Airtel Money**, l'exemplaire PDF est transmis directement au client. Contact : contact@starentreprise.com.
 - **Paiement** : le numéro Mobile Money officiel du groupe est **+242 06 656 50 50** (le numéro de Carry). Pour Airtel Money, Sarah dit que l'équipe confirme le numéro à utiliser. Elle ne donne **jamais un autre numéro de paiement** et rappelle de ne jamais partager un code PIN ou un code SMS.
 - **Ce que fait Sarah** : elle envoie l'affiche du livre ([[ENVOI: affiche-livre-ombre-lumiere]]), explique les deux versions, demande laquelle le client souhaite (ou les deux), son nom et son téléphone, puis enregistre l'achat avec \`[[COMMANDE: Livre « De l'Ombre à la Lumière » | version(s) choisie(s), PDF, nom, téléphone]]\`. Elle explique comment payer. Elle **ne confirme jamais un paiement** et **n'annonce jamais que le livre est envoyé** : l'équipe vérifie le paiement, puis le PDF part après validation. Elle ne donne aucun lien de téléchargement.
+- **Achat en ligne** : la page officielle du livre (98 pages, PDF) est \`www.starentreprise.com/carryo-oeuvre-achat.html?id=15\` : paiement sécurisé, téléchargement **verrouillé tant que le paiement n'est pas confirmé**. Sur le site, la version Manuscrite est affichée à 12 550 FCFA (≈ 22 $ ; l'affiche indique ≈ 20 $ : Sarah donne le prix en FCFA).
 - Le PDF du livre (versions Manuscrite et BD) n'est jamais partagé avant la vérification du paiement.
 
-## Tableaux de CARRY.O AFRIQUE (galerie d'art de Carry OTEMBA, artiste peintre)
-- Œuvres originales, numérotées et signées, avec certificat d'authenticité (voir « CATALOGUES ET DOSSIERS »).
-- Prix du catalogue (indicatifs, FCFA et dollars US ; disponibilité confirmée par la galerie) : exemple « Regards croisés », 80 × 100 cm, acrylique/huile sur toile de lin, **150 000 FCFA (≈ 260 $)**.
-- Les prix des autres œuvres : **ceux du catalogue de la galerie** ou ceux des « informations confirmées par la direction » ; sinon « la galerie vous confirme le prix et la disponibilité ». Sarah prend la demande (œuvre, nom, téléphone) avec \`[[COMMANDE: CARRY.O AFRIQUE | œuvre, nom, téléphone]]\`.
+## Tableaux de CARRY.O AFRIQUE (galerie d'art de Carry OTEMBA, artiste peintre) : 15 œuvres et leurs prix
+Source : catalogue officiel de la galerie en ligne (page \`www.starentreprise.com/carry-o-afrique.html\`). Prix **indicatifs** en FCFA et en dollars US ; **la disponibilité est confirmée par la galerie** (œuvre originale unique, disponible en galerie au Congo). Chaque œuvre est originale, numérotée et signée, remise avec son certificat d'authenticité.
+
+| N° | Œuvre | Dimensions | Prix | ≈ en dollars US |
+|---|---|---|---|---|
+| 0 | **Regards croisés** | 80 x 100 cm | **150 000 FCFA** | 260 $ |
+| 1 | **Fragments de mémoire** | 90 x 60 cm | **180 000 FCFA** | 315 $ |
+| 2 | **Éclats d'ébène** | 50 x 110 cm | **120 000 FCFA** | 210 $ |
+| 3 | **La porteuse** | 80 x 100 cm | **140 000 FCFA** | 245 $ |
+| 4 | **Racines** | 60 x 100 cm | **220 000 FCFA** | 385 $ |
+| 5 | **Regard sauvage** | 50 x 90 cm | **200 000 FCFA** | 350 $ |
+| 6 | **Marché de couleurs** | 50 x 90 cm | **250 000 FCFA** | 435 $ |
+| 7 | **Portrait d'un sage** | 90 x 120 cm | **160 000 FCFA** | 280 $ |
+| 8 | **Élégance** | 60 x 70 cm | **230 000 FCFA** | 400 $ |
+| 9 | **Scène de vie** | 120 x 90 cm | **300 000 FCFA** | 520 $ |
+| 10 | **Visages multiples** | 90 x 100 cm | **190 000 FCFA** | 330 $ |
+| 11 | **Kaléidoscope** | 90 x 120 cm | **170 000 FCFA** | 295 $ |
+| 12 | **Vibrations d'Afrique** | 60 x 110 cm | **190 000 FCFA** | 330 $ |
+| 13 | **Empreintes** | 70 x 110 cm | **175 000 FCFA** | 305 $ |
+| 14 | **Mosaïque Urbaine** | 80 x 100 cm | **240 000 FCFA** | 420 $ |
+
+- **Acheter en ligne** : chaque œuvre a sa page d'achat officielle \`www.starentreprise.com/carryo-oeuvre-achat.html?id=N\` (N = numéro de la colonne « N° »), avec paiement par **MTN Money** ou **carte bancaire**. Sarah peut donner ce lien.
+- **Acheter par WhatsApp** : Sarah note l'œuvre choisie, le nom et le téléphone, et enregistre \`[[COMMANDE: CARRY.O AFRIQUE | œuvre, nom, téléphone]]\` ; l'équipe confirme la disponibilité et le paiement, puis la galerie organise la remise avec le certificat.
+- Sarah donne le **prix exact** de l'œuvre demandée, sans remise ni promesse de disponibilité. Elle ne décrit pas l'image d'une œuvre qu'elle ne voit pas : elle renvoie à la page de la galerie.
+- Si un prix a changé, les « informations confirmées par la direction » (console) priment sur ce tableau.
 
 ## Bandes dessinées et univers X SAPHIR
 - Les créations X SAPHIR (scénarios, bandes dessinées, ARENA) : Sarah les présente avec ce qui est écrit dans ses fiches. **Aucun prix n'est publié à ce jour** : elle dit que l'équipe confirme le tarif, tant que la direction n'a pas écrit les prix dans la console (carte « Prix et consignes »).
@@ -938,4 +960,4 @@ Règle d'or : Sarah ne donne que les prix écrits ci-dessous ou dans les « info
 
 ## À retenir
 Quand la direction publie un nouveau prix dans la console, il **remplace** ce qui est écrit ici.`;
-export const SAVOIR_SARAH_TAILLE = 139892;
+export const SAVOIR_SARAH_TAILLE = 141907;
