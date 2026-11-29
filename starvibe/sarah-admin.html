@@ -388,7 +388,7 @@
 
   // ---------- demandes et commandes ----------
   var filtreCmd='ouvertes';
-  var LIB={recue:'Reçue',payee:'Payée',confirmee:'Confirmé',livree:'Terminée',annulee:'Annulée'};
+  var LIB={recue:'Nouvelle',agent:'Agent désigné',surplace:'Agent sur place',payee:'Payée',confirmee:'Confirmé',livree:'Terminée',annulee:'Annulée'};
   function chargerCmd(){
     api('?commandes=1'+(filtreCmd==='ouvertes'?'&filtre=ouvertes':'')).then(function(x){
       var box=$('cmdList');box.textContent='';
@@ -399,22 +399,38 @@
         var l1=el('div','l1');l1.appendChild(el('span','',(o.genre==='rdv'?'Rendez-vous ':'')+o.ref+' · '+(o.filiale||'STAR ENTREPRISE')));l1.appendChild(el('span','',LIB[o.statut]||o.statut));
         var rs=el('div','l2',o.resume);rs.style.whiteSpace='normal';b.appendChild(l1);b.appendChild(rs);
         b.appendChild(el('div','l3',(o.nom||'Client')+' · '+(o.tel||'numéro inconnu')+' · '+quand(o.date)));
+        if(o.agent||o.montant)b.appendChild(el('div','l3',(o.agent?'Agent : '+o.agent:'')+(o.agent&&o.montant?' · ':'')+(o.montant?'Montant : '+o.montant+' FCFA':'')));
         var r=el('div','row');r.style.marginTop='8px';
         function bt(t,cl,st){var k=el('button','btn '+cl,t);k.type='button';k.onclick=function(){majCmd(o,st);};r.appendChild(k);}
-        if(o.genre==='rdv'){if(o.statut==='recue')bt('Confirmer le rendez-vous','ok','confirmee');}else if(o.statut==='recue')bt('Paiement vérifié','ok','payee');
-        if(o.statut==='recue'||o.statut==='payee'||o.statut==='confirmee')bt('Terminée','sec','livree');
+        var ouvert=o.statut==='recue'||o.statut==='agent'||o.statut==='surplace';
+        if(o.genre==='rdv'){if(o.statut==='recue')bt('Confirmer le rendez-vous','ok','confirmee');}
+        else{
+          if(o.statut==='recue'||o.statut==='agent')bt(o.statut==='agent'?'Changer d\'agent':'Désigner l\'agent','sec','agent');
+          if(o.statut==='agent')bt('Agent sur place','sec','surplace');
+          if(ouvert){var km=el('button','btn sec','Fixer le montant');km.type='button';km.onclick=function(){majCmd(o,o.statut,'montant');};r.appendChild(km);}
+          if(ouvert)bt('Paiement vérifié','ok','payee');
+        }
+        if(ouvert||o.statut==='payee'||o.statut==='confirmee')bt('Terminée','sec','livree');
         if(o.statut!=='annulee'&&o.statut!=='livree')bt('Annuler','danger','annulee');
         b.appendChild(r);box.appendChild(b);
       });
     }).catch(function(){});
   }
-  function majCmd(o,st){
-    var msg='';
-    if(st==='payee'&&!confirm('Confirmer que le paiement de '+o.ref+' est vérifié ? Un accusé de réception part tout de suite au client.'))return;
+  function majCmd(o,st,mode){
+    var msg='',agent='',montant='';
+    if(mode==='montant'){montant=prompt('Montant confirmé pour '+o.ref+' (en FCFA, chiffres seulement) :')||'';if(!montant.replace(/\D/g,''))return;}
+    if(st==='agent'){agent=prompt('Nom ou prénom de l\'agent désigné pour '+o.ref+' :',o.agent||'')||'';if(!agent.trim())return;}
+    if(st==='payee'&&!confirm('Confirmer que le paiement de '+o.ref+' est vérifié ? La carte « Paiement effectué » part tout de suite au client.'))return;
     if(st==='confirmee'){msg=prompt('Jour et heure confirmés pour '+o.ref+' (ex. mardi 3 décembre à 10 h, à la clinique) :')||'';if(!msg.trim())return;}
-    api('',{action:'commande_statut',id:o.id,statut:st,message:msg}).then(function(x){
+    api('',{action:'commande_statut',id:o.id,statut:st,message:msg,agent:agent,montant:montant}).then(function(x){
       if(!x.ok){note('cmdMsg',x.d.error);return;}
-      note('cmdMsg',(st==='payee'||st==='confirmee')?(x.d.accuse?(st==='payee'?'Paiement enregistré : l\'accusé de réception est parti.'+(x.d.livre?' Le livre est proposé à l\'envoi : validez-le dans « Envois à valider » (ou répondez OUI n sur WhatsApp).':''):'Rendez-vous confirmé : le client a reçu le message.'):(x.d.avertissement||'Enregistré, mais le message n\'a pas pu être livré : écrivez au client depuis sa conversation.')):'Demande mise à jour.',(st!=='payee'&&st!=='confirmee')||!!x.d.accuse);
+      var avert=x.d.avertissement,ok=true,t='Demande mise à jour.';
+      if(mode==='montant')t='Montant enregistré : un SMS de dépôt de ce montant sera rapproché de cette commande.';
+      else if(st==='payee'){if(x.d.accuse){t='Paiement enregistré : la carte « Paiement effectué » est partie.'+(x.d.livre?' Le livre est proposé à l\'envoi : validez-le dans « Envois à valider » (ou répondez OUI n sur WhatsApp).':'');}else{ok=false;t=avert||'Enregistré, mais le message n\'a pas pu être livré.';}}
+      else if(st==='confirmee'){if(x.d.accuse){t='Rendez-vous confirmé : le client a reçu le message.';}else{ok=false;t=avert||'Enregistré, mais le message n\'a pas pu être livré.';}}
+      else if(st==='agent'){t=x.d.accuse?'Agent désigné : le client est prévenu.':'Agent désigné (le client n\'a pas pu être prévenu : fenêtre de 24 h fermée).';}
+      note('cmdMsg',t,ok);
+      var z=$('cmdMsg');if(x.d.lien){var a=document.createElement('a');a.href=x.d.lien;a.target='_blank';a.rel='noopener';a.textContent=' Envoyer le message au client en une touche (WhatsApp)';z.appendChild(a);}
       chargerCmd();chargerEnv();
     }).catch(function(e){note('cmdMsg',e.message);});
   }

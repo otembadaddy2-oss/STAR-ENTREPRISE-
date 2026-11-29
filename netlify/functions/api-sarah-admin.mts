@@ -12,7 +12,7 @@ import { ensureSchema, db, json } from "./_db.mts";
 import { requireAuth } from "./_auth.mts";
 import { randomBytes } from "node:crypto";
 import { chiffrer, dechiffrer, nettoyer } from "./_entreprise.mts";
-import { ALERTE_TEL_DEFAUT, CLES, bibliotheque, deciderEnvoi, proposerLivraisonLivre, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, definirProfilWhatsApp, ecrireReglage, envoyerWhatsApp, etatEnvironnement } from "./_sarah.mts";
+import { ALERTE_TEL_DEFAUT, CLES, bibliotheque, changerStatutCommande, deciderEnvoi, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, definirProfilWhatsApp, ecrireReglage, envoyerWhatsApp, etatEnvironnement } from "./_sarah.mts";
 
 const ORG_STAFF = "star_entreprise";
 const PAUSE_HEURES = () => Number(process.env.SARAH_PAUSE_HEURES) > 0 ? Number(process.env.SARAH_PAUSE_HEURES) : 2;
@@ -53,9 +53,9 @@ export default async (req: Request, _context: Context) => {
     if (url.searchParams.get("commandes") === "1") {
       const ouv = url.searchParams.get("filtre") === "ouvertes";
       const l = (ouv
-        ? await sql`SELECT o.*, c.nom, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash WHERE o.statut IN ('recue', 'payee', 'confirmee') ORDER BY o.id DESC LIMIT 100`
+        ? await sql`SELECT o.*, c.nom, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash WHERE o.statut IN ('recue', 'agent', 'surplace', 'payee', 'confirmee') ORDER BY o.id DESC LIMIT 100`
         : await sql`SELECT o.*, c.nom, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash ORDER BY o.id DESC LIMIT 100`) as Record<string, unknown>[];
-      return json({ commandes: l.map((o) => ({ id: o.id, genre: o.genre || "commande", ref: `CMD-${o.id}`, filiale: o.filiale, resume: o.resume, statut: o.statut, nom: o.nom || "", tel: dechiffrer(String(o.tel_chiffre || "")), date: o.created_at })) });
+      return json({ commandes: l.map((o) => ({ id: o.id, genre: o.genre || "commande", ref: `CMD-${o.id}`, filiale: o.filiale, resume: o.resume, statut: o.statut, agent: o.agent || "", montant: Number(o.montant) || 0, nom: o.nom || "", tel: dechiffrer(String(o.tel_chiffre || "")), date: o.created_at })) });
     }
     if (url.searchParams.get("publications") === "1") {
       const l = (await sql`SELECT id, plateforme, publie_le, titre, texte, lien, avec_prix FROM starvibe_sarah_publications ORDER BY publie_le DESC, id DESC LIMIT 60`) as Record<string, unknown>[];
@@ -179,29 +179,9 @@ export default async (req: Request, _context: Context) => {
   }
   if (action === "commande_statut") {
     const id = Math.round(Number(b.id)); const st = String(b.statut || "");
-    if (!id || !["recue", "payee", "confirmee", "livree", "annulee"].includes(st)) return json({ error: "Commande ou statut invalide" }, 400);
-    const o = (((await sql`SELECT o.id, o.tel_hash, o.resume, o.filiale, o.statut, o.genre, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash WHERE o.id = ${id}`) as { id: number; tel_hash: string; resume: string; filiale: string; statut: string; genre: string; tel_chiffre: string }[])[0]);
-    if (!o) return json({ error: "Commande introuvable" }, 404);
-    if (st === "confirmee" && !nettoyer(b.message, 400)) return json({ error: "Indiquez le jour et l'heure du rendez-vous confirmé" }, 400);
-    await sql`UPDATE starvibe_sarah_commandes SET statut = ${st}, maj = now() WHERE id = ${id}`;
-    let accuse: boolean | null = null;
-    if (st === "confirmee" && o.statut !== "confirmee") {   // confirmation du rendez-vous envoyée au client
-      const cfg = await configSarah(sql as never); const dest = dechiffrer(String(o.tel_chiffre || ""));
-      const texte = `Bonjour, votre rendez-vous (demande CMD-${o.id}, ${o.filiale || "STAR ENTREPRISE"}) est confirmé : ${nettoyer(b.message, 400)}.\n\nPour modifier ou annuler, répondez simplement ici. À très bientôt !\n\nSarah, STAR ENTREPRISE`;
-      accuse = !!(cfg.phoneId && cfg.token && dest) && (await envoyerWhatsApp(cfg.phoneId, cfg.token, dest, texte));
-      const th = (((await sql`SELECT tel_hash FROM starvibe_sarah_commandes WHERE id = ${id}`) as { tel_hash: string }[])[0]?.tel_hash) || "";
-      if (th) await sql`INSERT INTO starvibe_sarah_msg (tel_hash, role, auteur, texte) VALUES (${th}, 'assistant', 'equipe', ${texte})`;
-    }
-    if (st === "payee" && o.statut !== "payee") {   // accusé de réception envoyé au client dès que l'équipe a vérifié le paiement
-      const cfg = await configSarah(sql as never); const dest = dechiffrer(String(o.tel_chiffre || ""));
-      const mot = nettoyer(b.message, 400);
-      const texte = `Bonjour, nous confirmons la bonne réception de votre paiement pour votre demande CMD-${o.id} (${o.filiale || "STAR ENTREPRISE"}). Merci de votre confiance !${mot ? "\n\n" + mot : "\n\nL'équipe STAR ENTREPRISE vous contacte pour les détails pratiques."}\n\nSarah, STAR ENTREPRISE`;
-      accuse = !!(cfg.phoneId && cfg.token && dest) && (await envoyerWhatsApp(cfg.phoneId, cfg.token, dest, texte));
-      const th = (((await sql`SELECT tel_hash FROM starvibe_sarah_commandes WHERE id = ${id}`) as { tel_hash: string }[])[0]?.tel_hash) || "";
-      if (th) await sql`INSERT INTO starvibe_sarah_msg (tel_hash, role, auteur, texte) VALUES (${th}, 'assistant', 'equipe', ${texte})`;
-    }
-    let livre = 0; if (st === "payee" && o.statut !== "payee" && accuse !== null) livre = await proposerLivraisonLivre(sql as never, await configSarah(sql as never), { id: o.id, tel_hash: o.tel_hash, filiale: o.filiale, resume: o.resume });
-    return json({ ok: true, accuse, livre, avertissement: accuse === false ? "Le paiement est enregistré mais l'accusé n'a pas pu être livré (la fenêtre de 24 h après le dernier message du client est peut-être fermée) : écrivez-lui depuis la conversation." : undefined });
+    const r = await changerStatutCommande(sql as never, await configSarah(sql as never), id, st, { message: nettoyer(b.message, 400), agent: nettoyer(b.agent, 60), montant: Math.round(Number(String(b.montant || "").replace(/\D/g, ""))) || 0 });
+    if (!r.ok) return json({ error: r.erreur }, r.code || 400);
+    return json({ ok: true, accuse: r.accuse, via: r.via, livre: r.livre, lien: r.lien, avertissement: r.avertissement });
   }
   const tel = nettoyer(b.tel_hash, 64);
   const c = tel ? (((await sql`SELECT * FROM starvibe_sarah_contacts WHERE tel_hash = ${tel}`) as { tel_chiffre: string }[])[0]) : null;

@@ -23,7 +23,7 @@ await sql`DELETE FROM starvibe_sarah_msg`; await sql`DELETE FROM starvibe_sarah_
 
 // ---------- Faux services ----------
 const appelsIA: { system: string; messages: { role: string; content: string }[] }[] = []; const envoisWa: { a: string; texte: string; token: string; phone: string }[] = []; const lus: string[] = [];
-let iaEnPanne = false; let numeroMeta = "+242 05 597 24 27"; let bgAppeles = 0; let wabaAbonne = false; const profilEtapes: string[] = []; const docsWa: { a: string; fichier: string; lien: string }[] = [];
+let iaEnPanne = false; let numeroMeta = "+242 05 597 24 27"; let bgAppeles = 0; let wabaAbonne = false; const profilEtapes: string[] = []; const docsWa: { a: string; fichier: string; lien: string }[] = []; const imagesWa: { a: string; lien: string; legende: string }[] = []; const fenetreFermee = new Set<string>();
 const PHONE_ID = "109876543210123"; const TOKEN_WA = "EAAG-jeton-de-test-très-secret-1234567890";
 const vraiFetch = globalThis.fetch;
 globalThis.fetch = (async (u: string | URL, o?: RequestInit) => {
@@ -57,7 +57,7 @@ globalThis.fetch = (async (u: string | URL, o?: RequestInit) => {
   }
   if (url.includes("graph.facebook.com")) {
     if ((o?.method || "GET") === "GET") return new Response(JSON.stringify({ display_phone_number: numeroMeta, verified_name: "STAR ENTREPRISE", quality_rating: "GREEN" }), { status: 200 });
-    const c = JSON.parse(String(o?.body)); if (c.type === "document") { docsWa.push({ a: c.to, fichier: c.document.filename, lien: c.document.link }); return new Response("{}", { status: 200 }); } if (c.status === "read") { lus.push(c.message_id); return new Response("{}", { status: 200 }); }
+    const c = JSON.parse(String(o?.body)); if (fenetreFermee.has(c.to)) return new Response("{}", { status: 400 }); if (c.type === "image") { imagesWa.push({ a: c.to, lien: c.image.link, legende: c.image.caption }); return new Response("{}", { status: 200 }); } if (c.type === "document") { docsWa.push({ a: c.to, fichier: c.document.filename, lien: c.document.link }); return new Response("{}", { status: 200 }); } if (c.status === "read") { lus.push(c.message_id); return new Response("{}", { status: 200 }); }
     envoisWa.push({ a: c.to, texte: c.text.body, token: String((o?.headers as Record<string, string>).authorization), phone: url.split("/").slice(-2)[0] }); return new Response("{}", { status: 200 });
   }
   return vraiFetch(u as string, o as RequestInit);
@@ -198,9 +198,42 @@ try {
   ok(alertes.length === 1 && /COMMANDE CMD-/.test(alertes[0].texte) && /C-7 et F-15/.test(alertes[0].texte), "la direction (242066565050) est prévenue sur WhatsApp, une seule fois, avec le détail de la commande");
   const tN = tel(32); ok((await j(await admin("GET", "?commandes=1&filtre=ouvertes"))).commandes.length === 1, "une simple question ne crée aucune commande");
   const ap = await j(await admin("POST", "", { action: "commande_statut", id: cm.id, statut: "payee" })); const accuse = [...envoisWa].reverse().find((e) => e.a === tD);
-  ok(ap.ok && ap.accuse === true && new RegExp(`réception de votre paiement pour votre demande CMD-${cm.id}`).test(accuse?.texte || ""), "« paiement vérifié » envoie l'accusé de réception au client");
+  const cartePaiement = [...imagesWa].reverse().find((e) => e.a === tD && /accuse-paiement-effectue\.jpg$/.test(e.lien));
+  ok(ap.ok && ap.accuse === true && ap.via === "image" && !!cartePaiement && new RegExp(`Paiement effectué — réf\\. CMD-${cm.id}`).test(cartePaiement.legende) && /Merci pour votre confiance, paiement effectué\./.test(cartePaiement.legende) && /STAR ENTREPRISE, un seul groupe\. Toutes les solutions pour votre vie\./.test(cartePaiement.legende), "« paiement vérifié » envoie la carte « Paiement effectué » (logo STAR ENTREPRISE, remerciement, signature du groupe) au client");
   const ap2 = await j(await admin("POST", "", { action: "commande_statut", id: cm.id, statut: "payee" })); ok(ap2.accuse === null, "l'accusé n'est envoyé qu'une fois");
   ok((await admin("POST", "", { action: "commande_statut", id: cm.id, statut: "payee" }, membre)).status === 403 && (await admin("GET", "?commandes=1", undefined, null)).status === 401, "commandes : réservé à l'équipe");
+  // ---- STAR CASA : carte « Rendez-vous pris », agent, montant, paiement reconnu par le SMS, commandes de la direction sur WhatsApp ----
+  const carteRdv = imagesWa.find((e) => e.a === tD && /accuse-rendez-vous-pris\.jpg$/.test(e.lien));
+  ok(!!carteRdv && new RegExp(`Rendez-vous pris — réf\\. CMD-${cm.id}`).test(carteRdv.legende) && /C-7 et F-15/.test(carteRdv.legende) && /Un agent vous contactera au plus tôt/.test(carteRdv.legende) && /\+242 06 656 50 50/.test(carteRdv.legende) && carteRdv.lien.endsWith("/envois/accuses/accuse-rendez-vous-pris.jpg"), "STAR CASA : le client reçoit la carte « Rendez-vous pris » avec le résumé de sa fiche");
+  ok(["accuse-rendez-vous-pris.jpg", "accuse-paiement-effectue.jpg"].every((f) => existsSync(new URL("../envois/accuses/" + f, import.meta.url))), "les deux cartes d'accusé existent dans le dossier public /envois/accuses/");
+  const DIR = "242066565050"; const tC = tel(70);
+  await texte(tC, "Je confirme ma commande : C-7 et F-15"); await new Promise((r) => setTimeout(r, 500));
+  const idC = (await j(await admin("GET", "?commandes=1&filtre=ouvertes"))).commandes.find((x: any) => x.tel === tC).id as number;
+  const alerteC = envoisWa.filter((e) => e.a === DIR && new RegExp(`CMD-${idC}\\b`).test(e.texte)).pop();
+  ok(!!alerteC && new RegExp(`AGENT ${idC} Prénom`).test(alerteC.texte) && new RegExp(`PAYE ${idC}`).test(alerteC.texte) && alerteC.texte.includes(`https://wa.me/${tC}`), "l'alerte de la direction est numérotée : AGENT n, SURPLACE n, PRIX n, PAYE n et lien pour écrire au client");
+  const nAv = envoisWa.length; await texte(tC, `AGENT ${idC} Pirate`); await texte(tC, `PAYE ${idC}`); await new Promise((r) => setTimeout(r, 400));
+  ok(((await sql`SELECT statut, agent FROM starvibe_sarah_commandes WHERE id = ${idC}`) as any[])[0].statut === "recue" && !imagesWa.some((e) => e.a === tC && /paiement/.test(e.lien)), "un client qui écrit « PAYE n » ou « AGENT n » ne déclenche rien : seules les commandes du numéro de la direction comptent");
+  await texte(DIR, `AGENT ${idC} Marie`); await new Promise((r) => setTimeout(r, 300));
+  ok(((await sql`SELECT statut, agent FROM starvibe_sarah_commandes WHERE id = ${idC}`) as any[])[0].agent === "Marie" && /l'agent désigné est Marie/.test(dernierEnvoi(tC)?.texte || "") && /agent Marie désigné/.test(dernierEnvoi(DIR)?.texte || ""), "AGENT n Prénom : agent enregistré, le client est prévenu, la direction a la confirmation");
+  await texte(DIR, `PRIX ${idC} 15 000`); await texte(DIR, `SURPLACE ${idC}`); await new Promise((r) => setTimeout(r, 300));
+  const rC = ((await sql`SELECT statut, montant FROM starvibe_sarah_commandes WHERE id = ${idC}`) as any[])[0];
+  ok(rC.montant === 15000 && rC.statut === "surplace", "PRIX n et SURPLACE n : montant et statut « agent sur place » enregistrés");
+  const cfgS = await S.configSarah(sql as any); const nAl = envoisWa.length;
+  const sr = await S.rapprocherPaiementCommande(sql as any, cfgS, 15000, "242061234567"); const alSms = envoisWa.slice(nAl).find((e) => e.a === DIR);
+  ok(sr.resultat === "a_valider" && sr.ids[0] === idC && !!alSms && /15 000 FCFA/.test(alSms.texte) && new RegExp(`PAYE ${idC}`).test(alSms.texte), "SMS de dépôt de 15 000 FCFA : rapproché de la commande par le montant exact, la direction reçoit « PAYE n » à répondre");
+  ok(((await sql`SELECT statut FROM starvibe_sarah_commandes WHERE id = ${idC}`) as any[])[0].statut === "surplace" && (await S.rapprocherPaiementCommande(sql as any, cfgS, 99999, "242061234567")).resultat === "aucune_commande", "rien n'est validé tout seul ; un montant inconnu ne correspond à aucune commande");
+  await texte(DIR, `PAYE ${idC}`); await new Promise((r) => setTimeout(r, 400));
+  const cP = [...imagesWa].reverse().find((e) => e.a === tC && /accuse-paiement-effectue\.jpg$/.test(e.lien));
+  ok(((await sql`SELECT statut FROM starvibe_sarah_commandes WHERE id = ${idC}`) as any[])[0].statut === "payee" && !!cP && /Montant reçu : 15 000 FCFA/.test(cP.legende) && /paiement validé/.test(dernierEnvoi(DIR)?.texte || ""), "PAYE n : paiement validé, la carte « Paiement effectué » (avec le montant) part chez le client");
+  const nImg = imagesWa.length; await texte(DIR, `PAYE ${idC}`); await new Promise((r) => setTimeout(r, 300));
+  ok(imagesWa.length === nImg && /déjà validé/.test(dernierEnvoi(DIR)?.texte || ""), "un second PAYE n n'envoie pas une seconde carte");
+  // fenêtre de 24 h fermée : l'équipe reçoit un lien WhatsApp prérempli pour envoyer l'accusé en une touche
+  const tF = tel(71); await texte(tF, "Je confirme ma commande : C-7 et F-15"); await new Promise((r) => setTimeout(r, 500));
+  const idF = (await j(await admin("GET", "?commandes=1&filtre=ouvertes"))).commandes.find((x: any) => x.tel === tF).id as number;
+  fenetreFermee.add(tF); const pfCasa = await j(await admin("POST", "", { action: "commande_statut", id: idF, statut: "payee", montant: "12000" }));
+  ok(pfCasa.ok && pfCasa.accuse === false && typeof pfCasa.lien === "string" && pfCasa.lien.startsWith(`https://wa.me/${tF}?text=`) && decodeURIComponent(pfCasa.lien).includes("Paiement effectué") && /24 h/.test(pfCasa.avertissement || ""), "fenêtre de 24 h fermée : le paiement est enregistré et l'équipe reçoit un lien WhatsApp prérempli avec l'accusé");
+  const lc = (await j(await admin("GET", "?commandes=1"))).commandes.find((x: any) => x.id === idC);
+  ok(lc.agent === "Marie" && lc.montant === 15000 && (await j(await admin("POST", "", { action: "commande_statut", id: idC, statut: "agent" }))).ok === true && (await j(await admin("POST", "", { action: "commande_statut", id: idF, statut: "agent", agent: "" }))).error !== undefined, "console : la liste montre l'agent et le montant ; désigner un agent exige son nom");
   await j(await admin("POST", "", { action: "notes", notes: "STAR CASA : tresses simples 5 000 FCFA (confirmé par la direction)." }));
   const nbIA = appelsIA.length; await texte(tN, "Bonjour, quel est le prix des tresses ?"); await new Promise((r) => setTimeout(r, 400));
   const dernierAppel = appelsIA[appelsIA.length - 1]; ok(appelsIA.length > nbIA && /INFORMATIONS CONFIRMÉES PAR LA DIRECTION/.test(dernierAppel.system) && /tresses simples 5 000 FCFA/.test(dernierAppel.system), "les prix saisis dans la console sont transmis à Sarah");
