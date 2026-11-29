@@ -48,7 +48,7 @@ Trois affiches de base × deux variantes (lien WhatsApp / version complète) :
 
 Corrections faites par rapport aux affiches d'origine : ancien numéro « +242 066565050 » remplacé par le 05 597 24 27 ; ancien e-mail Gmail remplacé par contact@starentreprise.com ; logo STAR MBOTÉ remplacé par le logo officiel ; faute « Retrouveznous » supprimée.
 
-Points non modifiés, à décider par Carry : le texte de l'affiche « Un pays a été choisi » (« Mais c'est pas la seule qui a été sélectionnée mais plusieurs. ») n'est pas en français correct ; il est dans l'image d'origine et nécessite une régénération de l'image.
+Affiche « Un pays a été choisi » : la phrase fautive de l'image d'origine (« Mais c'est pas la seule qui a été sélectionnée mais plusieurs. ») a été recouverte et remplacée (29 novembre 2026) par « Mais elle n'est pas la seule : plusieurs villes ont été sélectionnées. ».
 
 Script de génération : `tools/fabrique-affiches-contact.js` (Chromium/Playwright ; polices Montserrat et Playfair Display via `@fontsource` ; images de base à fournir).
 
