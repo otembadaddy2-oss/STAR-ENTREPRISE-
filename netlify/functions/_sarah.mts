@@ -19,6 +19,14 @@ export const ENVOIS: Record<string, { fichier: string; legende: string; decrit: 
   "fiche-reservation-star-casa": { fichier: "STAR-CASA-Fiche-de-reservation.pdf", legende: "Fiche de réservation à domicile STAR CASA.", decrit: "la fiche de réservation à domicile STAR CASA" },
 };
 const urlSite = () => (process.env.SARAH_SITE_URL || "https://star-entreprise.netlify.app").replace(/\/+$/, "");
+// Cartes d'accusé de STAR ENTREPRISE (logo officiel + signature du groupe) envoyées en image par Sarah ; copies publiques dans /envois/accuses/.
+export const ACCUSES = { rdv: "accuse-rendez-vous-pris.jpg", paiement: "accuse-paiement-effectue.jpg" } as const;
+export const SIGNATURE_GROUPE = "STAR ENTREPRISE, un seul groupe. Toutes les solutions pour votre vie.";
+export const NUMERO_PAIEMENT_LISIBLE = "+242 06 656 50 50";   // numéro Mobile Money où l'agent est payé après la coiffure (jamais présenté comme contact)
+export const STATUTS_COMMANDE = ["recue", "agent", "surplace", "confirmee", "payee", "livree", "annulee"] as const;
+export const STATUTS_OUVERTS = ["recue", "agent", "surplace", "payee", "confirmee"];
+export const estStarCasa = (filiale: string, resume = "") => /\bcasa\b/i.test(`${filiale} ${filiale ? "" : resume}`);
+export const lienWhatsApp = (numero: string, texte: string) => `https://wa.me/${String(numero).replace(/\D/g, "")}?text=${encodeURIComponent(texte)}`;
 const MODELE = () => process.env.SARAH_MODEL || "claude-sonnet-5-5";
 const LIMITE_CONTACT_HEURE = () => Number(process.env.SARAH_MAX_PAR_CONTACT_HEURE) > 0 ? Number(process.env.SARAH_MAX_PAR_CONTACT_HEURE) : 30;
 const LIMITE_GLOBALE_HEURE = () => Number(process.env.SARAH_MAX_PAR_HEURE) > 0 ? Number(process.env.SARAH_MAX_PAR_HEURE) : 3000;
@@ -72,7 +80,7 @@ INFORMATIONS CONFIDENTIELLES DE STAR ENTREPRISE (règle absolue, décision de Mo
 - Ta réponse type, courtoise et brève : « Je comprends votre demande. Cette information est confidentielle et je ne peux pas la communiquer sans l'autorisation de Monsieur Carry OTEMBA. Je lui transmets votre demande : pouvez-vous m'indiquer votre nom, votre organisation et un contact ? » Tu ne confirmes ni ne démens l'existence de l'information, tu n'en donnes aucun extrait, aucun ordre de grandeur, aucune comparaison, puis tu passes la main (marqueur HUMAIN) avec le motif et les coordonnées.
 ENVOYER DES DOCUMENTS ET PRENDRE UNE DEMANDE (tu es autonome, comme une excellente secrétaire)
 - Tu envoies toi-même ces deux documents, en écrivant à la fin de ta réponse, seul sur sa ligne, le marqueur correspondant (invisible pour le client) : [[ENVOI: catalogue-star-casa]] = le catalogue des 159 coiffures STAR CASA ; [[ENVOI: fiche-reservation-star-casa]] = la fiche de réservation à domicile STAR CASA ; [[ENVOI: affiche-livre-ombre-lumiere]] = l'affiche du livre « De l'Ombre à la Lumière » (versions et prix). Pour ces deux documents seulement, cette consigne remplace la phrase « les documents sont envoyés par l'équipe ». Tout autre document (dossiers, contrats, business plan, dossier investisseur…) reste envoyé par l'équipe.
-- STAR CASA : dès que le client veut une coiffure ou une réservation à domicile, tu envoies le catalogue ET la fiche, puis tu expliques en trois étapes : (1) choisir ses coiffures dans le catalogue (code = lettre de la planche + numéro, par exemple C-7) ; (2) te répondre ici avec les codes choisis, le nombre de personnes, l'adresse avec un repère, la date et l'heure souhaitées, son nom et son téléphone ; (3) tu enregistres la demande, l'équipe confirme le tarif et l'heure, et le client reçoit un accusé de réception. Tu ne décris pas une photo précise du catalogue : tu renvoies au code.
+- STAR CASA : dès que le client veut une coiffure ou une réservation à domicile, tu envoies le catalogue ET la fiche, puis tu expliques en trois étapes : (1) choisir ses coiffures dans le catalogue (code = lettre de la planche + numéro, par exemple C-7) ; (2) te répondre ici avec les codes choisis, le nombre de personnes, l'adresse avec un repère, la date et l'heure souhaitées, son nom et son téléphone ; (3) tu enregistres la demande, l'équipe confirme le tarif et l'heure, et le client reçoit un accusé de réception. Tu ne décris pas une photo précise du catalogue : tu renvoies au code. PAGE DE COMMANDE STAR CASA : le client peut aussi choisir ses coiffures sur la page *https://www.starentreprise.com/star-casa/commande.html* (il coche ses codes, remplit sa fiche, et WhatsApp s'ouvre avec le message prêt) : tu peux la lui proposer comme alternative simple. Un message qui commence par « Bonjour Sarah, je souhaite réserver une coiffure à domicile STAR CASA » vient de cette page : il contient déjà les codes, le nombre de personnes, le nom, le téléphone, l'adresse, la date et l'heure. Dans ce cas tu ne reposes AUCUNE question déjà répondue : tu remercies, tu récapitules en trois ou quatre lignes, et tu enregistres tout de suite [[COMMANDE: STAR CASA | codes, nombre de personnes, adresse avec repère, date, heure, nom, téléphone]] ; s'il manque un champ, tu ne demandes que celui-là. Un message qui ne contient qu'un ou plusieurs codes (par exemple « B-5 » ou « G-5 et C-7 ») est un choix de coiffure : tu le notes, tu confirmes le code et tu demandes la suite (nombre de personnes, adresse avec repère, date, heure, nom et téléphone), une question à la fois. Après l'enregistrement, le client reçoit automatiquement une carte « Rendez-vous pris » avec le résumé de sa fiche : tu n'as pas à la décrire ni à la promettre avant. Un agent le contacte au plus tôt ; le tarif est confirmé avant la prestation ; le paiement se fait après la coiffure par Mobile Money au numéro indiqué sur la carte (ce numéro est un numéro de paiement, jamais un contact ni un « service client ») ; tu ne confirmes jamais toi-même un paiement : l'équipe le vérifie, et le client reçoit alors la carte « Paiement effectué ».
 - Pour toute filiale qui prend des demandes (réservation, bon de commande, devis…), tu récoltes les informations nécessaires une question à la fois. Quand tu as tout (choix, quantité, lieu, date si utile, nom et téléphone), tu récapitules en une phrase et tu ajoutes, seul sur sa ligne : [[COMMANDE: Filiale | récapitulatif complet en une ligne : codes ou articles, quantités, adresse, date, heure, nom, téléphone]]. Tu annonces au client que sa demande est enregistrée, que l'équipe confirme le prix et le paiement, et qu'il recevra un accusé de réception. Un seul [[COMMANDE]] par demande, jamais pour une simple question, jamais avant d'avoir les informations.
 - - LIVRE « De l'Ombre à la Lumière » : prix, versions et marche à suivre sont dans tes fiches (« CRÉATIONS ET PRIX »). Tu envoies l'affiche, tu demandes la version (Manuscrite ou BD), le nom et le téléphone, tu expliques le paiement par Mobile Money ou Airtel Money, puis tu enregistres l'achat avec [[COMMANDE: Livre « De l'Ombre à la Lumière » | version(s), PDF, nom, téléphone]]. Tu ne confirmes jamais le paiement et tu n'annonces jamais que le livre est déjà envoyé : l'équipe vérifie le paiement, puis le PDF part après validation.
 - RENDEZ-VOUS (consultation Clinique Havre de Vie, accueil de l'association HAVRE DE VIE, agent LIBOKÉ, rendez-vous mariage, visite, etc.) : récolte une question à la fois le service, pour qui, la date et l'heure souhaitées, le nom et le téléphone ; puis écris, seul sur sa ligne : [[RDV: Lieu ou filiale | service ou motif | date et heure souhaitées | nom et téléphone]]. Tu ne confirmes JAMAIS un créneau toi-même : tu dis que l'équipe confirme le créneau et qu'il le recevra ici. Aucun avis médical, aucun diagnostic. LIBOKÉ : tu ne recueilles jamais de numéro de pièce d'identité, de code PIN ni de code SMS.
@@ -170,6 +178,13 @@ export async function envoyerDocument(phoneId: string, token: string, a: string,
   try {
     const r = await fetch(`${baseGraph()}/${versionGraph()}/${phoneId}/messages`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
       body: JSON.stringify({ messaging_product: "whatsapp", to: a, type: "document", document: { link: d.link, filename: d.filename, caption: d.caption.slice(0, 900) } }), signal: AbortSignal.timeout(20000) });
+    return r.ok;
+  } catch { return false; }
+}
+export async function envoyerImage(phoneId: string, token: string, a: string, d: { link: string; caption: string }): Promise<boolean> {
+  try {
+    const r = await fetch(`${baseGraph()}/${versionGraph()}/${phoneId}/messages`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify({ messaging_product: "whatsapp", to: a, type: "image", image: { link: d.link, caption: d.caption.slice(0, 1000) } }), signal: AbortSignal.timeout(20000) });
     return r.ok;
   } catch { return false; }
 }
@@ -306,6 +321,58 @@ export async function alerterEnvoi(sql: Sql, cfg: ConfigSarah, id: number, titre
   await alerterEquipeWhatsApp(sql, cfg, `📎 Sarah : ENVOI À VALIDER n°${id}\n${titre}\nClient : ${client}${detail ? `\n${detail.slice(0, 500)}` : ""}\n\nRépondez OUI ${id} pour envoyer, NON ${id} pour refuser. (Ou dans la console.)`);
 }
 
+// ---------- Commandes et rendez-vous : accusés en image, agent, montant, paiement ----------
+const montantLisible = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const last9 = (s: string) => String(s || "").replace(/\D/g, "").slice(-9);
+export const texteAccuseRdv = (o: { id: number; filiale: string; resume: string }) =>
+  `✅ Rendez-vous pris — réf. CMD-${o.id}\nMerci pour votre confiance.\n\nVotre fiche (${o.filiale || "STAR ENTREPRISE"}) :\n${o.resume.slice(0, 600)}\n\nUn agent vous contactera au plus tôt. Le tarif vous est confirmé avant la prestation ; le paiement se fait après, par Mobile Money au ${NUMERO_PAIEMENT_LISIBLE}.\n\n${SIGNATURE_GROUPE}`;
+export const texteAccusePaiement = (o: { id: number; montant?: number }, mot = "") =>
+  `✅ Paiement effectué — réf. CMD-${o.id}\nMerci pour votre confiance, paiement effectué.${o.montant ? `\nMontant reçu : ${montantLisible(o.montant)} FCFA` : ""}${mot ? `\n\n${mot}` : ""}\n\n${SIGNATURE_GROUPE}`;
+// Envoie la carte d'accusé (image + légende). Si l'image ne part pas, le même texte part en message simple ; si rien ne part, l'équipe a un lien WhatsApp prérempli.
+export async function envoyerAccuse(cfg: ConfigSarah, dest: string, carte: keyof typeof ACCUSES, legende: string): Promise<{ ok: boolean; via: "image" | "texte" | "" }> {
+  if (!cfg.phoneId || !cfg.token || !dest) return { ok: false, via: "" };
+  if (await envoyerImage(cfg.phoneId, cfg.token, dest, { link: `${urlSite()}/envois/accuses/${ACCUSES[carte]}`, caption: legende })) return { ok: true, via: "image" };
+  if (await envoyerWhatsApp(cfg.phoneId, cfg.token, dest, legende)) return { ok: true, via: "texte" };
+  return { ok: false, via: "" };
+}
+export interface MajCommande { message?: string; agent?: string; montant?: number }
+export interface BilanCommande { ok: boolean; code?: number; erreur?: string; accuse: boolean | null; via?: string; livre: number; avertissement?: string; lien?: string }
+// Changement de statut d'une commande (console ou réponse « PAYE n » / « AGENT n Nom » / « SURPLACE n » de la direction sur WhatsApp).
+export async function changerStatutCommande(sql: Sql, cfg: ConfigSarah, id: number, st: string, o: MajCommande = {}): Promise<BilanCommande> {
+  if (!id || !(STATUTS_COMMANDE as readonly string[]).includes(st)) return { ok: false, code: 400, erreur: "Commande ou statut invalide", accuse: null, livre: 0 };
+  const c = (((await sql`SELECT o.id, o.tel_hash, o.resume, o.filiale, o.statut, o.genre, o.agent, o.montant, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash WHERE o.id = ${id}`) as { id: number; tel_hash: string; resume: string; filiale: string; statut: string; genre: string; agent: string; montant: number; tel_chiffre: string }[])[0]);
+  if (!c) return { ok: false, code: 404, erreur: "Commande introuvable", accuse: null, livre: 0 };
+  const mot = nettoyer(o.message, 400); const agent = nettoyer(o.agent, 60) || c.agent || ""; const montant = o.montant && o.montant > 0 ? Math.round(o.montant) : Number(c.montant) || 0;
+  if (st === "confirmee" && !mot) return { ok: false, code: 400, erreur: "Indiquez le jour et l'heure du rendez-vous confirmé", accuse: null, livre: 0 };
+  if (st === "agent" && !agent) return { ok: false, code: 400, erreur: "Indiquez le nom de l'agent désigné", accuse: null, livre: 0 };
+  await sql`UPDATE starvibe_sarah_commandes SET statut = ${st}, agent = ${agent}, montant = ${montant}, maj = now() WHERE id = ${id}`;
+  const dest = dechiffrer(String(c.tel_chiffre || "")); const trace = async (t: string) => { if (c.tel_hash) await sql`INSERT INTO starvibe_sarah_msg (tel_hash, role, auteur, texte) VALUES (${c.tel_hash}, 'assistant', 'equipe', ${t})`; };
+  let accuse: boolean | null = null; let via = ""; let lien: string | undefined;
+  const envoyerTexte = async (t: string) => { accuse = !!(cfg.phoneId && cfg.token && dest) && (await envoyerWhatsApp(cfg.phoneId, cfg.token, dest, t)); if (accuse) await trace(t); else if (dest) lien = lienWhatsApp(dest, t); };
+  if (st === "confirmee" && c.statut !== "confirmee") await envoyerTexte(`Bonjour, votre rendez-vous (demande CMD-${c.id}, ${c.filiale || "STAR ENTREPRISE"}) est confirmé : ${mot}.\n\nPour modifier ou annuler, répondez simplement ici. À très bientôt !\n\nSarah, STAR ENTREPRISE`);
+  if (st === "agent" && (c.statut !== "agent" || (o.agent && nettoyer(o.agent, 60) !== c.agent))) await envoyerTexte(`Bonjour, pour votre demande CMD-${c.id} (${c.filiale || "STAR ENTREPRISE"}), l'agent désigné est ${agent}. Il vous contacte au plus tôt pour convenir de l'arrivée chez vous.\n\nSarah, STAR ENTREPRISE`);
+  if (st === "payee" && c.statut !== "payee") {   // accusé « Paiement effectué » (carte STAR ENTREPRISE) dès que le paiement est vérifié
+    const legende = texteAccusePaiement({ id: c.id, montant }, mot); const r = await envoyerAccuse(cfg, dest, "paiement", legende);
+    accuse = r.ok; via = r.via; if (r.ok) await trace(`[carte « Paiement effectué » envoyée]\n${legende}`); else if (dest) lien = lienWhatsApp(dest, legende);
+  }
+  const livre = st === "payee" && c.statut !== "payee" && accuse !== null ? await proposerLivraisonLivre(sql, cfg, { id: c.id, tel_hash: c.tel_hash, filiale: c.filiale, resume: c.resume }) : 0;
+  return { ok: true, accuse, via: via || undefined, livre, lien, avertissement: accuse === false ? "Le statut est enregistré mais le message n'a pas pu être livré (la fenêtre de 24 h après le dernier message du client est peut-être fermée) : envoyez-le en une touche avec le lien WhatsApp prérempli, ou écrivez au client depuis sa conversation." : undefined };
+}
+// Un SMS de dépôt arrive sur le téléphone de réception : si UNE commande en attente porte ce montant exact, la direction reçoit « PAYE n » à répondre pour valider (rien n'est validé tout seul).
+export async function rapprocherPaiementCommande(sql: Sql, cfg: ConfigSarah, montant: number, numero: string): Promise<{ resultat: string; ids: number[] }> {
+  if (!(montant > 0)) return { resultat: "ignore", ids: [] };
+  const l = (await sql`SELECT o.id, o.filiale, o.statut, c.nom, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash WHERE o.genre = 'commande' AND o.montant = ${Math.round(montant)} AND o.statut IN ('recue', 'agent', 'surplace', 'confirmee') AND o.created_at > now() - interval '30 days' ORDER BY o.id`) as { id: number; filiale: string; statut: string; nom: string; tel_chiffre: string }[];
+  if (!l.length) return { resultat: "aucune_commande", ids: [] };
+  const memeNumero = numero ? l.filter((r) => last9(dechiffrer(String(r.tel_chiffre || ""))) === last9(numero)) : [];
+  const choix = memeNumero.length === 1 ? memeNumero : l; const unique = choix.length === 1;
+  const lignes = choix.map((r) => `CMD-${r.id} · ${r.nom || "client"} · ${r.filiale || "STAR ENTREPRISE"}`).join("\n");
+  const sujet = unique ? `💰 Paiement de ${montantLisible(montant)} FCFA reçu de ${numero || "numéro inconnu"}` : `💰 Paiement de ${montantLisible(montant)} FCFA reçu : ${choix.length} commandes possibles`;
+  const corps = unique ? `${lignes}\n\nRépondez PAYE ${choix[0].id} pour valider : la carte « Paiement effectué » part chez le client.` : `${lignes}\n\nRépondez PAYE n avec le bon numéro (ou validez dans la console).`;
+  await alerterEquipe(`Sarah : ${sujet}`, `${sujet}\n\n${corps}`);
+  await alerterEquipeWhatsApp(sql, cfg, `${sujet}\n${corps}`);
+  return { resultat: unique ? "a_valider" : "plusieurs_commandes", ids: choix.map((r) => r.id) };
+}
+
 // ---------- Traitement d'un message ----------
 export interface Resultat { statut: "inactif" | "deja" | "pause" | "limite" | "repondu" | "echec_envoi" | "sans_ia" | "remplace"; escalade?: boolean }
 export async function purgerAnciens(sql: Sql) { await sql`DELETE FROM starvibe_sarah_envois WHERE created_at < now() - make_interval(days => ${RETENTION_JOURS})`; await sql`DELETE FROM starvibe_sarah_commandes WHERE created_at < now() - make_interval(days => ${RETENTION_JOURS})`; await sql`DELETE FROM starvibe_sarah_msg WHERE created_at < now() - make_interval(days => ${RETENTION_JOURS})`; await sql`DELETE FROM starvibe_sarah_contacts WHERE dernier_message < now() - make_interval(days => ${RETENTION_JOURS}) AND a_repondre = false`; }
@@ -321,6 +388,22 @@ export async function traiterMessage(sql: Sql, m: MessageEntrant): Promise<Resul
   if (cmdDir) {
     const r = await deciderEnvoi(sql, cfg, Number(cmdDir[2]), /^(oui|ok|valide)/i.test(cmdDir[1]) ? "valider" : "refuser");
     await envoyerWhatsApp(cfg.phoneId, cfg.token, m.from, r.ok ? (/^(oui|ok|valide)/i.test(cmdDir[1]) ? `✅ Envoi n°${cmdDir[2]} parti chez le client : ${r.titre}.` : `Envoi n°${cmdDir[2]} refusé : ${r.titre}. La conversation est à reprendre par l'équipe.`) : r.deja ? `Envoi n°${cmdDir[2]} déjà traité.` : `⚠️ Envoi n°${cmdDir[2]} non traité : ${r.erreur || "erreur"}`);
+    return { statut: "repondu" };
+  }
+  // Même canal réservé à la direction pour les commandes : PAYE n (paiement vérifié), AGENT n Prénom (agent désigné), SURPLACE n (agent arrivé), PRIX n montant.
+  const cmdCmd = m.type === "text" && m.from === numAlerte ? m.texte.trim().match(/^(paye[rz]?|pay[eé]e?|agent|sur\s?place|prix|montant)\s*#?\s*(?:cmd-?)?(\d{1,7})\s*(.{0,80}?)\s*[.!]?$/i) : null;
+  if (cmdCmd) {
+    const verbe = cmdCmd[1].toLowerCase().replace(/\s/g, ""); const id = Number(cmdCmd[2]); const reste = cmdCmd[3].trim(); let msg = "";
+    if (/^prix|^montant/.test(verbe)) {
+      const mt = Number(reste.replace(/\D/g, "")); const ex = (await sql`SELECT 1 FROM starvibe_sarah_commandes WHERE id = ${id}`) as unknown[];
+      if (!mt || !ex.length) msg = `⚠️ Format : PRIX ${id} 15000 (montant en FCFA) — commande CMD-${id} introuvable ou montant manquant.`;
+      else { await sql`UPDATE starvibe_sarah_commandes SET montant = ${mt}, maj = now() WHERE id = ${id}`; msg = `Montant de CMD-${id} enregistré : ${montantLisible(mt)} FCFA. Un SMS de dépôt de ce montant sera rapproché de cette commande.`; }
+    } else {
+      const st = /^pay/.test(verbe) ? "payee" : verbe === "agent" ? "agent" : "surplace";
+      const r = await changerStatutCommande(sql, cfg, id, st, { agent: st === "agent" ? reste : "" });
+      msg = !r.ok ? `⚠️ CMD-${id} non mise à jour : ${r.erreur}${st === "agent" ? ` (exemple : AGENT ${id} Prénom)` : ""}` : st === "payee" ? (r.accuse === null ? `CMD-${id} : paiement déjà validé, aucun nouvel accusé envoyé.` : r.accuse ? `✅ CMD-${id} : paiement validé, la carte « Paiement effectué » est partie chez le client.` : `✅ CMD-${id} : paiement enregistré, mais le client n'a pas pu être joint (fenêtre de 24 h fermée). Touchez pour lui envoyer l'accusé : ${r.lien || "(numéro introuvable)"}`) : st === "agent" ? `✅ CMD-${id} : agent ${reste} désigné${r.accuse ? ", le client est prévenu." : "."}${r.lien && !r.accuse ? ` Prévenir le client : ${r.lien}` : ""}` : `✅ CMD-${id} : agent sur place.`;
+    }
+    await envoyerWhatsApp(cfg.phoneId, cfg.token, m.from, msg);
     return { statut: "repondu" };
   }
   const tel = masquer(m.from, "sarah"); const texteClient = m.type === "text" ? nettoyer(m.texte, 4000).replace(/\[\[/g, "[ [") : "";
@@ -343,7 +426,8 @@ export async function traiterMessage(sql: Sql, m: MessageEntrant): Promise<Resul
       if (!dejaSignale || o.commande) {
         const titre = o.commande ? `${o.commande.genre === "rdv" ? "RENDEZ-VOUS À CONFIRMER" : "COMMANDE"} CMD-${o.commande.id} (${o.commande.filiale || "à préciser"})` : `à reprendre — ${o.motif || "demande à traiter"}`;
         await alerterEquipe(`Sarah (WhatsApp) : ${titre}`, `${o.commande ? (o.commande.genre === "rdv" ? "Une demande de rendez-vous vient d'être enregistrée par Sarah (à confirmer dans la console)" : "Une demande vient d'être enregistrée par Sarah") : "Un client demande l'équipe"} sur la ligne du service à la clientèle ${NUMERO_SERVICE_LISIBLE}.\n\nClient : ${m.nom || "(nom non communiqué)"} · ${m.from}\n${o.commande ? `Demande : ${o.commande.resume}` : `Motif : ${o.motif || "(non précisé)"}`}\n\nDernier message du client :\n${texteClient || `[${m.type}]`}\n\nRéponse de Sarah :\n${texte}\n\nSuite : console Sarah (starvibe/sarah-admin.html) ou WhatsApp au numéro du client.`);
-        await alerterEquipeWhatsApp(sql, cfg, `🔔 Sarah : ${titre}\nClient : ${m.nom || "nom non communiqué"} · +${m.from}\n${o.commande ? o.commande.resume : (o.motif || "")}\n\nSuite dans la console : star-entreprise.netlify.app/starvibe/sarah-admin.html`);
+const actions = o.commande && o.commande.genre !== "rdv" ? `\n\nRépondez à ce numéro : AGENT ${o.commande.id} Prénom · SURPLACE ${o.commande.id} · PRIX ${o.commande.id} montant · PAYE ${o.commande.id}` : "";
+        await alerterEquipeWhatsApp(sql, cfg, `🔔 Sarah : ${titre}\nClient : ${m.nom || "nom non communiqué"} · +${m.from}\n${o.commande ? o.commande.resume : (o.motif || "")}\nÉcrire au client : https://wa.me/${m.from}${actions}\n\nSuite dans la console : star-entreprise.netlify.app/starvibe/sarah-admin.html`);
       }
     }
     return { statut: ok ? "repondu" : "echec_envoi", escalade: !!o.escalade };
@@ -378,6 +462,10 @@ export async function traiterMessage(sql: Sql, m: MessageEntrant): Promise<Resul
     if (id) { cmd = { id, filiale: pris.filiale, resume: pris.resume, genre: pris.genre }; texteFinal += `\n\nRéférence de votre demande${pris.genre === "rdv" ? " de rendez-vous" : ""} : CMD-${id}`; }
   }
   const res = await repondre(texteFinal, { escalade: escalade || sortie.bloque || !!cmd, motif: cmd ? `${cmd.genre === "rdv" ? "Rendez-vous" : "Commande"} CMD-${cmd.id} ${cmd.filiale} : ${cmd.resume}`.slice(0, 190) : escalade ? motif : sortie.bloque ? "Réponse bloquée par le filtre de sortie" : "", tokensIn: ia.tokensIn, tokensOut: ia.tokensOut, commande: cmd });
+  if (res.statut === "repondu" && cmd && estStarCasa(cmd.filiale, cmd.resume)) {   // STAR CASA : carte « Rendez-vous pris » avec le résumé de la fiche
+    const legende = texteAccuseRdv(cmd); const r = await envoyerAccuse(cfg, m.from, "rdv", legende);
+    if (r.ok) await sql`INSERT INTO starvibe_sarah_msg (tel_hash, role, auteur, texte) VALUES (${tel}, 'assistant', 'sarah', ${`[carte « Rendez-vous pris » envoyée]\n${legende}`})`;
+  }
   if (res.statut === "repondu") {   // envois proposés : en attente de la validation de l'équipe
     const client = `${m.nom || "nom non communiqué"} · +${m.from}`;
     for (const k of documents) {
