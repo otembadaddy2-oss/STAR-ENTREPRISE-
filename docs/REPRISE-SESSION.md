@@ -97,3 +97,7 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 
 ### 8 décembre 2026, 23h54
 - Clic sur « Signaler l'erreur à Meta » (fenêtre d'ajout du 05) : signalement technique automatique, « Erreur bien envoyée à Meta », sans texte libre → ne remplace pas la demande au support. Prochaine étape : menu **Assistance** de la barre grise de developers.facebook.com, puis envoyer le texte de `docs/communication/DEMANDE-SUPPORT-META-NUMERO-05.md` (à taper à la main). Le Gmail de la session est déconnecté : pas de brouillon possible.
+
+### 9 décembre 2026, 00h03 : réponse de l'assistant IA de Meta (developers.facebook.com/support)
+- L'assistant a pris le numéro pour un identifiant (« could not be found ») et a répondu que l'erreur 3441067 voudrait dire « numéro encore actif dans l'application WhatsApp standard : supprimer le compte dans l'app, puis réessayer l'étape 2 ». **Cela contredit le texte de l'erreur affiché (portefeuille que Carry ne gère pas) : ne rien supprimer pour l'instant.** Si on voulait tester cette piste, vérifier d'abord, sans rien modifier, que le 05 n'est dans aucune application WhatsApp du téléphone (Carry dit ne plus l'utiliser).
+- Utile : l'assistant cite les canaux de support « Meta Business Help Center », « Meta Business Support Home » et l'onglet « Support » de Business Suite ou du tableau de bord de l'application (dépend de l'éligibilité). Demain : ouvrir Business Suite → Aide/Support, envoyer le texte de `docs/communication/DEMANDE-SUPPORT-META-NUMERO-05.md`.
