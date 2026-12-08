@@ -66,3 +66,8 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - Le code attend le 05 597 24 27 : la console compare `display_phone_number` à ce numéro (`bonNumero`). Hypothèses à vérifier : le 05 est dans un autre portefeuille / un compte lié au compte développeur « Carry Otemba » bloqué ; ou il n'a jamais été finalisé chez Meta ; ou il est inscrit dans une application WhatsApp ordinaire.
 - Le lien direct `.../latest/whatsapp_manager/phone_numbers/?business_id=...` (deviné) boucle en ERR_TOO_MANY_REDIRECTS : ne pas le redonner.
 - Prochaines vérifications : liste des portefeuilles (sélecteur en haut à gauche), état du 05 sur le téléphone de Carry, bouton « Gestionnaire WhatsApp » (grand bouton, à gauche des « … »).
+
+### Constats du téléphone de Carry (8 décembre 2026, 15h39)
+- L'application **WhatsApp Business** du téléphone (logo rond « star Entreprise ») est celle du **+242 06 656 5050** (champ Coordonnées). Le téléphone a deux cartes SIM.
+- Le **05 597 24 27** (Sarah, logo plus carré, photo posée depuis la console) n'est pas dans cette application ; il n'apparaît pas dans le portefeuille Meta « STAR Entreprise ». Hypothèse : autre portefeuille ou espace lié à l'ancien compte développeur bloqué. À vérifier via la liste des portefeuilles (sélecteur en haut à gauche).
+- **À corriger plus tard** (profil public du 06) : il affiche le 06 656 50 50, l'e-mail otembadaddy2@gmail.com, le nom « Carry OTEMBA » (Instagram) et le lien star-entreprise.netlify.app ; aligner avec la décision du 29 novembre (lien de Sarah, discrétion sur le fondateur). Ne pas le faire avant que Sarah réponde.
