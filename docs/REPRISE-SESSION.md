@@ -51,3 +51,11 @@ Ne pas publier les affiches (dossier `affiches/`) tant que Sarah ne répond pas 
 
 ### STAR CASA : commande, accusés, paiement (construit en local, non publié)
 Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétabli) : publier, puis tester avec le téléphone de l'épouse de Carry : ouvrir `/star-casa/commande.html`, choisir « G-5 », envoyer → Sarah doit répondre, envoyer la carte « Rendez-vous pris », alerter le 06 656 50 50 ; répondre `AGENT n Prénom`, `PRIX n montant`, `PAYE n` depuis ce numéro et vérifier la carte « Paiement effectué ». Nouvelle version du schéma (colonnes `agent`, `montant`) : appliquée au premier appel après le déploiement.
+
+### État au 8 décembre 2026 (soir) : Sarah muette à cause d'un blocage Meta
+- Netlify rétabli (crédits achetés), site, KOMYO, Keydou, console de Sarah en ligne ; publications du 8 décembre : STAR CASA (PR #108) et livre (PR #109).
+- **Sarah ne reçoit aucun message WhatsApp** : la console affiche « Échec : API access blocked. » (Diagnostic Meta et Réabonner). Cause trouvée : le compte développeur Meta « Carry Otemba » (profil sans photo) est bloqué, « Vérification du compte nécessaire — activité inhabituelle » sur developers.facebook.com.
+- Sur le téléphone de Carry, le bouton « Faire vérifier le compte » renvoie vers les applications Facebook (Lite : ouverture des liens désactivée ; Facebook bleue : à désactiver) et la page reste identique, même en « Version pour ordinateur ».
+- **À faire** : sur un ordinateur (ou si le téléphone passe), vérifier le compte « Carry Otemba » (codes saisis par Carry lui-même), puis console : Diagnostic Meta, Réabonner les messages, test « Bonjour ». Si impossible : nouveau compte développeur propre depuis le compte principal « C-Style Otemba », nouvelle application Meta, rebrancher le numéro (phone_number_id, jeton, secret d'application, adresse du webhook de la console).
+- Ne pas publier les affiches avec le lien de Sarah tant qu'elle ne répond pas.
+- À fournir par Carry : PDF complet de la BD (58 pages) ; téléversement des deux PDF complets du livre dans la console (« Manuscrite » / « BD » dans le titre) ; confirmation du prix Manuscrite (12 550 ou 12 500 FCFA) ; prix STAR CASA.
