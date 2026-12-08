@@ -59,3 +59,10 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - **À faire** : sur un ordinateur (ou si le téléphone passe), vérifier le compte « Carry Otemba » (codes saisis par Carry lui-même), puis console : Diagnostic Meta, Réabonner les messages, test « Bonjour ». Si impossible : nouveau compte développeur propre depuis le compte principal « C-Style Otemba », nouvelle application Meta, rebrancher le numéro (phone_number_id, jeton, secret d'application, adresse du webhook de la console).
 - Ne pas publier les affiches avec le lien de Sarah tant qu'elle ne répond pas.
 - À fournir par Carry : PDF complet de la BD (58 pages) ; téléversement des deux PDF complets du livre dans la console (« Manuscrite » / « BD » dans le titre) ; confirmation du prix Manuscrite (12 550 ou 12 500 FCFA) ; prix STAR CASA.
+
+## Constat Meta du 8 décembre 2026 (après-midi, compte C-Style Otemba, ordinateur)
+- Paramètres de l'entreprise « STAR Entreprise » (business_id 1311472265378599) → Comptes WhatsApp : **un seul** compte de messagerie « star Entreprise » (ID 563653891611063), statut du compte **Approuvé**, entreprise **non vérifiée**, **aucun moyen de paiement**.
+- Le seul numéro raccordé est **+242 06 656 5050** (nom affiché « star E… », statut « Hors ligne », qualité verte). Le **+242 05 597 24 27 (ligne de Sarah) n'apparaît pas** dans ce portefeuille.
+- Le code attend le 05 597 24 27 : la console compare `display_phone_number` à ce numéro (`bonNumero`). Hypothèses à vérifier : le 05 est dans un autre portefeuille / un compte lié au compte développeur « Carry Otemba » bloqué ; ou il n'a jamais été finalisé chez Meta ; ou il est inscrit dans une application WhatsApp ordinaire.
+- Le lien direct `.../latest/whatsapp_manager/phone_numbers/?business_id=...` (deviné) boucle en ERR_TOO_MANY_REDIRECTS : ne pas le redonner.
+- Prochaines vérifications : liste des portefeuilles (sélecteur en haut à gauche), état du 05 sur le téléphone de Carry, bouton « Gestionnaire WhatsApp » (grand bouton, à gauche des « … »).
