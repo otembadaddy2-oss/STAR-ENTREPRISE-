@@ -35,6 +35,7 @@ globalThis.fetch = (async (u: string | URL, o?: RequestInit) => {
     let texte = `Réponse de Sarah pour : ${dernier.slice(0, 60)}`;
     if (/paiement|payé/i.test(dernier)) texte = "Merci. Je note votre paiement et je transmets à l'équipe qui vérifie.\n[[HUMAIN: paiement à vérifier]]";
     if (/catalogue|coiffure/i.test(dernier)) texte = "Avec plaisir ! Voici le catalogue et la fiche : notez le code de votre choix puis répondez-moi ici.\n[[ENVOI: catalogue-star-casa]]\n[[ENVOI: fiche-reservation-star-casa]]\n[[ENVOI: dossier-secret-interne]]";
+    if (/extrait|quelques pages/i.test(dernier)) texte = "Avec plaisir, voici un extrait gratuit de la version BD.\n[[ENVOI: extrait-livre-bd]]";
     if (/acheter le livre/i.test(dernier)) texte = "Avec plaisir ! Je note votre achat : le paiement est vérifié par l'équipe, puis le PDF vous est transmis.\n[[COMMANDE: Livre « De l'Ombre à la Lumière » | Version BD (PDF), Mme Livre 242061119999]]\n[[ENVOI: affiche-livre-ombre-lumiere]]";
     if (/rendez-vous.*clinique|consultation/i.test(dernier)) texte = "Avec plaisir, je note votre demande : l'équipe confirme le créneau et vous le recevez ici.\n[[RDV: Clinique Havre de Vie | Consultation pédiatrique pour un enfant de 4 ans | mardi matin | Mme Test 242061110000]]";
     if (/catalogue gaz/i.test(dernier)) texte = "Je prépare le catalogue : l'équipe le valide et vous le recevez ici.\n[[DOCUMENT: catalogue-star-express-gaz-avec-prix]]";
@@ -305,6 +306,10 @@ try {
   ok(dgz && dgz.lien === `https://star-entreprise.netlify.app/api/sarah-doc/${dtok}/catalogue-star-express-gaz-avec-prix.pdf`, "catalogue ajouté : après validation il part avec son lien");
   ok(/DOCUMENTS AJOUTÉS PAR L'ÉQUIPE/.test(appelsIA[appelsIA.length - 1].system) && /catalogue-star-express-gaz-avec-prix/.test(appelsIA[appelsIA.length - 1].system), "catalogue ajouté : Sarah le connaît (clé, titre, avec/sans prix)");
   await j(await admin("POST", "", { action: "document_supprimer", cle: "catalogue-star-express-gaz-avec-prix" })); ok((await j(await admin("GET", "?documents=1"))).documents.length === 0, "catalogue : retiré de la bibliothèque");
+  const tX = tel(72); await texte(tX, "Je voudrais voir quelques pages de la BD"); await new Promise((r) => setTimeout(r, 500));
+  ok(docsWa.some((d) => d.a === tX && d.fichier === "STAR-ENTREPRISE-Livre-BD-extrait.pdf" && d.lien.endsWith("/envois/STAR-ENTREPRISE-Livre-BD-extrait.pdf")) && existsSync(new URL("../envois/STAR-ENTREPRISE-Livre-BD-extrait.pdf", import.meta.url)) && !/ENVOI|\[\[/.test(dernierEnvoi(tX)?.texte || ""), "livre : Sarah envoie l'extrait gratuit de la BD (le fichier existe, aucun marqueur visible du client)");
+  const SAVOIR_LIVRE = (await import("../netlify/functions/_sarah_savoir.mts")).SAVOIR_SARAH;
+  ok(/98 pages/.test(SAVOIR_LIVRE) && /58 pages/.test(SAVOIR_LIVRE) && /extrait-livre-bd/.test(S.CONSIGNE_CANAL) && /qu'après le paiement et sa validation/.test(SAVOIR_LIVRE) && /www\.starentreprise\.com/.test(S.CONSIGNE_CANAL), "livre : Sarah connaît les 98 pages (Manuscrite), les 58 pages (BD) et l'extrait gratuit");
   // livre : achat → paiement vérifié → PDF proposé à l'envoi → validation
   const pdfLivre = (t: string) => Buffer.concat([Buffer.from("%PDF-1.4\n" + t), Buffer.alloc(500, 66), Buffer.from("\n%%EOF")]).toString("base64");
   await admin("POST", "", { action: "document_ajouter", titre: "Livre De l'Ombre à la Lumière version manuscrite", avec_prix: false, base64: pdfLivre("M") });
