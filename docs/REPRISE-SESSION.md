@@ -105,3 +105,9 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 ### 9 décembre 2026, 13h38 : réponse du support Meta Business (discussion de l'aide de Business Suite)
 - Meta confirme : le portefeuille STAR Entreprise (1311472265378599) est actif et en règle ; le 05 (+242 055972427) est encore associé à un **ancien portefeuille inaccessible** ; **seul le support WhatsApp** peut l'en retirer → https://www.whatsapp.com/contact. Pour l'ancien compte restreint (revue/appel) : https://www.facebook.com/business-support-home.
 - Prochaine étape : formulaire https://www.whatsapp.com/contact avec le texte de `docs/communication/DEMANDE-SUPPORT-META-NUMERO-05.md` (adapté), puis suivre la réponse par e-mail (otembadaddy2@gmail.com). En parallèle, tester la chaîne de Sarah avec le numéro de test gratuit de Meta (Étape 1 « Faites un essai ») après publication de l'application.
+
+### 9 décembre 2026, 14h35 : demande envoyée au support WhatsApp
+- Formulaire https://www.whatsapp.com/contact (CG +242 055972427, e-mail de contact, « Autre ») envoyé : « Votre question a bien été envoyée… vous recontacterons rapidement par e-mail ». Texte : demande de retirer le 05 de l'ancien compte WhatsApp Business (portefeuille inaccessible, erreur 3441067) pour l'enregistrer dans le portefeuille STAR Entreprise 1311472265378599 / app STAR Sarah 1806898047078063.
+- Aussi fait aujourd'hui : discussion avec le support Meta Business (portefeuille actif et en règle ; seul WhatsApp peut retirer le numéro).
+- **Attente** : réponse par e-mail (surveiller aussi les spams). Délai inconnu. Si besoin : voie 2 (autre numéro pour Sarah).
+- **En parallèle** : tester la chaîne Sarah avec le numéro de test gratuit de Meta (Étape 1 « Faites un essai » → « Demander un numéro de test ») puis le champ webhook « messages ». Jeton temporaire et clé secrète saisis par Carry lui-même dans la console / Netlify.
