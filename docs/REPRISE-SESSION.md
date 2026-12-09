@@ -130,3 +130,10 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 ### 9 décembre 2026, 21h08 : Sarah a répondu (console)
 - Console → Conversations → Toutes : conversation du 09/12 21:01 avec « Sarah répond » : « Bonjour et bienvenue ! 😊 Avez-vous pu feuilleter le catalogue STAR CASA ? Si une coiffure vous plaît… ». La chaîne complète fonctionne côté Sarah (réception, signature, rédaction).
 - À régler ensuite : (1) vérifier la **livraison** de la réponse sur le téléphone de test (Meta peut la refuser tant que le destinataire n'est pas confirmé) ; (2) ajuster l'accueil : à un simple « Bonjour », Sarah suppose que le client vient de STAR CASA ; mieux vaut « Bonjour et bienvenue chez STAR ENTREPRISE, que puis-je faire pour vous ? » ; (3) la conversation « star Entreprise » du 29/11 (investisseur STAR BEACH VILLAGE) est toujours « À reprendre » par Carry.
+
+## 9 déc. 2026 — 21h14 (heure Congo) : premier aller-retour complet réussi
+- Le téléphone de test (numéro de l'épouse de Carry, +242 04 040 7740) a écrit « Bonjour » au numéro de test Meta +1 (555) 186-0656 à 21:01.
+- Sarah a répondu et la réponse est arrivée sur le téléphone à 21:14 (photo de Carry) : « Bonjour, Avez-vous pu feuilleter le catalogue STAR CASA ? ». La chaîne Meta → Netlify → Sarah → Meta → client fonctionne.
+- Défaut constaté : à un simple « Bonjour », Sarah suppose que le client a vu le catalogue STAR CASA. À corriger dans le prochain déploiement groupé (accueil neutre : « Bonjour et bienvenue chez STAR ENTREPRISE, que puis-je faire pour vous ? »).
+- Délai entre « Bonjour » (21:01) et la réponse reçue (21:14) à comprendre : réponse écrite à 21:08 dans la console, reçue à 21:14 — probablement l'ajout du destinataire autorisé.
+- À faire ensuite : jeton permanent avant ~10 déc. 15h40 ; réponse du support WhatsApp pour le 05 597 24 27 ; correction de l'accueil ; conversation du 29/11 (investisseur STAR BEACH VILLAGE) à reprendre.
