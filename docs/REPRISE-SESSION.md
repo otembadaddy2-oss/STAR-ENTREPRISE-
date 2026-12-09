@@ -111,3 +111,7 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - Aussi fait aujourd'hui : discussion avec le support Meta Business (portefeuille actif et en règle ; seul WhatsApp peut retirer le numéro).
 - **Attente** : réponse par e-mail (surveiller aussi les spams). Délai inconnu. Si besoin : voie 2 (autre numéro pour Sarah).
 - **En parallèle** : tester la chaîne Sarah avec le numéro de test gratuit de Meta (Étape 1 « Faites un essai » → « Demander un numéro de test ») puis le champ webhook « messages ». Jeton temporaire et clé secrète saisis par Carry lui-même dans la console / Netlify.
+
+### 9 décembre 2026, 15h34 : numéro de test Meta obtenu (application STAR Sarah)
+- Numéro de test : +1 (555) 186-0656. Identifiants non secrets : Phone Number ID **1407866565753835**, ID du compte de messagerie (WABA de test) **2212878899584898**. Jeton : « Not generated yet » (à générer par Carry, à saisir par lui seul dans la console ; ne jamais le photographier).
+- Pour le test de bout en bout : (1) saisir ce Phone Number ID + le jeton dans la console de Sarah ; (2) secret de l'application (Paramètres de l'app → De base) dans la variable Netlify WHATSAPP_APP_SECRET, saisi par Carry ; (3) champ webhook **messages** à vérifier/abonner ; (4) destinataire(s) de test à ajouter chez Meta (code reçu sur WhatsApp) ; (5) écrire « Bonjour » au numéro de test depuis un téléphone qui n'est PAS le 06 (le 06 est le numéro de direction/alertes de Sarah). Quand le 05 sera libéré : remplacer phone_number_id et jeton par ceux du 05.
