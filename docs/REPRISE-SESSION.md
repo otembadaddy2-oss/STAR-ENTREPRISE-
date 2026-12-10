@@ -136,3 +136,10 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - Erreur d'analyse corrigée : la 2e bulle de la photo (« Avez-vous pu feuilleter le catalogue STAR CASA ? », 21:14) est alignée à droite avec coches = message ENVOYÉ depuis ce téléphone, pas reçu. Aucune réponse de Sarah n'est arrivée sur le téléphone.
 - Cause probable à vérifier : numéro destinataire pas encore validé dans la liste autorisée Meta (code à 5 chiffres jamais reçu), ou erreur d'envoi côté Meta (voir journaux sarah-whatsapp-background).
 - Défaut de contenu : à un simple « Bonjour », Sarah suppose le catalogue STAR CASA vu (à corriger au prochain déploiement groupé).
+
+## 10 déc. 2026 — 14h05 (heure Congo) : jeton permanent en place
+- Utilisateur système « Assistante Sarah » créé dans le portefeuille STAR Entreprise (accès Admin), avec accès total à l'application « STAR Sarah » et au compte « Test WhatsApp Account » (le compte « unknown » n'a PAS été affecté).
+- Jeton généré avec expiration « Jamais » et les deux droits whatsapp_business_management + whatsapp_business_messaging. Meta a demandé une vérification du compte (code SMS reçu sur le +242 05 597 24 27) ; l'erreur technique en fenêtre privée a disparu en fenêtre normale.
+- Jeton collé par Carry lui-même dans la console (chiffré, jamais réaffiché). « Tester la connexion » : Meta accepte le jeton et répond avec le numéro de test +1 555-186-0656 (l'avertissement « n'est pas +242 05 597 24 27 » est normal tant que la ligne n'est pas migrée).
+- Note sécurité : une photo prise par Carry montrait le début (tronqué) du jeton ; non exploitable seul. Option : révoquer et régénérer plus tard (bouton « Révoquer les tokens »).
+- Restent à faire : livraison des réponses vers le téléphone de test (destinataire non validé dans la liste Meta ?), libération du 05 597 24 27 par WhatsApp (échéance de décision 15 déc.), déploiement groupé (accueil neutre + journal des erreurs d'envoi, déjà dans le dépôt), publication de l'application Meta.
