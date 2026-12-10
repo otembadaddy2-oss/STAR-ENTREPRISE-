@@ -143,3 +143,8 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - Jeton collé par Carry lui-même dans la console (chiffré, jamais réaffiché). « Tester la connexion » : Meta accepte le jeton et répond avec le numéro de test +1 555-186-0656 (l'avertissement « n'est pas +242 05 597 24 27 » est normal tant que la ligne n'est pas migrée).
 - Note sécurité : une photo prise par Carry montrait le début (tronqué) du jeton ; non exploitable seul. Option : révoquer et régénérer plus tard (bouton « Révoquer les tokens »).
 - Restent à faire : livraison des réponses vers le téléphone de test (destinataire non validé dans la liste Meta ?), libération du 05 597 24 27 par WhatsApp (échéance de décision 15 déc.), déploiement groupé (accueil neutre + journal des erreurs d'envoi, déjà dans le dépôt), publication de l'application Meta.
+
+## 10 déc. 2026 — 17h38 (heure Congo) : courriel de WhatsApp Support reçu (ticket 2098369237526834)
+- E-mail reçu à 14h43 sur otembadaddy2@gmail.com : « Rate your experience with WhatsApp Support » (sondage de satisfaction), qui rappelle la demande envoyée le 9 déc. pour libérer le +242 055972427 (erreur 3441067).
+- Ce courriel ne dit PAS que le numéro a été libéré ; c'est un sondage automatique, souvent envoyé quand un ticket est traité ou clos. À vérifier : autre courriel du même ticket (réponse de fond), spams, puis essai d'ajout du numéro dans le portefeuille STAR Entreprise.
+- Décision prévue le 15 déc. si le numéro n'est pas libéré (voie 2 : autre numéro).
