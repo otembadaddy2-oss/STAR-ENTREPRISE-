@@ -81,3 +81,9 @@ Affiches faites : `affiches/komyo/` (7 affiches KOMYO avec lien), `affiches/2027
 ## Affiches de fêtes (11 décembre 2026) et version Higgsfield « à garder à côté »
 - Faites avec les outils du dépôt (photos de joie + logos officiels) : `affiches/2027/07-bonnes-fetes-et-bonne-annee-2027` et `08-joyeux-noel-star-entreprise-komyo` (publication 1080×1350 et story 1080×1920).
 - **Demande de Carry : refaire plus tard le design de ces deux affiches avec Higgsfield (rendu plus travaillé), en gardant ces versions de côté.** À faire seulement sur son accord (crédits Higgsfield) : garder le texte, le logo officiel et le bloc « Désormais, notre service à la clientèle est disponible au +242 05 597 24 27 » + lien wa.me.
+
+## Mise à jour du 11 décembre 2026 : 21 affiches des filiales
+Les 21 affiches de `affiches/filiales/` (dont la 21e, **STAR MBOTÉ**, programme de fidélité commun aux 21 filiales ; bandeau « Désormais plus près de vous ») portent maintenant la ligne « Désormais, notre service à la clientèle est disponible sur WhatsApp au +242 05 597 24 27 » avec le lien wa.me. Archive : `affiches/STAR-ENTREPRISE-21-affiches-filiales.zip`.
+
+## À améliorer plus tard avec Higgsfield (à garder à côté, sur accord de Carry, crédits Higgsfield)
+Visuels de `merchandising/` (casquettes, T-shirts, tabliers, parasols), affiches de fêtes (Noël, bonnes fêtes) et affiches 2027 : les versions actuelles restent la base ; refaire le rendu avec Higgsfield en gardant logos officiels, texte et contact.
