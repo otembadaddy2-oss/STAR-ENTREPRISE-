@@ -10,7 +10,7 @@ fs.mkdirSync(IMP, { recursive: true });
 const FONT = (pkg, f) => "file://" + path.join(FONTS, "node_modules/@fontsource", pkg, "files", f);
 const U = (p) => "file://" + path.join(ROOT, p);
 const STAR = U("assets/img/branding/logo-star-transparent.png");
-const KOMYO = U("starvibe/assets/img/komyo-logo-monde-v1.png");
+const KOMYO = U("starvibe/assets/img/komyo-logo-officiel.png");
 const LIEN = "wa.me/242055972427";
 const CSS = `<style>
 @font-face{font-family:M;font-weight:600;src:url(${FONT("montserrat", "montserrat-latin-600-normal.woff2")})}
@@ -22,7 +22,7 @@ const GOLD = "#e8c15a";
 // ---- fichiers d'impression : { nom, w, h, corps } ; fond transparent ----
 const PRINTS = [
   { nom: "tshirt-poitrine-STAR-ENTREPRISE", w: 3300, h: 3300, corps: `<img src="${STAR}" style="width:3300px;height:3300px">` },
-  { nom: "tshirt-poitrine-KOMYO", w: 3300, h: 2211, corps: `<img src="${KOMYO}" style="width:3300px">` },
+  { nom: "tshirt-poitrine-KOMYO", w: 3300, h: 2645, corps: `<img src="${KOMYO}" style="width:3300px">` },
   { nom: "tshirt-dos-STAR-ENTREPRISE-slogan", w: 3600, h: 4200, corps: `<div style="width:3600px;height:4200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:120px">
       <img src="${STAR}" style="width:2700px"><div style="font-family:P,serif;font-weight:700;font-size:210px;color:${GOLD};text-align:center;line-height:1.1">Une seule entreprise,<br>toutes les solutions<br>pour votre vie.</div>
       <div style="font-weight:800;font-size:150px;color:#fff;letter-spacing:6px">${LIEN}</div></div>` },
@@ -30,7 +30,7 @@ const PRINTS = [
       <img src="${KOMYO}" style="width:3200px"><div style="font-family:P,serif;font-weight:700;font-size:230px;color:${GOLD};text-align:center;line-height:1.1">Toute la famille,<br>chacun son espace.</div>
       <div style="font-weight:800;font-size:130px;color:#fff;letter-spacing:5px">komyo.starentreprise.com</div></div>` },
   { nom: "casquette-face-STAR-ENTREPRISE", w: 1800, h: 1800, corps: `<img src="${STAR}" style="width:1800px;height:1800px">` },
-  { nom: "casquette-face-KOMYO", w: 1800, h: 1206, corps: `<img src="${KOMYO}" style="width:1800px">` },
+  { nom: "casquette-face-KOMYO", w: 1800, h: 1443, corps: `<img src="${KOMYO}" style="width:1800px">` },
   { nom: "tablier-poitrine-STAR-ENTREPRISE", w: 3000, h: 3600, corps: `<div style="width:3000px;height:3600px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:110px">
       <img src="${STAR}" style="width:2400px"><div style="font-weight:800;font-size:150px;color:#fff;letter-spacing:6px">${LIEN}</div></div>` },
   { nom: "tablier-poitrine-KOMYO", w: 3000, h: 3000, corps: `<div style="width:3000px;height:3000px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:110px">
@@ -75,7 +75,7 @@ const planche = `<!doctype html><html><head><meta charset="utf-8">${CSS}</head><
     ["Casquette · logo STAR (face)", `<svg viewBox="0 0 400 300" width="360"><path d="M60 190 Q60 50 200 50 Q340 50 340 190 Z" fill="#101a4a"/><path d="M40 190 Q200 225 360 190 Q330 250 200 250 Q70 250 40 190 Z" fill="#0b1236"/></svg><img src="${STAR}" style="position:absolute;left:150px;top:72px;width:100px">`, 300],
     ["Casquette · logo KOMYO (face)", `<svg viewBox="0 0 400 300" width="360"><path d="M60 190 Q60 50 200 50 Q340 50 340 190 Z" fill="#101a4a"/><path d="M40 190 Q200 225 360 190 Q330 250 200 250 Q70 250 40 190 Z" fill="#0b1236"/></svg><img src="${KOMYO}" style="position:absolute;left:135px;top:82px;width:130px">`, 300],
     ["Tablier · logo STAR + lien", `<svg viewBox="0 0 400 460" width="360"><path d="M130 10 L270 10 L270 120 Q330 140 340 200 L360 440 L40 440 L60 200 Q70 140 130 120 Z" fill="#101a4a" stroke="#00000022" stroke-width="3"/></svg><img src="${STAR}" style="position:absolute;left:135px;top:130px;width:90px"><div style="position:absolute;left:0;width:360px;top:228px;text-align:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:1px">${LIEN}</div>`, 410],
-    ["Tablier · logo KOMYO", `<svg viewBox="0 0 400 460" width="360"><path d="M130 10 L270 10 L270 120 Q330 140 340 200 L360 440 L40 440 L60 200 Q70 140 130 120 Z" fill="#101a4a" stroke="#00000022" stroke-width="3"/></svg><img src="${KOMYO}" style="position:absolute;left:105px;top:140px;width:150px"><div style="position:absolute;left:0;width:360px;top:238px;text-align:center;color:#fff;font-weight:800;font-size:11px;letter-spacing:1px">komyo.starentreprise.com</div>`, 410],
+    ["Tablier · logo KOMYO", `<svg viewBox="0 0 400 460" width="360"><path d="M130 10 L270 10 L270 120 Q330 140 340 200 L360 440 L40 440 L60 200 Q70 140 130 120 Z" fill="#101a4a" stroke="#00000022" stroke-width="3"/></svg><img src="${KOMYO}" style="position:absolute;left:105px;top:140px;width:150px"><div style="position:absolute;left:0;width:360px;top:280px;text-align:center;color:#fff;font-weight:800;font-size:11px;letter-spacing:1px">komyo.starentreprise.com</div>`, 410],
   ].map(([t, inner, h = 380]) => `<div style="width:420px"><div style="position:relative;width:360px;height:${h}px;margin:0 auto">${inner}</div><div style="text-align:center;font-weight:700;font-size:21px;margin-top:14px;color:#4A3526">${t}</div></div>`).join("")}
 </div>
 <div style="display:flex;gap:70px;margin-top:40px;align-items:flex-start">
