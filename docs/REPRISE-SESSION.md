@@ -171,3 +171,8 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - Nouveau compte WhatsApp Business « STAR Entreprise » : Messaging Account (WABA) ID **1706623967535792**. Phone Number ID du 05 : **1495688440298361**. (L'ancien test : WABA 2212878899584898, phone id 1407866565753835.)
 - Le 06 656 50 50 est dans un autre compte « star Entreprise » (WABA 563653891611063), intact.
 - À FAIRE (une action à la fois) : (1) activer « S'abonner aux webhooks » sur le nouveau compte (interrupteur encore éteint) ; (2) donner au system user « Assistante Sarah » le contrôle total du NOUVEAU compte WhatsApp (sinon le jeton permanent ne peut pas envoyer depuis le 05) ; (3) console Sarah : phone_number_id = 1495688440298361 (Carry le retape, jeton inchangé), « Tester la connexion » ; (4) test réel : un message au 05 → réponse de Sarah ; (5) déploiement groupé (accueil neutre + journal des erreurs Meta).
+
+## 11 déc 2026, ~16h10 — ✅ Console Sarah branchée sur le 05
+- Webhooks activés sur le nouveau WABA 1706623967535792 ; system user « Assistante Sarah » : accès total sur le compte du 05.
+- Console : phone_number_id = 1495688440298361, WABA = 1706623967535792, jeton inchangé. « Tester la connexion » : « Connexion réussie : le numéro correspond au service à la clientèle. Nom vérifié : STAR Entreprise. Qualité : GREEN ».
+- Suite : « Diagnostic Meta » (le texte affiché était encore celui de l'ancien test) puis, si besoin, « Réabonner les messages » ; test réel : écrire au +242 05 597 24 27 depuis un AUTRE téléphone (ex. celui de l'épouse de Carry) ; puis déploiement groupé (accueil neutre + journal d'erreurs Meta), publication de l'app Meta.
