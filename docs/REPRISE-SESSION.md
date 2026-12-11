@@ -148,3 +148,9 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - E-mail reçu à 14h43 sur otembadaddy2@gmail.com : « Rate your experience with WhatsApp Support » (sondage de satisfaction), qui rappelle la demande envoyée le 9 déc. pour libérer le +242 055972427 (erreur 3441067).
 - Ce courriel ne dit PAS que le numéro a été libéré ; c'est un sondage automatique, souvent envoyé quand un ticket est traité ou clos. À vérifier : autre courriel du même ticket (réponse de fond), spams, puis essai d'ajout du numéro dans le portefeuille STAR Entreprise.
 - Décision prévue le 15 déc. si le numéro n'est pas libéré (voie 2 : autre numéro).
+
+## 11 déc 2026, ~01h00 — Ancien compte Meta « Carry Otemba » récupéré ; compte WhatsApp du 05 localisé
+- Récupération par « Mot de passe oublié » (SMS au 06 656 50 50) : réussie, aucun mot de passe changé. Connexion active seulement dans la fenêtre privée de Chrome (ne pas la fermer avant d'avoir défini un mot de passe pour ce compte).
+- Ce compte voit 2 portefeuilles : « STAR Entreprise » **business_id 1080100851144180** (ancien, Accès total) et « STAR Entreprise 1 » 1253887844483511 (vide : aucun compte WhatsApp). Le portefeuille actuel de Sarah (1311472265378599, administrateur C-Style Otemba) n'est PAS touché.
+- Dans 1080100851144180 > Comptes WhatsApp : **+242 05 597 2427**, nom affiché « STAR Entreprise », statut Connecté, qualité Élevée, limite 250 clients/24 h ; plus un numéro de test +1 555-626-1659.
+- Prochaine étape (décidée avec Carry, une action à la fois) : retirer le 05 de ce compte (menu « … » à côté de « Informations sur le numéro de téléphone », ne PAS cliquer la croix X du haut sans vérifier), puis l'ajouter au portefeuille 1311472265378599 / app STAR Sarah (SMS au 05 saisi par Carry), puis remplacer phone_number_id dans la console. Variante non destructive à étudier si le retrait bloque : partager ce compte WhatsApp au portefeuille 1311472265378599 (« Affecter un partenaire »).
