@@ -351,4 +351,25 @@ globalThis.fetch = vraiFetch;
   ok(/AGENT n Prénom/.test(savoirTxt) && /PAYE n/.test(savoirTxt) && /commande\.html/.test(savoirTxt) && /images d'illustration/.test(savoirTxt), "STAR CASA : les fiches de Sarah décrivent la page, les commandes de la direction et les photos d'illustration");
   ok(existsSync(new URL("../star-casa/commande.html", import.meta.url)) && !/06 656 50 50|242066565050/.test((await import("node:fs")).readFileSync(new URL("../star-casa/commande.html", import.meta.url), "utf8")), "la page de commande existe et ne montre pas le numéro de paiement");
 }
+
+// ---- liste d'attente + message modèle + accueil après 12 h
+{
+  const m = S.extraireMarqueurs("Avec plaisir, nous vous prévenons. [[ATTENTE: sac en cuir artisanal]]", []);
+  ok(m.attente === "sac en cuir artisanal" && !/ATTENTE|\[\[/.test(m.sans) && /nous vous prévenons/.test(m.sans), "liste d'attente : le marqueur est lu puis retiré du message du client");
+  ok(S.extraireMarqueurs("Bonjour", []).attente === "", "liste d'attente : sans marqueur, personne n'est inscrit");
+  ok(/\[\[ATTENTE/.test(S.CONSIGNE_CANAL) && /clairement OUI/.test(S.CONSIGNE_CANAL) && /ni date ni prix/.test(S.CONSIGNE_CANAL), "consigne : Sarah ne promet rien, demande l'accord et n'inscrit que sur un OUI clair");
+  ok(/Tu ne dis JAMAIS « nous avons déjà échangé aujourd'hui »/.test(S.CONSIGNE_CANAL), "consigne : plus de « déjà échangé aujourd'hui »");
+  const tel = "attente-test-" + Date.now();
+  await sql`INSERT INTO starvibe_sarah_contacts (tel_hash, tel_chiffre, nom, nb_messages, dernier_message) VALUES (${tel}, ${(await import("../netlify/functions/_entreprise.mts")).chiffrer("242040000000")}, 'Test', 1, now())`;
+  const id = Number((((await sql`INSERT INTO starvibe_sarah_attente (tel_hash, produit) VALUES (${tel}, 'sac en cuir') RETURNING id`) as { id: number }[])[0]).id);
+  const vus: { url: string; corps: any }[] = []; const vraiFetch = globalThis.fetch;
+  globalThis.fetch = (async (u: any, o: any) => { vus.push({ url: String(u), corps: JSON.parse(o?.body || "{}") }); return new Response(JSON.stringify({ messages: [{ id: "x" }] }), { status: 200 }); }) as any;
+  const r = await S.prevenirAttente(sql as never, { phoneId: "123", token: "tok", actif: true, urgence: false } as never, id);
+  globalThis.fetch = vraiFetch;
+  const t = vus[0]?.corps;
+  ok(r.ok && t?.type === "template" && t.template.name === "produit_disponible" && t.template.language.code === "fr" && t.template.components[0].parameters[0].text === "sac en cuir" && t.to === "242040000000", "prévenir : message modèle « produit_disponible » envoyé au client inscrit, avec le nom du produit");
+  const r2 = await S.prevenirAttente(sql as never, { phoneId: "123", token: "tok", actif: true, urgence: false } as never, id);
+  ok(!r2.ok && /déjà été prévenu/.test(r2.erreur || ""), "prévenir : jamais deux fois le même client");
+  await sql`DELETE FROM starvibe_sarah_attente WHERE tel_hash = ${tel}`; await sql`DELETE FROM starvibe_sarah_msg WHERE tel_hash = ${tel}`; await sql`DELETE FROM starvibe_sarah_contacts WHERE tel_hash = ${tel}`;
+}
 console.log(ko ? `\n${ko} ÉCHEC(S)` : "\nTous les contrôles passent"); process.exit(ko ? 1 : 0);

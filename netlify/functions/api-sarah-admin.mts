@@ -6,13 +6,13 @@
 //   GET  ?publications=1 | ?documents=1  → publications connues de Sarah / catalogues ajoutés
 //   GET  ?envois=1                      → documents et devis proposés par Sarah, à valider
 //   GET  ?notes=1                      → consignes et prix confirmés + numéro d'alerte
-//   POST { action: configurer | urgence | tester | diagnostic | notes | photo_profil | commande_statut | envoi_decision | publication_ajouter | publication_supprimer | document_ajouter | document_supprimer | repondre | pause | reprendre | traite | effacer }
+//   POST { action: configurer | urgence | tester | diagnostic | notes | photo_profil | commande_statut | envoi_decision | attente_prevenir | attente_retirer | attente_modele | publication_ajouter | publication_supprimer | document_ajouter | document_supprimer | repondre | pause | reprendre | traite | effacer }
 import type { Context, Config } from "@netlify/functions";
 import { ensureSchema, db, json } from "./_db.mts";
 import { requireAuth } from "./_auth.mts";
 import { randomBytes } from "node:crypto";
 import { chiffrer, dechiffrer, nettoyer } from "./_entreprise.mts";
-import { ALERTE_TEL_DEFAUT, CLES, bibliotheque, changerStatutCommande, deciderEnvoi, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, definirProfilWhatsApp, ecrireReglage, envoyerWhatsApp, etatEnvironnement } from "./_sarah.mts";
+import { ALERTE_TEL_DEFAUT, CLES, bibliotheque, changerStatutCommande, deciderEnvoi, prevenirAttente, MODELE_DISPO_DEFAUT, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, definirProfilWhatsApp, ecrireReglage, envoyerWhatsApp, etatEnvironnement } from "./_sarah.mts";
 
 const ORG_STAFF = "star_entreprise";
 const PAUSE_HEURES = () => Number(process.env.SARAH_PAUSE_HEURES) > 0 ? Number(process.env.SARAH_PAUSE_HEURES) : 2;
@@ -69,6 +69,11 @@ export default async (req: Request, _context: Context) => {
       const bib = await bibliotheque(sql as never);
       const l = (await sql`SELECT e.*, c.nom, c.tel_chiffre FROM starvibe_sarah_envois e LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = e.tel_hash ORDER BY (e.statut = 'attente') DESC, e.id DESC LIMIT 40`) as Record<string, unknown>[];
       return json({ envois: l.map((e) => ({ id: e.id, type: e.type, titre: e.type === "devis" ? `Devis ${e.objet || ""}`.trim() : (bib[String(e.cle)]?.titre || e.cle), texte: e.texte, statut: e.statut, nom: e.nom || "", tel: dechiffrer(String(e.tel_chiffre || "")), date: e.created_at })) });
+    }
+    if (url.searchParams.get("attente") === "1") {
+      const l = (await sql`SELECT a.id, a.produit, a.statut, a.created_at, a.prevenu_at, c.nom, c.tel_chiffre FROM starvibe_sarah_attente a LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = a.tel_hash ORDER BY (a.statut = 'attente') DESC, a.id DESC LIMIT 80`) as Record<string, unknown>[];
+      const modele = (((await sql`SELECT value FROM starvibe_settings WHERE key = 'sarah_modele_dispo'`) as { value: string }[])[0]?.value) || MODELE_DISPO_DEFAUT;
+      return json({ modele, attente: l.map((a) => ({ id: a.id, produit: a.produit, statut: a.statut, date: a.created_at, prevenuLe: a.prevenu_at, nom: a.nom || "", tel: a.tel_chiffre ? "+" + String(dechiffrer(String(a.tel_chiffre))).replace(/\D/g, "") : "" })) });
     }
     if (url.searchParams.get("notes") === "1") {
       const lire = async (k: string) => (((await sql`SELECT value FROM starvibe_settings WHERE key = ${k}`) as { value: string }[])[0]?.value) || "";
@@ -171,6 +176,13 @@ export default async (req: Request, _context: Context) => {
     return json({ ok: true, cle });
   }
   if (action === "document_supprimer") { await sql`DELETE FROM starvibe_sarah_docs WHERE cle = ${nettoyer(b.cle, 80)}`; return json({ ok: true }); }
+  if (action === "attente_modele") { await ecrireReglage(sql as never, "sarah_modele_dispo", nettoyer(b.modele, 80).replace(/[^a-z0-9_]/gi, "").toLowerCase() || MODELE_DISPO_DEFAUT); return json({ ok: true }); }
+  if (action === "attente_prevenir") {
+    const id = Math.round(Number(b.id)); if (!id) return json({ error: "Demande invalide" }, 400);
+    const r = await prevenirAttente(sql as never, await configSarah(sql as never), id);
+    return json(r.ok ? { ok: true, produit: r.produit } : { ok: false, error: r.erreur });
+  }
+  if (action === "attente_retirer") { const id = Math.round(Number(b.id)); await sql`UPDATE starvibe_sarah_attente SET statut = 'annule' WHERE id = ${id} AND statut = 'attente'`; return json({ ok: true }); }
   if (action === "envoi_decision") {
     const id = Math.round(Number(b.id)); const dec = b.decision === "valider" ? "valider" : b.decision === "refuser" ? "refuser" : "";
     if (!id || !dec) return json({ error: "Envoi ou décision invalide" }, 400);

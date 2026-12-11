@@ -1,0 +1,23 @@
+# Modèles de messages WhatsApp (à créer dans Meta, une fois)
+
+Règle WhatsApp : on ne peut écrire en premier à un client, ou après 24 h de silence, qu'avec un **modèle approuvé par Meta**. Sarah ne l'utilise jamais seule : le bouton « Prévenir » de la console (carte « Clients à prévenir ») n'envoie qu'à un client inscrit **qui a dit OUI**.
+
+**Où les créer** (Carry, ordinateur, fenêtre claire C-Style Otemba) : `business.facebook.com/latest/whatsapp_manager/message_templates/?business_id=1311472265378599`, compte **STAR Entreprise** (ID 1706623967535792) → « Créer un modèle ». Catégorie **Utilitaire**, langue **Français**. Meta répond en quelques minutes à 1 jour. Le coût par message se vérifie dans Meta avant le premier envoi.
+
+## 1. produit_disponible (utilisé par le bouton « Prévenir »)
+Nom exact : `produit_disponible`
+Corps :
+> Bonjour, bonne nouvelle de STAR ENTREPRISE : {{1}} que vous aviez demandé est désormais disponible. Écrivez-nous ici pour en savoir plus, notre service à la clientèle vous répond.
+
+Exemple de variable {{1}} : « le sac en cuir artisanal ».
+Note : Sarah écrit le produit tel que le client l'a dit ; si le produit commence par un nom (« sac… »), le message reste lisible. Relire avant d'envoyer.
+
+## 2. rappel_rendez_vous (à brancher plus tard)
+Nom : `rappel_rendez_vous`
+> Bonjour, rappel de STAR ENTREPRISE : votre rendez-vous {{1}} est prévu {{2}}. Répondez à ce message pour le confirmer ou le déplacer.
+
+## 3. suivi_commande (à brancher plus tard)
+Nom : `suivi_commande`
+> Bonjour, STAR ENTREPRISE vous informe : votre demande {{1}} est {{2}}. Écrivez-nous ici pour toute question.
+
+Seul le modèle 1 est relié au code pour l'instant ; les deux autres seront branchés quand Carry les aura créés et que Meta les aura approuvés.

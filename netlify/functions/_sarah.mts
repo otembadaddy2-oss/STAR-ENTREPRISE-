@@ -56,6 +56,7 @@ FORMAT
 - Si le client écrit seulement une salutation (« Bonjour », « Bonsoir », « Salut », « Mboté ») sans rien demander, tu ne supposes AUCUN produit ni aucune filiale (pas de catalogue, pas de STAR CASA) : tu l'accueilles et tu demandes simplement ce que tu peux faire pour lui, par exemple : « Bonjour, je suis Sarah, l'assistante de STAR ENTREPRISE. Merci de nous avoir écrit. Que puis-je faire pour vous ? ». Tu ne parles d'une filiale ou d'un catalogue que s'il les mentionne lui-même.
 - Si le client a déjà écrit auparavant et salue de nouveau, tu lui souhaites simplement la bienvenue (« Bonjour, ravie de vous retrouver. Que puis-je faire pour vous ? ») sans reprendre d'elle-même ses anciens sujets, projets, paiements ou commandes : il les rouvrira s'il le souhaite. Tu ne dis JAMAIS « nous avons déjà échangé aujourd'hui », « hier », « la semaine dernière » ni aucune date d'un échange passé : tu ne connais pas l'heure de ses anciens messages.
 - Pose UNE seule question à la fois pour avancer (ville, date, besoin, nom).
+- PRODUIT OU SERVICE PAS ENCORE DISPONIBLE : si le client demande quelque chose qui n'est pas dans tes fiches (ou « pas encore ouvert »), tu ne promets ni date ni prix. Tu lui proposes : « Souhaitez-vous que nous vous prévenions dès que ce sera disponible ? ». Seulement s'il répond clairement OUI, tu ajoutes à la fin de ton message le marqueur [[ATTENTE: produit ou service demandé, en quelques mots]] (invisible pour lui) et tu confirmes que l'équipe le préviendra par WhatsApp. S'il refuse ou ne répond pas, tu n'ajoutes rien.
 - Tu donnes les liens utiles seulement s'ils sont dans tes fiches : le site officiel du groupe est *www.starentreprise.com* (chaque filiale a sa page) ; les applications de démonstration ont leur lien propre.
 COORDONNÉES OFFICIELLES (les seules que tu donnes)
 - E-mail professionnel de STAR ENTREPRISE : *contact@starentreprise.com* (devis, documents, partenariats, réclamations écrites). Tu ne donnes ni n'inventes jamais une autre adresse e-mail.
@@ -178,6 +179,29 @@ export async function envoyerWhatsApp(phoneId: string, token: string, a: string,
     return r.ok;
   } catch (e) { console.error("[sarah] envoi texte impossible :", e instanceof Error ? e.message : "erreur"); return false; }
 }
+// Message modèle WhatsApp (approuvé à l'avance par Meta) : seul moyen d'écrire le premier ou après 24 h de silence.
+export async function envoyerModele(phoneId: string, token: string, a: string, nom: string, langue: string, parametres: string[]): Promise<{ ok: boolean; erreur?: string }> {
+  try {
+    const r = await fetch(`${baseGraph()}/${versionGraph()}/${phoneId}/messages`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify({ messaging_product: "whatsapp", to: a, type: "template", template: { name: nom, language: { code: langue }, ...(parametres.length ? { components: [{ type: "body", parameters: parametres.map((t) => ({ type: "text", text: t.slice(0, 200) })) }] } : {}) } }), signal: AbortSignal.timeout(15000) });
+    if (!r.ok) { const j = (await r.json().catch(() => ({}))) as { error?: { code?: number; message?: string } }; return { ok: false, erreur: `Meta a refusé le message modèle « ${nom} » : ${String(j.error?.message || r.status).slice(0, 160)}` }; }
+    return { ok: true };
+  } catch { return { ok: false, erreur: "Meta n'a pas répondu à temps" }; }
+}
+export const MODELE_DISPO_DEFAUT = "produit_disponible";
+// Prévient un client de la liste d'attente (il a accepté) : message modèle « produit désormais disponible ».
+export async function prevenirAttente(sql: Sql, cfg: ConfigSarah, id: number, nomModele = ""): Promise<{ ok: boolean; erreur?: string; produit?: string }> {
+  const e = (((await sql`SELECT a.id, a.tel_hash, a.produit, a.statut, c.tel_chiffre FROM starvibe_sarah_attente a LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = a.tel_hash WHERE a.id = ${id}`) as { id: number; tel_hash: string; produit: string; statut: string; tel_chiffre: string }[])[0]);
+  if (!e) return { ok: false, erreur: "Demande introuvable" };
+  if (e.statut !== "attente") return { ok: false, erreur: "Ce client a déjà été prévenu ou retiré de la liste", produit: e.produit };
+  const dest = dechiffrer(String(e.tel_chiffre || "")); if (!cfg.phoneId || !cfg.token || !dest) return { ok: false, erreur: "Ligne WhatsApp non connectée ou numéro du client introuvable", produit: e.produit };
+  const modele = nettoyer(nomModele, 80) || String((await lireReglage(sql, "sarah_modele_dispo")) || MODELE_DISPO_DEFAUT);
+  const r = await envoyerModele(cfg.phoneId, cfg.token, dest, modele, "fr", [e.produit]);
+  if (!r.ok) return { ok: false, erreur: r.erreur, produit: e.produit };
+  await sql`UPDATE starvibe_sarah_attente SET statut = 'prevenu', prevenu_at = now() WHERE id = ${id}`;
+  await sql`INSERT INTO starvibe_sarah_msg (tel_hash, role, auteur, texte) VALUES (${e.tel_hash}, 'assistant', 'equipe', ${`[Message modèle « produit désormais disponible » envoyé : ${e.produit}]`.slice(0, 500)})`;
+  return { ok: true, produit: e.produit };
+}
 export async function envoyerDocument(phoneId: string, token: string, a: string, d: { link: string; filename: string; caption: string }): Promise<boolean> {
   try {
     const r = await fetch(`${baseGraph()}/${versionGraph()}/${phoneId}/messages`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
@@ -236,17 +260,18 @@ export async function appelerSarah(messages: { role: string; content: string }[]
   return null;
 }
 const RE_ENVOI = /\[\[\s*ENVOI\s*:\s*([a-z0-9-]{1,60})\s*\]\]/gi;
-export function extraireMarqueurs(texte: string, clesValides: Iterable<string> = Object.keys(BIBLIO)): { sans: string; envois: string[]; commande: { filiale: string; resume: string } | null; documents: string[]; devis: { filiale: string; texte: string } | null; rdv: { lieu: string; resume: string } | null } {
+export function extraireMarqueurs(texte: string, clesValides: Iterable<string> = Object.keys(BIBLIO)): { sans: string; envois: string[]; commande: { filiale: string; resume: string } | null; documents: string[]; devis: { filiale: string; texte: string } | null; rdv: { lieu: string; resume: string } | null; attente: string } {
   const valides = new Set(clesValides); const rm = texte.match(/\[\[\s*RDV\s*:\s*([^\]]{0,900})\]\]/i); let rdv: { lieu: string; resume: string } | null = null;
   if (rm) { const parts = rm[1].split("|"); const resume = nettoyer(parts.slice(1).join(" | ") || parts[0], 700); if (resume) rdv = { lieu: nettoyer(parts.length > 1 ? parts[0] : "", 80), resume }; }
   const documents = [...new Set([...texte.matchAll(/\[\[\s*DOCUMENT\s*:\s*([a-z0-9-]{1,60})\s*\]\]/gi)].map((m) => m[1].toLowerCase()).filter((k) => valides.has(k)))].slice(0, 3);
   const dv = texte.match(/\[\[\s*DEVIS\s*:\s*([^\]]{0,1800})\]\]/i); let devis: { filiale: string; texte: string } | null = null;
   if (dv) { const parts = dv[1].split("|"); const t = nettoyer(parts.slice(1).join("|") || parts[0], 1500); if (t) devis = { filiale: nettoyer(parts.length > 1 ? parts[0] : "", 80), texte: t }; }
   const envois = [...new Set([...texte.matchAll(RE_ENVOI)].map((m) => m[1].toLowerCase()).filter((k) => k in ENVOIS))];
+  const am = texte.match(/\[\[\s*ATTENTE\s*:\s*([^\]]{0,300})\]\]/i); const attente = am ? nettoyer(am[1], 200) : "";
   const cm = texte.match(/\[\[\s*COMMANDE\s*:\s*([^\]]{0,900})\]\]/i); let commande: { filiale: string; resume: string } | null = null;
   if (cm) { const parts = cm[1].split("|"); const filiale = nettoyer(parts[0], 80); const resume = nettoyer(parts.slice(1).join("|") || parts[0], 700); if (resume) commande = { filiale, resume }; }
-  const sans = texte.replace(/\[\[\s*ENVOI[^\]]*\]\]/gi, "").replace(/\[\[\s*COMMANDE[^\]]*\]\]/gi, "").replace(/\[\[\s*DOCUMENT[^\]]*\]\]/gi, "").replace(/\[\[\s*DEVIS[^\]]*\]\]/gi, "").replace(/\[\[\s*RDV[^\]]*\]\]/gi, "").replace(/\n{3,}/g, "\n\n").trim();
-  return { sans, envois, commande, documents, devis, rdv };
+  const sans = texte.replace(/\[\[\s*ENVOI[^\]]*\]\]/gi, "").replace(/\[\[\s*COMMANDE[^\]]*\]\]/gi, "").replace(/\[\[\s*DOCUMENT[^\]]*\]\]/gi, "").replace(/\[\[\s*DEVIS[^\]]*\]\]/gi, "").replace(/\[\[\s*RDV[^\]]*\]\]/gi, "").replace(/\[\[\s*ATTENTE[^\]]*\]\]/gi, "").replace(/\n{3,}/g, "\n\n").trim();
+  return { sans, envois, commande, documents, devis, rdv, attente };
 }
 const RE_HUMAIN = /\[\[\s*HUMAIN\s*(?::\s*([^\]]{0,200}))?\]\]/i;
 export function extraireEscalade(texte: string): { visible: string; escalade: boolean; motif: string } {
@@ -460,7 +485,7 @@ const actions = o.commande && o.commande.genre !== "rdv" ? `\n\nRépondez à ce 
   const plusRecent = (await sql`SELECT 1 FROM starvibe_sarah_msg WHERE tel_hash = ${tel} AND role = 'user' AND id > ${monId} LIMIT 1`) as unknown[];
   if (plusRecent.length) return { statut: "remplace" };
   if (!ia || !ia.texte) return repondre(MESSAGE_PANNE, { escalade: true, motif: process.env.ANTHROPIC_API_KEY ? "L'IA n'a pas répondu (panne ou limite)" : "Clé de l'IA absente : Sarah ne peut pas répondre" });
-  const bib = await bibliotheque(sql); const { sans, envois, commande, documents, devis, rdv } = extraireMarqueurs(ia.texte, Object.keys(bib));
+  const bib = await bibliotheque(sql); const { sans, envois, commande, documents, devis, rdv, attente } = extraireMarqueurs(ia.texte, Object.keys(bib));
   const { visible, escalade, motif } = extraireEscalade(sans);
   const sortie = filtreSortant(visible || sans, "STAR ENTREPRISE");
   let texteFinal = sortie.texte; let cmd: { id: number; filiale: string; resume: string; genre?: string } | undefined;
@@ -468,6 +493,10 @@ const actions = o.commande && o.commande.genre !== "rdv" ? `\n\nRépondez à ce 
   if (pris && !sortie.bloque) {
     const id = Number((((await sql`INSERT INTO starvibe_sarah_commandes (tel_hash, filiale, resume, genre) VALUES (${tel}, ${pris.filiale}, ${pris.resume}, ${pris.genre}) RETURNING id`) as { id: number | string }[])[0]?.id) || 0);
     if (id) { cmd = { id, filiale: pris.filiale, resume: pris.resume, genre: pris.genre }; texteFinal += `\n\nRéférence de votre demande${pris.genre === "rdv" ? " de rendez-vous" : ""} : CMD-${id}`; }
+  }
+  if (attente && !sortie.bloque) {   // le client a accepté d'être prévenu : une seule ligne par produit
+    const deja = (await sql`SELECT 1 FROM starvibe_sarah_attente WHERE tel_hash = ${tel} AND lower(produit) = lower(${attente}) AND statut = 'attente' LIMIT 1`) as unknown[];
+    if (!deja.length) await sql`INSERT INTO starvibe_sarah_attente (tel_hash, produit) VALUES (${tel}, ${attente})`;
   }
   const res = await repondre(texteFinal, { escalade: escalade || sortie.bloque || !!cmd, motif: cmd ? `${cmd.genre === "rdv" ? "Rendez-vous" : "Commande"} CMD-${cmd.id} ${cmd.filiale} : ${cmd.resume}`.slice(0, 190) : escalade ? motif : sortie.bloque ? "Réponse bloquée par le filtre de sortie" : "", tokensIn: ia.tokensIn, tokensOut: ia.tokensOut, commande: cmd });
   if (res.statut === "repondu" && cmd && estStarCasa(cmd.filiale, cmd.resume)) {   // STAR CASA : carte « Rendez-vous pris » avec le résumé de la fiche
