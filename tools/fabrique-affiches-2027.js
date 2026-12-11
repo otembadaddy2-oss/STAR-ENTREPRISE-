@@ -12,7 +12,7 @@ const FONT = (pkg, f) => "file://" + path.join(FONTS, "node_modules/@fontsource"
 const PH = (n) => "file://" + path.join(__dirname, "photos-affiches", n);
 const LOGO_STAR = "file://" + path.join(ROOT, "assets/img/branding/logo-star-transparent.png");
 const LOGO_PROFIL = PH("logo-profil.png");
-const LOGO_KOMYO = "file://" + path.join(ROOT, "starvibe/assets/img/komyo-logo-full.png");
+const LOGO_KOMYO = "file://" + path.join(ROOT, "starvibe/assets/img/komyo-logo-monde-v1.png");
 const LINK = "https://wa.me/242055972427", MAIL = "contact@starentreprise.com", SITE = "www.starentreprise.com";
 
 const wa = (px) => `<svg width="${px}" height="${px}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#25D366"/><g transform="translate(3.2 3.2) scale(0.733)"><path fill="#fff" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></g></svg>`;
@@ -29,7 +29,10 @@ const A = [
     "Un seul programme pour tous les avantages du groupe. Adhésion gratuite.", ["Adhésion gratuite", "Toutes les filiales", "Points de fidélité"], "couple-ninth.jpg", "50% 40%", { c: "#C75C46", t: "#F8DDD3" }, "star"],
   ["05-2027-simplifiez-vous-la-vie", "Vos bonnes résolutions 2027", "STAR ENTREPRISE", "En 2027, simplifiez-vous la vie.",
     "Santé, habitat, voyages, quotidien, création, famille : dites à notre service à la clientèle ce dont vous avez besoin.", ["Santé et social", "Habitat", "Voyages et prestige", "Création"], "women-hug.jpg", "50% 30%", { c: "#BE5B74", t: "#F6DCE3" }, "star"],
+  ["06-annonce-service-clientele", "Nouveau · disponible 24 h sur 24", "STAR ENTREPRISE", "Écrivez-nous sur WhatsApp, nous vous répondons.",
+    "Produits, services, prix, catalogues, commandes, rendez-vous, devis : tout se demande ici, 24 h sur 24.", ["Réponse rapide", "24 h sur 24", "Un seul numéro pour tout le groupe"], "laughing.jpg", "50% 35%", { c: "#C97A2B", t: "#F6E2C6" }, "star"],
 ];
+
 
 function html(a, H) {
   const [slug, ruban, etiq, titre, appui, puces, photo, pos, ac, logo] = a;
@@ -60,7 +63,7 @@ body{width:1080px;height:${H}px;background:#FBF5E9;font-family:M,sans-serif;colo
 .ch span{padding:10px 22px;border-radius:999px;background:${ac.t};color:#4A3526;font-weight:600;font-size:22px;border:2px solid ${ac.c}33}
 .ct{position:absolute;left:64px;right:64px;bottom:${story ? 150 : 96}px;display:flex;align-items:center;gap:22px;padding:22px 30px;border-radius:30px;background:#F2E4C6;border:3px solid ${ac.c}}
 .ct .tx{display:flex;flex-direction:column;gap:6px}
-.ct .l1{font-weight:600;font-size:22px;color:#4A3526}
+.ct .l1{font-weight:600;font-size:21px;line-height:1.3;color:#4A3526}.ct .l1 b{font-weight:800;color:#2E221A}
 .ct .l2{font-weight:800;font-size:36px;color:#2E221A;white-space:nowrap}
 .ft{position:absolute;left:64px;right:64px;bottom:${story ? 96 : 40}px;display:flex;justify-content:space-between;font-weight:600;font-size:20px;color:#6C5A49}
 </style></head><body><div id="p">
@@ -74,7 +77,7 @@ body{width:1080px;height:${H}px;background:#FBF5E9;font-family:M,sans-serif;colo
   <div class="s">${appui}</div>
   <div class="ch">${puces.map((c) => `<span>${c}</span>`).join("")}</div>
 </div>
-<div class="ct">${wa(66)}<div class="tx"><div class="l1">Une question ? Joignez notre service à la clientèle sur WhatsApp :</div><div class="l2">${LINK}</div></div></div>
+<div class="ct">${wa(66)}<div class="tx"><div class="l1">Désormais, notre service à la clientèle est disponible sur WhatsApp au <b>+242 05 597 24 27</b> :</div><div class="l2">${LINK}</div></div></div>
 <div class="ft"><span>${MAIL}</span><span>${SITE}</span></div>
 </div></body></html>`;
 }

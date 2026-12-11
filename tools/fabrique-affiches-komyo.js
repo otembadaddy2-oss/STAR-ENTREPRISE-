@@ -25,7 +25,7 @@ const BASE = `<style>
 const bande = (w, bg) => `<div style="width:${w}px;height:190px;background:${bg};display:flex;align-items:center;justify-content:center;gap:34px;border-top:5px solid #e8c15a">
   ${wa(104)}
   <div style="display:flex;flex-direction:column;gap:6px">
-    <div style="color:#fff;font-weight:600;font-size:36px">Une question ? Écrivez à notre service à la clientèle sur WhatsApp</div>
+    <div style="color:#fff;font-weight:600;font-size:29px">Désormais, notre service à la clientèle est disponible au +242 05 597 24 27</div>
     <div style="color:#ffd46b;font-weight:800;font-size:66px;line-height:1.05">${LIEN}</div>
     <div style="color:#d9dcef;font-weight:600;font-size:28px">${MAIL} · ${SITE}</div>
   </div></div>`;
@@ -48,7 +48,7 @@ function html(j) {
     const top = j.navyTop, hh = j.h - top;
     return `<!doctype html><html><head><meta charset="utf-8">${BASE}</head><body style="width:${j.w}px;position:relative">${img}
     <div style="position:absolute;left:0;top:${top}px;width:${j.w}px;height:${hh}px;background:#10173f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
-      <div style="color:#fff;font-weight:600;font-size:34px">Une question ? Écrivez à notre service à la clientèle sur WhatsApp</div>
+      <div style="color:#fff;font-weight:600;font-size:30px">Désormais, notre service à la clientèle est disponible au +242 05 597 24 27</div>
       <div style="display:flex;align-items:center;gap:22px">${wa(84)}<span style="color:#ffd46b;font-weight:800;font-size:68px">${LIEN}</span></div>
       <div style="color:#f6e08e;font-weight:700;font-size:34px">${MAIL}</div></div></body></html>`;
   }

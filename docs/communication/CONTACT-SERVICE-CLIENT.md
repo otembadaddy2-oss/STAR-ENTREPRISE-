@@ -70,3 +70,10 @@ Ce qui reste volontairement au **+242 06 656 50 50** : uniquement le numéro de 
 
 ## Affiche du livre « De l'Ombre à la Lumière » (8 décembre 2026)
 `affiches/service-client/affiche-livre-ombre-lumiere.png` (et le PDF envoyé par Sarah, `envois/STAR-ENTREPRISE-Livre-De-l-ombre-a-la-lumiere.pdf`) : le bloc « Comment faire ? » renvoie vers `https://wa.me/242055972427` au lieu du 06 656 50 50. Base d'origine conservée dans `docs/livre-ombre-lumiere/`. Script : `tools/fabrique-livre.js` (génère aussi l'extrait gratuit de la BD, `envois/STAR-ENTREPRISE-Livre-BD-extrait.pdf`).
+
+## Annonce du 11 décembre 2026 (décision de Carry OTEMBA)
+« Désormais, le service client de STAR ENTREPRISE est disponible au **+242 05 597 24 27** » (WhatsApp, Sarah). Les affiches et publications peuvent donc **annoncer le numéro en toutes lettres** à côté du lien direct :
+> Désormais, notre service à la clientèle est disponible sur WhatsApp au +242 05 597 24 27 : https://wa.me/242055972427
+
+Toujours accompagner le numéro du lien cliquable (voir plus haut : le numéro seul peut afficher « Inviter sur WhatsApp »). Ne jamais enregistrer ce numéro dans une application WhatsApp ordinaire. Le 06 656 50 50 reste interdit sur les supports publics.
+Affiches faites : `affiches/komyo/` (7 affiches KOMYO avec lien), `affiches/2027/` (6 messages × publication/story, dont l'annonce du service à la clientèle). Scripts : `tools/fabrique-affiches-komyo.js`, `tools/fabrique-affiches-2027.js` (photos : `tools/photos-affiches/`).
