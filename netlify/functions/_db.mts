@@ -13,7 +13,7 @@ export function db() {
 // Version du schéma = empreinte du texte de ensureSchema() ci-dessous (vérifiée par tools/test-schema.mts).
 // Quand tu modifies une instruction du schéma : lance « node --experimental-strip-types tools/test-schema.mts --ecrire »
 // pour mettre à jour cette ligne. Sans cela, la base ne serait pas mise à jour (le test échoue pour te le rappeler).
-const SCHEMA_VERSION = "9d96e87329f25e0f";
+const SCHEMA_VERSION = "e8e33b6725573fdc";
 
 // Idempotent schema setup — safe to call on every cold start.
 // Rapide : les ~80 instructions ne sont rejouées que si SCHEMA_VERSION a changé depuis la dernière fois
@@ -903,6 +903,9 @@ export async function ensureSchema() {
   // Envois à valider : documents du groupe ou devis proposés par Sarah ; rien ne part chez le client sans l'accord de l'équipe (statut : attente → envoye ou refuse).
   await sql`CREATE TABLE IF NOT EXISTS starvibe_sarah_envois (id SERIAL PRIMARY KEY, tel_hash TEXT NOT NULL, type TEXT NOT NULL DEFAULT 'document', cle TEXT NOT NULL DEFAULT '', objet TEXT NOT NULL DEFAULT '', texte TEXT NOT NULL DEFAULT '', statut TEXT NOT NULL DEFAULT 'attente', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), traite_at TIMESTAMPTZ)`;
   await sql`CREATE INDEX IF NOT EXISTS starvibe_sarah_envois_idx ON starvibe_sarah_envois (statut, id)`;
+  // Liste d'attente : un client qui a ACCEPTÉ d'être prévenu quand un produit ou service devient disponible (statut : attente → prevenu ou annule). Prévenu seulement par message modèle approuvé par Meta.
+  await sql`CREATE TABLE IF NOT EXISTS starvibe_sarah_attente (id SERIAL PRIMARY KEY, tel_hash TEXT NOT NULL, produit TEXT NOT NULL DEFAULT '', statut TEXT NOT NULL DEFAULT 'attente', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), prevenu_at TIMESTAMPTZ)`;
+  await sql`CREATE INDEX IF NOT EXISTS starvibe_sarah_attente_idx ON starvibe_sarah_attente (statut, id)`;
   await sql`ALTER TABLE starvibe_sarah_commandes ADD COLUMN IF NOT EXISTS genre TEXT NOT NULL DEFAULT 'commande'`;   // 'commande' ou 'rdv' (rendez-vous à confirmer par l'équipe)
   // STAR CASA : agent désigné et montant confirmé (statuts : recue → agent → surplace → payee ; le SMS de dépôt est rapproché par le montant exact).
   await sql`ALTER TABLE starvibe_sarah_commandes ADD COLUMN IF NOT EXISTS agent TEXT NOT NULL DEFAULT ''`;

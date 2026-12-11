@@ -176,3 +176,15 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - Webhooks activés sur le nouveau WABA 1706623967535792 ; system user « Assistante Sarah » : accès total sur le compte du 05.
 - Console : phone_number_id = 1495688440298361, WABA = 1706623967535792, jeton inchangé. « Tester la connexion » : « Connexion réussie : le numéro correspond au service à la clientèle. Nom vérifié : STAR Entreprise. Qualité : GREEN ».
 - Suite : « Diagnostic Meta » (le texte affiché était encore celui de l'ancien test) puis, si besoin, « Réabonner les messages » ; test réel : écrire au +242 05 597 24 27 depuis un AUTRE téléphone (ex. celui de l'épouse de Carry) ; puis déploiement groupé (accueil neutre + journal d'erreurs Meta), publication de l'app Meta.
+
+## 11 déc 2026, ~17h30 — DÉPLOIEMENT GROUPÉ FAIT (PR #110, fusion 25c15fc, déploiement réussi)
+- En ligne : Sarah (accueil sobre d'un simple « Bonjour », client qui revient sans « déjà échangé aujourd'hui », journal des erreurs Meta), affiches KOMYO avec lien direct (affiches/komyo), affiches 2027 + annonce + fêtes/Noël (affiches/2027), 21 affiches des filiales mises à jour avec « Désormais… +242 05 597 24 27 » + lien (affiches/filiales, zip), merchandising (merchandising/).
+- Logo KOMYO : toujours le logo actuel SANS carte d'Afrique (starvibe/assets/img/komyo-logo-officiel.png).
+- À faire ensuite (un pas à la fois avec Carry) : (1) retester « Bonjour » sur le 05 ; (2) profil WhatsApp public du 05 : console → « Mettre le logo officiel » ; (3) publier l'application Meta STAR Sarah (mode Live) puis test depuis un téléphone sans lien avec Carry ; (4) Higgsfield plus tard : merchandising, affiches de fêtes et 2027 (sur accord, crédits) ; (5) KOMYO « toute la famille » et « Salon » : à publier seulement quand le Salon ouvre.
+
+## 11 déc 2026, ~19h40 — ✅ Application Meta « STAR Sarah » PUBLIÉE (mode public)
+- Paramètres de base enregistrés : catégorie « Entreprises et Pages », politique de confidentialité et suppression des données = https://star-entreprise.netlify.app/confidentialite-sarah.html, icône = logo officiel ; « Conditions de service » et « Domaines » laissés vides (non requis). Publication : « Votre application a bien été publiée ».
+- Sarah répond au « Bonjour » de Carry depuis le 06 (réponse sobre, profil WhatsApp avec logo officiel). Étape 3 Meta (vérification d'entreprise) facultative, à faire plus tard (limites : 250 clients/24 h, 2 numéros).
+- Un badge rouge « 1 » est apparu sur « Messagerie d'alertes » de l'app Meta : à lire.
+- OUI de Carry (11 déc) : préparer (1) modèles de messages WhatsApp (rappel de rendez-vous, suivi de commande, « produit désormais disponible »), à faire approuver par Meta ; (2) liste d'attente (client qui accepte d'être prévenu : nom, numéro, produit, consentement) ; (3) bouton d'envoi dans la console. Règles : jamais d'envoi sans consentement ; coût des messages modèles à vérifier dans Meta ; Sarah n'appelle pas.
+- Reste : test final depuis un téléphone sans lien avec Carry ; modèles/liste d'attente ; Higgsfield (merch, fêtes, 2027) sur accord ; vérification d'entreprise Meta.

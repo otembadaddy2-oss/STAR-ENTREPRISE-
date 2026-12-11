@@ -137,6 +137,14 @@
   </div>
 
   <div class="card">
+    <h2>Clients à prévenir (liste d'attente)</h2>
+    <div id="attList"></div>
+    <div class="msg" id="attMsg"></div>
+    <p class="hint">Ces clients ont dit OUI à Sarah pour être prévenus quand un produit ou un service devient disponible. Le bouton « Prévenir » envoie un message modèle WhatsApp approuvé par Meta (nom du modèle ci-dessous). N'écrivez jamais à quelqu'un qui n'est pas dans cette liste.</p>
+    <div class="row"><input id="attModele" type="text" placeholder="Nom du modèle Meta (produit_disponible)" style="flex:1"><button class="btn" id="attModeleOk" type="button">Enregistrer le nom</button></div>
+  </div>
+
+  <div class="card">
     <h2>Demandes et commandes</h2>
     <div class="tabs"><button class="btn act" id="tabCmdOpen">Ouvertes</button><button class="btn sec" id="tabCmdAll">Toutes</button></div>
     <div id="cmdList"></div>
@@ -431,7 +439,7 @@
       else if(st==='agent'){t=x.d.accuse?'Agent désigné : le client est prévenu.':'Agent désigné (le client n\'a pas pu être prévenu : fenêtre de 24 h fermée).';}
       note('cmdMsg',t,ok);
       var z=$('cmdMsg');if(x.d.lien){var a=document.createElement('a');a.href=x.d.lien;a.target='_blank';a.rel='noopener';a.textContent=' Envoyer le message au client en une touche (WhatsApp)';z.appendChild(a);}
-      chargerCmd();chargerEnv();
+      chargerCmd();chargerEnv();chargerAtt();
     }).catch(function(e){note('cmdMsg',e.message);});
   }
   $('tabCmdOpen').onclick=function(){filtreCmd='ouvertes';$('tabCmdOpen').className='btn act';$('tabCmdAll').className='btn sec';chargerCmd();};
@@ -486,6 +494,36 @@
     r.onerror=function(){note('docMsg','Lecture du fichier impossible.');};r.readAsDataURL(f);
   };
 
+  // ---------- liste d'attente (clients prévenus quand un produit devient disponible) ----------
+  function chargerAtt(){
+    api('?attente=1').then(function(x){
+      var box=$('attList');box.textContent='';
+      if(!x.ok){box.appendChild(el('div','empty',x.d.error));return;}
+      if(document.activeElement!==$('attModele'))$('attModele').value=x.d.modele||'';
+      var att=x.d.attente.filter(function(a){return a.statut==='attente';}),rec=x.d.attente.filter(function(a){return a.statut!=='attente';}).slice(0,5);
+      if(!att.length)box.appendChild(el('div','empty','Personne en attente.'));
+      att.concat(rec).forEach(function(a){
+        var b=el('div','conv'+(a.statut==='attente'?' todo':''));
+        var l1=el('div','l1');l1.appendChild(el('span','','n°'+a.id+' · '+a.produit));l1.appendChild(el('span','',a.statut==='attente'?'En attente':(a.statut==='prevenu'?'Prévenu':'Retiré')));
+        b.appendChild(l1);b.appendChild(el('div','l3',(a.nom||'Client')+' · '+(a.tel||'numéro inconnu')+' · demandé le '+quand(a.date)));
+        if(a.statut==='attente'){
+          var r=el('div','row');r.style.marginTop='8px';
+          var ok=el('button','btn ok','Prévenir : produit disponible');ok.type='button';ok.onclick=function(){
+            if(!confirm('Envoyer à '+(a.nom||a.tel||'ce client')+' le message « '+a.produit+' est désormais disponible » ?'))return;
+            api('',{action:'attente_prevenir',id:a.id}).then(function(y){
+              if(!y.ok||y.d.ok===false){note('attMsg',(y.d&&y.d.error)||'Envoi impossible');return;}
+              note('attMsg','Client prévenu.',true);chargerAtt();
+            }).catch(function(er){note('attMsg',er.message);});
+          };
+          var no=el('button','btn danger','Retirer');no.type='button';no.onclick=function(){api('',{action:'attente_retirer',id:a.id}).then(function(){chargerAtt();});};
+          r.appendChild(ok);r.appendChild(no);b.appendChild(r);
+        }
+        box.appendChild(b);
+      });
+    }).catch(function(){});
+  }
+  $('attModeleOk').onclick=function(){api('',{action:'attente_modele',modele:$('attModele').value}).then(function(x){note('attMsg',x.ok?'Nom du modèle enregistré.':x.d.error,x.ok);});};
+
   // ---------- envois à valider ----------
   function chargerEnv(){
     api('?envois=1').then(function(x){
@@ -519,10 +557,10 @@
   }
 
   function start(){
-    show('mainView');chargerEtat();chargerListe();chargerEnv();chargerCmd();chargerPub();chargerDocs();chargerNotes();
+    show('mainView');chargerEtat();chargerListe();chargerEnv();chargerAtt();chargerCmd();chargerPub();chargerDocs();chargerNotes();
     clearInterval(timer);timer=setInterval(function(){
       if(document.hidden)return;
-      if(!$('mainView').hidden){chargerEtat();chargerListe();chargerEnv();chargerCmd();}
+      if(!$('mainView').hidden){chargerEtat();chargerListe();chargerEnv();chargerAtt();chargerCmd();}
       else if(!$('convView').hidden&&current){rafraichirConv();}
     },20000);
   }
