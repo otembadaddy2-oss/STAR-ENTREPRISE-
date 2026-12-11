@@ -68,7 +68,7 @@ body{width:1080px;height:1350px;background:#FBF5E9;font-family:M,sans-serif;colo
 .ch span{padding:10px 22px;border-radius:999px;background:${a.t};color:#4A3526;font-weight:600;font-size:22px;border:2px solid ${a.c}33}
 .ct{position:absolute;left:64px;right:64px;bottom:96px;display:flex;align-items:center;gap:22px;padding:22px 30px;border-radius:30px;background:#F2E4C6;border:3px solid ${a.c}}
 .ct .tx{display:flex;flex-direction:column;gap:6px}
-.ct .l1{font-weight:600;font-size:22px;color:#4A3526}
+.ct .l1{font-weight:600;font-size:21px;line-height:1.3;color:#4A3526}.ct .l1 b{font-weight:800;color:#2E221A}
 .ct .l2{font-weight:800;font-size:36px;letter-spacing:.2px;color:#2E221A;white-space:nowrap}
 .ft{position:absolute;left:64px;right:64px;bottom:40px;display:flex;justify-content:space-between;font-weight:600;font-size:20px;color:#6C5A49}
 </style></head><body><div id="p">
@@ -82,7 +82,7 @@ body{width:1080px;height:1350px;background:#FBF5E9;font-family:M,sans-serif;colo
   <div class="s">${esc(appui)}</div>
   <div class="ch">${chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>
 </div>
-<div class="ct">${wa(74)}<div class="tx"><div class="l1">Plus d’infos ? Joignez notre service à la clientèle sur WhatsApp :</div><div class="l2">${LINK}</div></div></div>
+<div class="ct">${wa(74)}<div class="tx"><div class="l1">Désormais, notre service à la clientèle est disponible sur WhatsApp au <b>+242 05 597 24 27</b> :</div><div class="l2">${LINK}</div></div></div>
 <div class="ft"><span>${MAIL}</span><span>${SITE}</span></div>
 </div></body></html>`;
 }

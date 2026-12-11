@@ -70,3 +70,20 @@ Ce qui reste volontairement au **+242 06 656 50 50** : uniquement le numéro de 
 
 ## Affiche du livre « De l'Ombre à la Lumière » (8 décembre 2026)
 `affiches/service-client/affiche-livre-ombre-lumiere.png` (et le PDF envoyé par Sarah, `envois/STAR-ENTREPRISE-Livre-De-l-ombre-a-la-lumiere.pdf`) : le bloc « Comment faire ? » renvoie vers `https://wa.me/242055972427` au lieu du 06 656 50 50. Base d'origine conservée dans `docs/livre-ombre-lumiere/`. Script : `tools/fabrique-livre.js` (génère aussi l'extrait gratuit de la BD, `envois/STAR-ENTREPRISE-Livre-BD-extrait.pdf`).
+
+## Annonce du 11 décembre 2026 (décision de Carry OTEMBA)
+« Désormais, le service client de STAR ENTREPRISE est disponible au **+242 05 597 24 27** » (WhatsApp, Sarah). Les affiches et publications peuvent donc **annoncer le numéro en toutes lettres** à côté du lien direct :
+> Désormais, notre service à la clientèle est disponible sur WhatsApp au +242 05 597 24 27 : https://wa.me/242055972427
+
+Toujours accompagner le numéro du lien cliquable (voir plus haut : le numéro seul peut afficher « Inviter sur WhatsApp »). Ne jamais enregistrer ce numéro dans une application WhatsApp ordinaire. Le 06 656 50 50 reste interdit sur les supports publics.
+Affiches faites : `affiches/komyo/` (7 affiches KOMYO avec lien), `affiches/2027/` (6 messages × publication/story, dont l'annonce du service à la clientèle). Scripts : `tools/fabrique-affiches-komyo.js`, `tools/fabrique-affiches-2027.js` (photos : `tools/photos-affiches/`).
+
+## Affiches de fêtes (11 décembre 2026) et version Higgsfield « à garder à côté »
+- Faites avec les outils du dépôt (photos de joie + logos officiels) : `affiches/2027/07-bonnes-fetes-et-bonne-annee-2027` et `08-joyeux-noel-star-entreprise-komyo` (publication 1080×1350 et story 1080×1920).
+- **Demande de Carry : refaire plus tard le design de ces deux affiches avec Higgsfield (rendu plus travaillé), en gardant ces versions de côté.** À faire seulement sur son accord (crédits Higgsfield) : garder le texte, le logo officiel et le bloc « Désormais, notre service à la clientèle est disponible au +242 05 597 24 27 » + lien wa.me.
+
+## Mise à jour du 11 décembre 2026 : 21 affiches des filiales
+Les 21 affiches de `affiches/filiales/` (dont la 21e, **STAR MBOTÉ**, programme de fidélité commun aux 21 filiales ; bandeau « Désormais plus près de vous ») portent maintenant la ligne « Désormais, notre service à la clientèle est disponible sur WhatsApp au +242 05 597 24 27 » avec le lien wa.me. Archive : `affiches/STAR-ENTREPRISE-21-affiches-filiales.zip`.
+
+## À améliorer plus tard avec Higgsfield (à garder à côté, sur accord de Carry, crédits Higgsfield)
+Visuels de `merchandising/` (casquettes, T-shirts, tabliers, parasols), affiches de fêtes (Noël, bonnes fêtes) et affiches 2027 : les versions actuelles restent la base ; refaire le rendu avec Higgsfield en gardant logos officiels, texte et contact.

@@ -51,3 +51,128 @@ Ne pas publier les affiches (dossier `affiches/`) tant que Sarah ne répond pas 
 
 ### STAR CASA : commande, accusés, paiement (construit en local, non publié)
 Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétabli) : publier, puis tester avec le téléphone de l'épouse de Carry : ouvrir `/star-casa/commande.html`, choisir « G-5 », envoyer → Sarah doit répondre, envoyer la carte « Rendez-vous pris », alerter le 06 656 50 50 ; répondre `AGENT n Prénom`, `PRIX n montant`, `PAYE n` depuis ce numéro et vérifier la carte « Paiement effectué ». Nouvelle version du schéma (colonnes `agent`, `montant`) : appliquée au premier appel après le déploiement.
+
+### État au 8 décembre 2026 (soir) : Sarah muette à cause d'un blocage Meta
+- Netlify rétabli (crédits achetés), site, KOMYO, Keydou, console de Sarah en ligne ; publications du 8 décembre : STAR CASA (PR #108) et livre (PR #109).
+- **Sarah ne reçoit aucun message WhatsApp** : la console affiche « Échec : API access blocked. » (Diagnostic Meta et Réabonner). Cause trouvée : le compte développeur Meta « Carry Otemba » (profil sans photo) est bloqué, « Vérification du compte nécessaire — activité inhabituelle » sur developers.facebook.com.
+- Sur le téléphone de Carry, le bouton « Faire vérifier le compte » renvoie vers les applications Facebook (Lite : ouverture des liens désactivée ; Facebook bleue : à désactiver) et la page reste identique, même en « Version pour ordinateur ».
+- **À faire** : sur un ordinateur (ou si le téléphone passe), vérifier le compte « Carry Otemba » (codes saisis par Carry lui-même), puis console : Diagnostic Meta, Réabonner les messages, test « Bonjour ». Si impossible : nouveau compte développeur propre depuis le compte principal « C-Style Otemba », nouvelle application Meta, rebrancher le numéro (phone_number_id, jeton, secret d'application, adresse du webhook de la console).
+- Ne pas publier les affiches avec le lien de Sarah tant qu'elle ne répond pas.
+- À fournir par Carry : PDF complet de la BD (58 pages) ; téléversement des deux PDF complets du livre dans la console (« Manuscrite » / « BD » dans le titre) ; confirmation du prix Manuscrite (12 550 ou 12 500 FCFA) ; prix STAR CASA.
+
+## Constat Meta du 8 décembre 2026 (après-midi, compte C-Style Otemba, ordinateur)
+- Paramètres de l'entreprise « STAR Entreprise » (business_id 1311472265378599) → Comptes WhatsApp : **un seul** compte de messagerie « star Entreprise » (ID 563653891611063), statut du compte **Approuvé**, entreprise **non vérifiée**, **aucun moyen de paiement**.
+- Le seul numéro raccordé est **+242 06 656 5050** (nom affiché « star E… », statut « Hors ligne », qualité verte). Le **+242 05 597 24 27 (ligne de Sarah) n'apparaît pas** dans ce portefeuille.
+- Le code attend le 05 597 24 27 : la console compare `display_phone_number` à ce numéro (`bonNumero`). Hypothèses à vérifier : le 05 est dans un autre portefeuille / un compte lié au compte développeur « Carry Otemba » bloqué ; ou il n'a jamais été finalisé chez Meta ; ou il est inscrit dans une application WhatsApp ordinaire.
+- Le lien direct `.../latest/whatsapp_manager/phone_numbers/?business_id=...` (deviné) boucle en ERR_TOO_MANY_REDIRECTS : ne pas le redonner.
+- Prochaines vérifications : liste des portefeuilles (sélecteur en haut à gauche), état du 05 sur le téléphone de Carry, bouton « Gestionnaire WhatsApp » (grand bouton, à gauche des « … »).
+
+### Constats du téléphone de Carry (8 décembre 2026, 15h39)
+- L'application **WhatsApp Business** du téléphone (logo rond « star Entreprise ») est celle du **+242 06 656 5050** (champ Coordonnées). Le téléphone a deux cartes SIM.
+- Le **05 597 24 27** (Sarah, logo plus carré, photo posée depuis la console) n'est pas dans cette application ; il n'apparaît pas dans le portefeuille Meta « STAR Entreprise ». Hypothèse : autre portefeuille ou espace lié à l'ancien compte développeur bloqué. À vérifier via la liste des portefeuilles (sélecteur en haut à gauche).
+- **À corriger plus tard** (profil public du 06) : il affiche le 06 656 50 50, l'e-mail otembadaddy2@gmail.com, le nom « Carry OTEMBA » (Instagram) et le lien star-entreprise.netlify.app ; aligner avec la décision du 29 novembre (lien de Sarah, discrétion sur le fondateur). Ne pas le faire avant que Sarah réponde.
+
+## Plan de reprise Meta (état du soir du 8 décembre 2026)
+- Constat : le portefeuille « STAR Entreprise » (compte C-Style Otemba, seul administrateur, accès total) n'a **aucune application** Meta et un seul numéro WhatsApp : le **06 656 5050** (application WhatsApp Business, hors ligne). Le **05 597 24 27** et l'application de Sarah sont dans l'espace de l'ancien compte développeur « Carry Otemba » (bloqué). Un seul portefeuille existe côté C-Style Otemba.
+- Parcours validé : Business Suite → Paramètres → Comptes WhatsApp → « + Ajouter » → « Créer un compte WhatsApp » (nom **STAR Entreprise**, catégorie **Services professionnels**, case anti-robot) → Continuer.
+- **Blocage** : à « Continuer », Meta affiche le bandeau rouge « vérification requise, nouvel appareil ou nouvel emplacement » (réf. #2859043), 3 fois. Essayé sans effet : F5, page d'accueil de l'entreprise, notifications Facebook (aucune alerte de sécurité vue ; le « (1) » des onglets était un message Messenger).
+- Pistes, dans l'ordre : (1) réessayer depuis le **téléphone** de Carry (appareil connu de Meta) ; (2) réessayer le lendemain matin depuis le même ordinateur ; (3) support Meta (Business → Aide).
+- Ensuite (≈ 10 min) : ajouter le 05 597 24 27 (code SMS saisi par Carry), créer une nouvelle application Meta (compte C-Style Otemba) reliée au portefeuille, webhook https://star-entreprise.netlify.app/api/sarah-whatsapp, jeton et secret saisis par Carry dans Netlify/console, Diagnostic Meta, test « Bonjour », journaux Netlify, puis re-test STAR CASA.
+
+## Avancée du 8 décembre 2026, 22h17 : application Meta créée
+- Compte développeur Meta créé pour **C-Style Otemba** (e-mail de contact otembadaddy2@gmail.com). Cause du blocage précédent : les pop-ups de business.facebook.com étaient bloquées par Chrome (autorisées ensuite), ce qui empêchait la fenêtre Google de vérification d'identité de s'ouvrir.
+- Vérification d'identité réussie (Google, compte Daddyh OTEMBA). Application **« STAR Sarah »** créée, cas d'utilisation « Tisser des liens avec votre clientèle via WhatsApp », portefeuille **STAR Entreprise** relié (business_id 1311472265378599). Identifiant d'application : **1806898047078063** (non secret). État : non publiée.
+- **Reste à faire** : (1) Cas d'utilisation → Personnaliser → Configuration de l'API WhatsApp ; (2) ajouter le **+242 05 597 24 27** au compte WhatsApp (code SMS saisi par Carry) ; (3) webhook https://star-entreprise.netlify.app/api/sarah-whatsapp + jeton de vérification (WHATSAPP_VERIFY_TOKEN dans Netlify) ; (4) clé secrète de l'application (Paramètres de l'app → De base) = WHATSAPP_APP_SECRET, jeton d'accès permanent et phone_number_id saisis par Carry dans Netlify / console ; (5) Diagnostic Meta, Réabonner, test « Bonjour », journaux Netlify.
+- Rappel : ne jamais recevoir de mot de passe, code ni jeton.
+
+## 8 décembre 2026, 22h58 : webhook prêt côté Netlify
+- Variable Netlify **WHATSAPP_VERIFY_TOKEN** remplacée (l'ancienne valeur était inconnue) par un mot d'accord non secret ; le mot est connu de Carry (donné dans la conversation) et sert seulement à la vérification de l'adresse par Meta. Redéploiement de `main` fait (déploiement 6b187e31…), test GET `hub.challenge` réussi sur https://star-entreprise.netlify.app/api/sarah-whatsapp.
+- Étape suivante : Carry colle le mot dans Meta (Configuration de la production → « Vérifier le token » → Vérifier et enregistrer). Puis : s'abonner au champ **messages**, ajouter le 05 597 24 27 (code SMS saisi par Carry), clé secrète de l'application → WHATSAPP_APP_SECRET (saisie par Carry), jeton d'accès + phone_number_id dans la console, publier l'application (Meta exige « Publié » pour les vrais messages ; page de confidentialité : confidentialite-sarah.html).
+
+## 8 décembre 2026, 23h37 : webhook accepté, mais le 05 est verrouillé chez Meta
+- Meta a **accepté le webhook** de l'application « STAR Sarah » (URL de rappel + mot de vérification) et abonné automatiquement les champs account_alerts, account_review_update, account_update, calls, message_template_quality_update. Le champ **messages** reste à vérifier (Configuration de l'API → Webhooks → champs).
+- Ajout du **+242 05 597 24 27** (CG +242, 055972427, SMS) : refus **#3441067** « This number is already on a WhatsApp Business account in a business portfolio you don't manage. Ask an admin of that portfolio for admin access, or to remove the number. » → le 05 appartient toujours à l'ancien portefeuille (compte développeur « Carry Otemba », bloqué). Aucun SMS envoyé.
+- Deux voies : (1) faire libérer le 05 par le support Meta Business (délai incertain, possible seulement si l'ancien compte est récupéré ou si Meta accepte la preuve de possession du numéro) ; (2) donner à Sarah **un autre numéro** jamais utilisé sur WhatsApp : ajout possible le soir même, mais il faut ensuite changer NUMERO_SERVICE dans le code, le savoir de Sarah, wa.me/… et régénérer les affiches (une quarantaine de fichiers), puis un déploiement (~15 crédits).
+- Ne pas répéter l'ajout du numéro en boucle.
+
+### 8 décembre 2026, 23h54
+- Clic sur « Signaler l'erreur à Meta » (fenêtre d'ajout du 05) : signalement technique automatique, « Erreur bien envoyée à Meta », sans texte libre → ne remplace pas la demande au support. Prochaine étape : menu **Assistance** de la barre grise de developers.facebook.com, puis envoyer le texte de `docs/communication/DEMANDE-SUPPORT-META-NUMERO-05.md` (à taper à la main). Le Gmail de la session est déconnecté : pas de brouillon possible.
+
+### 9 décembre 2026, 00h03 : réponse de l'assistant IA de Meta (developers.facebook.com/support)
+- L'assistant a pris le numéro pour un identifiant (« could not be found ») et a répondu que l'erreur 3441067 voudrait dire « numéro encore actif dans l'application WhatsApp standard : supprimer le compte dans l'app, puis réessayer l'étape 2 ». **Cela contredit le texte de l'erreur affiché (portefeuille que Carry ne gère pas) : ne rien supprimer pour l'instant.** Si on voulait tester cette piste, vérifier d'abord, sans rien modifier, que le 05 n'est dans aucune application WhatsApp du téléphone (Carry dit ne plus l'utiliser).
+- Utile : l'assistant cite les canaux de support « Meta Business Help Center », « Meta Business Support Home » et l'onglet « Support » de Business Suite ou du tableau de bord de l'application (dépend de l'éligibilité). Demain : ouvrir Business Suite → Aide/Support, envoyer le texte de `docs/communication/DEMANDE-SUPPORT-META-NUMERO-05.md`.
+
+### 9 décembre 2026, 13h38 : réponse du support Meta Business (discussion de l'aide de Business Suite)
+- Meta confirme : le portefeuille STAR Entreprise (1311472265378599) est actif et en règle ; le 05 (+242 055972427) est encore associé à un **ancien portefeuille inaccessible** ; **seul le support WhatsApp** peut l'en retirer → https://www.whatsapp.com/contact. Pour l'ancien compte restreint (revue/appel) : https://www.facebook.com/business-support-home.
+- Prochaine étape : formulaire https://www.whatsapp.com/contact avec le texte de `docs/communication/DEMANDE-SUPPORT-META-NUMERO-05.md` (adapté), puis suivre la réponse par e-mail (otembadaddy2@gmail.com). En parallèle, tester la chaîne de Sarah avec le numéro de test gratuit de Meta (Étape 1 « Faites un essai ») après publication de l'application.
+
+### 9 décembre 2026, 14h35 : demande envoyée au support WhatsApp
+- Formulaire https://www.whatsapp.com/contact (CG +242 055972427, e-mail de contact, « Autre ») envoyé : « Votre question a bien été envoyée… vous recontacterons rapidement par e-mail ». Texte : demande de retirer le 05 de l'ancien compte WhatsApp Business (portefeuille inaccessible, erreur 3441067) pour l'enregistrer dans le portefeuille STAR Entreprise 1311472265378599 / app STAR Sarah 1806898047078063.
+- Aussi fait aujourd'hui : discussion avec le support Meta Business (portefeuille actif et en règle ; seul WhatsApp peut retirer le numéro).
+- **Attente** : réponse par e-mail (surveiller aussi les spams). Délai inconnu. Si besoin : voie 2 (autre numéro pour Sarah).
+- **En parallèle** : tester la chaîne Sarah avec le numéro de test gratuit de Meta (Étape 1 « Faites un essai » → « Demander un numéro de test ») puis le champ webhook « messages ». Jeton temporaire et clé secrète saisis par Carry lui-même dans la console / Netlify.
+
+### 9 décembre 2026, 15h34 : numéro de test Meta obtenu (application STAR Sarah)
+- Numéro de test : +1 (555) 186-0656. Identifiants non secrets : Phone Number ID **1407866565753835**, ID du compte de messagerie (WABA de test) **2212878899584898**. Jeton : « Not generated yet » (à générer par Carry, à saisir par lui seul dans la console ; ne jamais le photographier).
+- Pour le test de bout en bout : (1) saisir ce Phone Number ID + le jeton dans la console de Sarah ; (2) secret de l'application (Paramètres de l'app → De base) dans la variable Netlify WHATSAPP_APP_SECRET, saisi par Carry ; (3) champ webhook **messages** à vérifier/abonner ; (4) destinataire(s) de test à ajouter chez Meta (code reçu sur WhatsApp) ; (5) écrire « Bonjour » au numéro de test depuis un téléphone qui n'est PAS le 06 (le 06 est le numéro de direction/alertes de Sarah). Quand le 05 sera libéré : remplacer phone_number_id et jeton par ceux du 05.
+
+### 9 décembre 2026, 16h35 : chaîne Sarah ↔ Meta branchée sur le numéro de test
+- Console de Sarah : phone_number_id du numéro de test (+1 555 186 0656) = 1407866565753835 + jeton temporaire (24 h) enregistrés par Carry ; « Tester la connexion » = « ce numéro n'est pas le 05 » (attendu). Diagnostic Meta : numéro CONNECTED / CLOUD_API / VERIFIED, compte 2212878899584898 relié à l'application STAR Sarah, abonnement demandé, droits whatsapp_business_management + whatsapp_business_messaging.
+- Netlify : WHATSAPP_APP_SECRET remplacé par la clé de STAR Sarah (3 contextes, saisie par Carry) ; WHATSAPP_VERIFY_TOKEN déjà remplacé ; redéploiement de main (6b1973ed…) prêt (état ready).
+- **À faire** : (1) vérifier dans Meta (Configuration de l'API → Webhooks) que le champ **messages** est abonné ; (2) ajouter un destinataire de test (téléphone autre que le 06) ; (3) envoyer « Bonjour » au numéro de test, regarder si Sarah répond et lire les journaux Netlify ; (4) jeton **permanent** (utilisateur système) à créer avant l'expiration de 24 h si le test passe ; (5) publier l'application (page de confidentialité https://www.starentreprise.com/confidentialite-sarah.html) ; (6) support WhatsApp pour libérer le 05 (demande envoyée le 9/12 à 14h35) puis remplacer phone_number_id + jeton par ceux du 05.
+
+### 9 décembre 2026, 21h05 : PREMIER MESSAGE REÇU PAR SARAH (numéro de test)
+- Cause du « 401 » : une variable Netlify **SARAH_WA_APP_SECRET** (ancienne clé de l'ancienne application) était lue avant WHATSAPP_APP_SECRET ; supprimée (redéploiement main 6b19ac32…).
+- Test : un téléphone a écrit « Bonjour » au numéro de test +1 555 186 0656 à 21h01 (heure locale). Journaux Netlify : POST /api/sarah-whatsapp → **200** à 20:01:48 UTC, puis fonction `sarah-whatsapp-background` → 202. La chaîne Meta → Netlify → Sarah fonctionne.
+- Réponse de Sarah vers ce téléphone : non vérifiée ; Meta exige que le destinataire soit dans la liste des destinataires de test (code à 5 chiffres reçu sur WhatsApp : le code n'est pas arrivé, +242 04 040 7740 ajouté mais non confirmé).
+- Reste : (1) console → Conversations pour voir si Sarah a rédigé une réponse ; (2) confirmer le destinataire de test ou passer au 05 ; (3) jeton permanent (utilisateur système) car le jeton de test expire 24 h après sa création (≈ 10/12 15h40) ; (4) support WhatsApp pour libérer le 05 ; (5) publier l'application (confidentialité).
+
+### 9 décembre 2026, 21h08 : Sarah a répondu (console)
+- Console → Conversations → Toutes : conversation du 09/12 21:01 avec « Sarah répond » : « Bonjour et bienvenue ! 😊 Avez-vous pu feuilleter le catalogue STAR CASA ? Si une coiffure vous plaît… ». La chaîne complète fonctionne côté Sarah (réception, signature, rédaction).
+- À régler ensuite : (1) vérifier la **livraison** de la réponse sur le téléphone de test (Meta peut la refuser tant que le destinataire n'est pas confirmé) ; (2) ajuster l'accueil : à un simple « Bonjour », Sarah suppose que le client vient de STAR CASA ; mieux vaut « Bonjour et bienvenue chez STAR ENTREPRISE, que puis-je faire pour vous ? » ; (3) la conversation « star Entreprise » du 29/11 (investisseur STAR BEACH VILLAGE) est toujours « À reprendre » par Carry.
+
+## 9 déc. 2026 — 21h14 (heure Congo) : correction, la réponse de Sarah n'est PAS arrivée
+- Le téléphone de test (numéro de l'épouse de Carry, +242 04 040 7740) a écrit « Bonjour » au numéro de test Meta +1 (555) 186-0656 à 21:01. Sarah a bien reçu (200) et a rédigé une réponse (visible dans la console).
+- Erreur d'analyse corrigée : la 2e bulle de la photo (« Avez-vous pu feuilleter le catalogue STAR CASA ? », 21:14) est alignée à droite avec coches = message ENVOYÉ depuis ce téléphone, pas reçu. Aucune réponse de Sarah n'est arrivée sur le téléphone.
+- Cause probable à vérifier : numéro destinataire pas encore validé dans la liste autorisée Meta (code à 5 chiffres jamais reçu), ou erreur d'envoi côté Meta (voir journaux sarah-whatsapp-background).
+- Défaut de contenu : à un simple « Bonjour », Sarah suppose le catalogue STAR CASA vu (à corriger au prochain déploiement groupé).
+
+## 10 déc. 2026 — 14h05 (heure Congo) : jeton permanent en place
+- Utilisateur système « Assistante Sarah » créé dans le portefeuille STAR Entreprise (accès Admin), avec accès total à l'application « STAR Sarah » et au compte « Test WhatsApp Account » (le compte « unknown » n'a PAS été affecté).
+- Jeton généré avec expiration « Jamais » et les deux droits whatsapp_business_management + whatsapp_business_messaging. Meta a demandé une vérification du compte (code SMS reçu sur le +242 05 597 24 27) ; l'erreur technique en fenêtre privée a disparu en fenêtre normale.
+- Jeton collé par Carry lui-même dans la console (chiffré, jamais réaffiché). « Tester la connexion » : Meta accepte le jeton et répond avec le numéro de test +1 555-186-0656 (l'avertissement « n'est pas +242 05 597 24 27 » est normal tant que la ligne n'est pas migrée).
+- Note sécurité : une photo prise par Carry montrait le début (tronqué) du jeton ; non exploitable seul. Option : révoquer et régénérer plus tard (bouton « Révoquer les tokens »).
+- Restent à faire : livraison des réponses vers le téléphone de test (destinataire non validé dans la liste Meta ?), libération du 05 597 24 27 par WhatsApp (échéance de décision 15 déc.), déploiement groupé (accueil neutre + journal des erreurs d'envoi, déjà dans le dépôt), publication de l'application Meta.
+
+## 10 déc. 2026 — 17h38 (heure Congo) : courriel de WhatsApp Support reçu (ticket 2098369237526834)
+- E-mail reçu à 14h43 sur otembadaddy2@gmail.com : « Rate your experience with WhatsApp Support » (sondage de satisfaction), qui rappelle la demande envoyée le 9 déc. pour libérer le +242 055972427 (erreur 3441067).
+- Ce courriel ne dit PAS que le numéro a été libéré ; c'est un sondage automatique, souvent envoyé quand un ticket est traité ou clos. À vérifier : autre courriel du même ticket (réponse de fond), spams, puis essai d'ajout du numéro dans le portefeuille STAR Entreprise.
+- Décision prévue le 15 déc. si le numéro n'est pas libéré (voie 2 : autre numéro).
+
+## 11 déc 2026, ~01h00 — Ancien compte Meta « Carry Otemba » récupéré ; compte WhatsApp du 05 localisé
+- Récupération par « Mot de passe oublié » (SMS au 06 656 50 50) : réussie, aucun mot de passe changé. Connexion active seulement dans la fenêtre privée de Chrome (ne pas la fermer avant d'avoir défini un mot de passe pour ce compte).
+- Ce compte voit 2 portefeuilles : « STAR Entreprise » **business_id 1080100851144180** (ancien, Accès total) et « STAR Entreprise 1 » 1253887844483511 (vide : aucun compte WhatsApp). Le portefeuille actuel de Sarah (1311472265378599, administrateur C-Style Otemba) n'est PAS touché.
+- Dans 1080100851144180 > Comptes WhatsApp : **+242 05 597 2427**, nom affiché « STAR Entreprise », statut Connecté, qualité Élevée, limite 250 clients/24 h ; plus un numéro de test +1 555-626-1659.
+- Prochaine étape (décidée avec Carry, une action à la fois) : retirer le 05 de ce compte (menu « … » à côté de « Informations sur le numéro de téléphone », ne PAS cliquer la croix X du haut sans vérifier), puis l'ajouter au portefeuille 1311472265378599 / app STAR Sarah (SMS au 05 saisi par Carry), puis remplacer phone_number_id dans la console. Variante non destructive à étudier si le retrait bloque : partager ce compte WhatsApp au portefeuille 1311472265378599 (« Affecter un partenaire »).
+
+## 11 déc 2026, ~02h00 — Suppression du 05 : dernier verrou = mot de passe du compte Meta « otembadaddy3 »
+- Le 05 est lié à un compte de messagerie (Messaging account) du portefeuille 1080100851144180 : la suppression depuis Paramètres est refusée ; elle passe par **Gestionnaire WhatsApp > Numéros de téléphone > poubelle** (fenêtre « Supprimer le numéro de téléphone », puis demande le **mot de passe Meta** + motif facultatif, « action irréversible »). Rien n'a été supprimé.
+- Le compte Meta de « Carry Otemba » est lié à l'e-mail **otembadaddy3@gmail.com** (mot de passe changé le 28 nov. 2026, inconnu de Carry). Récupération Instagram (SMS au 06) : boucle, aucun SMS reçu — ne plus insister (risque de blocage temporaire).
+- Question en attente pour Carry : peut-il ouvrir la boîte otembadaddy3@gmail.com ? Oui → récupération du mot de passe par e-mail ; Non → autre voie (formulaire de récupération Meta / ou « voie 2 » : nouveau numéro, docs/communication/PLAN-VOIE-2-AUTRE-NUMERO-SARAH.md). Échéance de décision : 15 déc.
+- Règles inchangées : Carry tape lui-même tout mot de passe/code, jamais envoyés à Claude ; ne pas fermer la fenêtre privée Chrome (session de l'ancien compte).
+
+## 11 déc 2026, ~14h35 — ✅ Le 05 (+242 05 597 2427) a été SUPPRIMÉ de l'ancien compte WhatsApp
+- Accès récupéré au compte Meta « Carry Otemba » (e-mail otembadaddy3@gmail.com, boîte ouverte sur le téléphone de Carry) : nouveau mot de passe choisi et noté sur papier par Carry (jamais communiqué à Claude).
+- Suppression faite par Carry dans Gestionnaire WhatsApp > Numéros de téléphone (compte de messagerie « STAR Entreprise », ID 1189545863502731, portefeuille 1080100851144180). Résultat : « STAR Entreprise n'a pas encore ajouté de numéro de téléphone ». Message vert de confirmation vu par Carry.
+- ÉTAPE SUIVANTE : dans la fenêtre NORMALE de Chrome (profil C-Style Otemba, portefeuille 1311472265378599, app STAR Sarah 1806898047078063), ajouter le +242 05 597 2427 au compte WhatsApp ; Carry tape lui-même le code SMS reçu sur la SIM 05 (si Meta réclame un code PIN à 6 chiffres, Carry le choisit et le note). Puis remplacer phone_number_id dans la console Sarah, puis test réel. Attendre quelques minutes si Meta indique que le numéro n'est pas encore libre (erreur 3441067 = encore lié).
+
+## 11 déc 2026, ~15h40 — ✅ Le 05 (+242 05 597 2427) est ENREGISTRÉ dans le portefeuille de Sarah
+- Ajouté via developers.facebook.com > app STAR Sarah (1806898047078063) > Étape 2 > « Ajouter un numéro de téléphone » ; « Enregistrement réussi » (aucun SMS n'a été demandé).
+- Nouveau compte WhatsApp Business « STAR Entreprise » : Messaging Account (WABA) ID **1706623967535792**. Phone Number ID du 05 : **1495688440298361**. (L'ancien test : WABA 2212878899584898, phone id 1407866565753835.)
+- Le 06 656 50 50 est dans un autre compte « star Entreprise » (WABA 563653891611063), intact.
+- À FAIRE (une action à la fois) : (1) activer « S'abonner aux webhooks » sur le nouveau compte (interrupteur encore éteint) ; (2) donner au system user « Assistante Sarah » le contrôle total du NOUVEAU compte WhatsApp (sinon le jeton permanent ne peut pas envoyer depuis le 05) ; (3) console Sarah : phone_number_id = 1495688440298361 (Carry le retape, jeton inchangé), « Tester la connexion » ; (4) test réel : un message au 05 → réponse de Sarah ; (5) déploiement groupé (accueil neutre + journal des erreurs Meta).
+
+## 11 déc 2026, ~16h10 — ✅ Console Sarah branchée sur le 05
+- Webhooks activés sur le nouveau WABA 1706623967535792 ; system user « Assistante Sarah » : accès total sur le compte du 05.
+- Console : phone_number_id = 1495688440298361, WABA = 1706623967535792, jeton inchangé. « Tester la connexion » : « Connexion réussie : le numéro correspond au service à la clientèle. Nom vérifié : STAR Entreprise. Qualité : GREEN ».
+- Suite : « Diagnostic Meta » (le texte affiché était encore celui de l'ancien test) puis, si besoin, « Réabonner les messages » ; test réel : écrire au +242 05 597 24 27 depuis un AUTRE téléphone (ex. celui de l'épouse de Carry) ; puis déploiement groupé (accueil neutre + journal d'erreurs Meta), publication de l'app Meta.

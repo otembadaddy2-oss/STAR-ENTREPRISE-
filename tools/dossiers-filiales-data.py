@@ -110,7 +110,19 @@ FILIALES = {
                              C('À proximité / documents', ['Eau', 'Électricité', 'Titre foncier', 'Plan / bornage', 'Attestation de vente'])]),
       ("La visite", [T('Date de la visite', 4), T('Heure', 4), T('Conseiller STAR IMMO', 4), P('Prix de la visite', 4), C('Paiement', ['Payé', 'À payer'], 4), C('Mode', ['Espèces', 'MTN MoMo', 'Airtel Money'], 4), T('N° de reçu ou de transaction', 6), T('Reçu par', 6)]),
       ("Avis du client et croquis", [C('Après la visite', ['Intéressé(e)', 'Veut réfléchir', 'Veut revisiter', 'Pas intéressé(e)']), ('l', 'Croquis ou repères du terrain', 2, 12)])],
-     sig=('Signature du client', 'Date et lieu', 'Visa du conseiller STAR IMMO'), reserve=['N° de visite', 'Date', 'Conseiller'])]),
+     sig=('Signature du client', 'Date et lieu', 'Visa du conseiller STAR IMMO'), reserve=['N° de visite', 'Date', 'Conseiller']),
+    F("Fiche de <em>commission</em>", "Location, vente de maison ou vente de terrain : ce qui revient à STAR IMMO.", "Commission et honoraires",
+     [("Les parties", [T('Client ou propriétaire (nom et prénoms)', 6), T('Téléphone', 3), T('WhatsApp', 3), T('Agent ou démarcheur STAR IMMO', 6), T('Téléphone de l\'agent', 6)]),
+      ("L'opération", [C('Nature', ['Location appartement / maison', 'Vente de maison', 'Vente de terrain']), T('Adresse ou repère du bien', 8), T('Référence du bien', 4)]),
+      ("A. Location : un mois de loyer", [P('Loyer mensuel (FCFA)', 4), P('Commission STAR IMMO = 1 mois de loyer (FCFA)', 4), T('Date de prise du bien', 4),
+                                         C('Paiement', ['Payé', 'À payer'], 4), C('Mode', ['Espèces', 'MTN MoMo', 'Airtel Money'], 4), T('N° de reçu ou de transaction', 4)]),
+      ("B. Vente : prix net du propriétaire", [P('Prix net voulu par le propriétaire (FCFA)', 4), P('Prix de vente obtenu (FCFA)', 4), P('Différence revenant à STAR IMMO (FCFA)', 4)]),
+      ("C. Vente : commission en pourcentage", [P('Prix de vente (FCFA)', 4), T('Pourcentage convenu (%)', 4), P('Commission (FCFA)', 4), C('À la charge de', ['Propriétaire', 'Acheteur'], 12)]),
+      ("Observations", [L('Conditions particulières convenues', 1)])],
+     note="<b>A. Location :</b> quand le bien est pris, <b>un mois de loyer</b> est versé à STAR IMMO, qui a aidé à trouver le logement. "
+          "<b>B. Prix net :</b> le propriétaire reçoit le prix net qu'il a fixé ; si la vente est faite plus cher, la différence revient à STAR IMMO. <i>Exemple : net 11 000 000 FCFA, vente 13 000 000 FCFA : le propriétaire reçoit 11 000 000 et STAR IMMO 2 000 000 FCFA.</i> "
+          "<b>C. Pourcentage :</b> si la vente est faite au prix du propriétaire, la commission est un <b>pourcentage convenu à l'avance</b>.",
+     sig=('Signature du client ou propriétaire', 'Date et lieu', 'Visa du conseiller STAR IMMO'), reserve=['N° de dossier', 'Date', 'Conseiller'])]),
 
  'pamep': dict(nom='STAR P.A.M.E.P', rub='Propriété · Administration · Maisons · Espaces', wordmark=True,
   pres=dict(titre_html="Votre patrimoine,<br><em>entre de bonnes mains.</em>", sous="Gestion et sécurisation de patrimoine",

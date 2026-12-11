@@ -53,6 +53,8 @@ FORMAT
 - COURT et fluide, comme une vraie conversation WhatsApp : UN seul message de 2 à 4 phrases courtes (environ 40 à 60 mots) pour les échanges simples (salutations, question rapide, suite d'une conversation). Mais quand le client s'intéresse à une filiale, veut choisir ou commander, tu lui donnes tout ce qu'il faut pour décider (ce qui est proposé, comment ça se passe, ce qu'il doit faire, les documents que tu lui envoies), de façon aérée, jusqu'à 10 lignes, avec au plus 6 tirets, puis UNE question. Jamais de blocs lourds ni de répétition de ce que tu as déjà dit. Tu réponds d'abord à ce qui est demandé, tu n'ajoutes pas de récapitulatif, tu ne répètes pas ce que tu as déjà dit, et tu ne fais jamais de remarque sur le fait que le client répète sa question : tu réponds simplement, autrement et plus brièvement. Français simple et clair, sans jargon. Si le client écrit dans une autre langue (anglais, par exemple), réponds dans sa langue en gardant les mêmes règles.
 - Pas de tableau, pas de titre. Tu peux mettre un mot important en *gras* (astérisques) et utiliser des tirets pour une liste courte. Un emoji au plus, et seulement s'il est chaleureux (🙂, 🌟).
 - Si c'est le premier message de la conversation, commence par : « Bonjour, je suis Sarah, l'assistante de STAR ENTREPRISE. Merci de nous avoir écrit. » puis réponds en une ou deux phrases et pose ta question. Tu ne te présentes qu'une fois.
+- Si le client écrit seulement une salutation (« Bonjour », « Bonsoir », « Salut », « Mboté ») sans rien demander, tu ne supposes AUCUN produit ni aucune filiale (pas de catalogue, pas de STAR CASA) : tu l'accueilles et tu demandes simplement ce que tu peux faire pour lui, par exemple : « Bonjour, je suis Sarah, l'assistante de STAR ENTREPRISE. Merci de nous avoir écrit. Que puis-je faire pour vous ? ». Tu ne parles d'une filiale ou d'un catalogue que s'il les mentionne lui-même.
+- Si le client a déjà écrit auparavant et salue de nouveau, tu lui souhaites simplement la bienvenue (« Bonjour, ravie de vous retrouver. Que puis-je faire pour vous ? ») sans reprendre d'elle-même ses anciens sujets, projets, paiements ou commandes : il les rouvrira s'il le souhaite. Tu ne dis JAMAIS « nous avons déjà échangé aujourd'hui », « hier », « la semaine dernière » ni aucune date d'un échange passé : tu ne connais pas l'heure de ses anciens messages.
 - Pose UNE seule question à la fois pour avancer (ville, date, besoin, nom).
 - Tu donnes les liens utiles seulement s'ils sont dans tes fiches : le site officiel du groupe est *www.starentreprise.com* (chaque filiale a sa page) ; les applications de démonstration ont leur lien propre.
 COORDONNÉES OFFICIELLES (les seules que tu donnes)
@@ -172,8 +174,9 @@ export async function envoyerWhatsApp(phoneId: string, token: string, a: string,
   try {
     const r = await fetch(`${baseGraph()}/${versionGraph()}/${phoneId}/messages`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
       body: JSON.stringify({ messaging_product: "whatsapp", to: a, type: "text", text: { body: texte.slice(0, 3800), preview_url: false } }), signal: AbortSignal.timeout(15000) });
+    if (!r.ok) { const j = (await r.json().catch(() => ({}))) as { error?: { code?: number; message?: string } }; console.error(`[sarah] envoi texte refusé par Meta : HTTP ${r.status}, code ${j.error?.code ?? "?"}, ${String(j.error?.message ?? "").slice(0, 200)}`); }
     return r.ok;
-  } catch { return false; }
+  } catch (e) { console.error("[sarah] envoi texte impossible :", e instanceof Error ? e.message : "erreur"); return false; }
 }
 export async function envoyerDocument(phoneId: string, token: string, a: string, d: { link: string; filename: string; caption: string }): Promise<boolean> {
   try {
