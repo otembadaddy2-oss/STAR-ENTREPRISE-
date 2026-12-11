@@ -450,7 +450,11 @@ const actions = o.commande && o.commande.genre !== "rdv" ? `\n\nRépondez à ce 
   if (!f.ok) { if (f.code === "secours") return repondre(MESSAGE_SECOURS_SARAH, { escalade: true, motif: "Message de détresse : à contacter sans attendre" }); return repondre(f.message("STAR ENTREPRISE"), { escalade: f.code === "injection", motif: f.code === "injection" ? "Tentative de faire changer les règles de Sarah" : "" }); }
   // IA
   const hist = (await sql`SELECT role, texte FROM starvibe_sarah_msg WHERE tel_hash = ${tel} ORDER BY id DESC LIMIT ${HISTORIQUE}`) as { role: string; texte: string }[];
-  const messages = preparerHistorique(hist.reverse());
+  // Un simple salut après plus de 12 h de silence : accueil comme un nouveau client, sans reprendre l'ancien sujet (il le rouvrira s'il le souhaite).
+  const salutSeul = /^\s*(bonjour|bonsoir|salut|salutations|coucou|hello|hi|mboté|mbote|bjr|bsr|cc)[\s!.,?🙂😊👋🙏]*$/iu.test(texteClient);
+  const precedent = salutSeul ? ((await sql`SELECT created_at FROM starvibe_sarah_msg WHERE tel_hash = ${tel} AND id < ${monId} ORDER BY id DESC LIMIT 1`) as { created_at: string }[])[0] : undefined;
+  const nouvelAccueil = !!precedent && Date.now() - new Date(precedent.created_at).getTime() > 12 * 3600 * 1000;
+  const messages = nouvelAccueil ? [{ role: "user", content: texteClient }] : preparerHistorique(hist.reverse());
   const ia = await appelerSarah(messages, contact.nb_messages <= 1, await lireReglage(sql, CLES.notes), await contexteDynamique(sql));
   // Le client a écrit une ou deux lignes de plus pendant que je préparais ma réponse : c'est le traitement du message le plus récent qui répond (avec tout l'historique), pour ne pas répondre deux fois à la suite.
   const plusRecent = (await sql`SELECT 1 FROM starvibe_sarah_msg WHERE tel_hash = ${tel} AND role = 'user' AND id > ${monId} LIMIT 1`) as unknown[];
