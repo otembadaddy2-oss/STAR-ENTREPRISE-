@@ -31,12 +31,16 @@ const A = [
     "Santé, habitat, voyages, quotidien, création, famille : dites à notre service à la clientèle ce dont vous avez besoin.", ["Santé et social", "Habitat", "Voyages et prestige", "Création"], "women-hug.jpg", "50% 30%", { c: "#BE5B74", t: "#F6DCE3" }, "star"],
   ["06-annonce-service-clientele", "Nouveau · disponible 24 h sur 24", "STAR ENTREPRISE", "Écrivez-nous sur WhatsApp, nous vous répondons.",
     "Produits, services, prix, catalogues, commandes, rendez-vous, devis : tout se demande ici, 24 h sur 24.", ["Réponse rapide", "24 h sur 24", "Un seul numéro pour tout le groupe"], "laughing.jpg", "50% 35%", { c: "#C97A2B", t: "#F6E2C6" }, "star"],
+  ["07-bonnes-fetes-et-bonne-annee-2027", "Bonnes fêtes de fin d'année", "STAR ENTREPRISE · KOMYO", "Bonnes fêtes de fin d'année et bonne année 2027 !",
+    "Merci pour votre confiance. Que 2027 vous apporte santé, bonheur et réussite, à vous et à toute votre famille.", ["Santé", "Bonheur", "Réussite"], "laughing.jpg", "50% 30%", { c: "#B98A1A", t: "#F5E9C2" }, "star"],
+  ["08-joyeux-noel-star-entreprise-komyo", "STAR ENTREPRISE · KOMYO", "Joyeux Noël", "Joyeux Noël à toute votre famille !",
+    "STAR ENTREPRISE et KOMYO vous souhaitent un joyeux Noël, plein de joie, de paix et de partage.", ["Joie", "Paix", "Partage"], "kitchen.jpg", "50% 40%", { c: "#C75C46", t: "#F8DDD3" }, "star", "Noël"],
 ];
 
 
 function html(a, H) {
-  const [slug, ruban, etiq, titre, appui, puces, photo, pos, ac, logo] = a;
-  const story = H > 1400;
+  const [slug, ruban, etiq, titre, appui, puces, photo, pos, ac, logo, an = "2027"] = a;
+  const story = H > 1400; const festif = /noel|fetes/.test(slug);
   const phH = story ? 960 : 700, cardTop = phH - 60, cardH = H - cardTop;
   const logoImg = logo === "komyo" ? LOGO_KOMYO : LOGO_PROFIL;
   return `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -50,6 +54,7 @@ function html(a, H) {
 body{width:1080px;height:${H}px;background:#FBF5E9;font-family:M,sans-serif;color:#33261C;overflow:hidden}
 #p{position:relative;width:1080px;height:${H}px;background:#FBF5E9}
 .ph{position:absolute;left:0;top:0;width:1080px;height:${phH}px;background:url(${PH(photo)}) ${pos}/cover no-repeat;filter:saturate(1.05)}
+.ph::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 12% 22%,rgba(255,230,150,.95) 0 4px,transparent 5px),radial-gradient(circle at 30% 10%,rgba(255,230,150,.8) 0 3px,transparent 4px),radial-gradient(circle at 55% 18%,rgba(255,230,150,.9) 0 5px,transparent 6px),radial-gradient(circle at 72% 8%,rgba(255,230,150,.8) 0 3px,transparent 4px),radial-gradient(circle at 88% 30%,rgba(255,230,150,.9) 0 4px,transparent 5px),radial-gradient(circle at 8% 55%,rgba(255,230,150,.7) 0 3px,transparent 4px),radial-gradient(circle at 93% 58%,rgba(255,230,150,.8) 0 4px,transparent 5px),radial-gradient(circle at 45% 40%,rgba(255,230,150,.5) 0 3px,transparent 4px);opacity:${festif ? 1 : 0}}
 .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,22,8,.38) 0%,rgba(40,22,8,0) 38%,rgba(251,245,233,.30) 100%)}
 .logo{position:absolute;left:44px;top:44px;width:${logo === "komyo" ? 210 : 132}px;height:132px;border-radius:25px;overflow:hidden;box-shadow:0 10px 28px rgba(60,35,10,.28);border:3px solid rgba(255,255,255,.92);background:#fff;display:flex;align-items:center;justify-content:center}
 .logo img{height:${logo === "komyo" ? 118 : 132 * 640 / 500}px;${logo === "komyo" ? "" : `position:absolute;left:${-132 * 70 / 500}px;top:${-132 * 70 / 500}px;max-width:none`}}
@@ -69,7 +74,7 @@ body{width:1080px;height:${H}px;background:#FBF5E9;font-family:M,sans-serif;colo
 </style></head><body><div id="p">
 <div class="ph"></div>
 <div class="logo"><img src="${logoImg}"></div>
-<div class="an">2027</div>
+<div class="an">${an}</div>
 <div class="rub">${ruban}</div>
 <div class="card">
   <div class="nom">${etiq}</div>
