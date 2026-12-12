@@ -20,4 +20,10 @@ Nom : `rappel_rendez_vous`
 Nom : `suivi_commande`
 > Bonjour, STAR ENTREPRISE vous informe : votre demande {{1}} est {{2}}. Écrivez-nous ici pour toute question.
 
+## 4. accuse_visite (futur système d'accueil STAR ACCUEIL, à créer au moment du pilote)
+Nom : `accuse_visite` — en-tête image : logo officiel STAR ENTREPRISE.
+> Bonjour {{1}}, merci de votre visite chez STAR ENTREPRISE. Votre visite n° {{2}} ({{3}}) a été enregistrée le {{4}}. Statut : {{5}}. Pour toute question, répondez à ce message : notre service à la clientèle vous répond.
+
+Variables : {{1}} prénom, {{2}} numéro de ticket (A-012), {{3}} motif, {{4}} date et heure, {{5}} statut (traitée, en cours, à rappeler). Voir `docs/dossier/DOSSIER-SARAH-ET-ACCUEIL-STAR-ENTREPRISE.md`, section 7.
+
 Seul le modèle 1 est relié au code pour l'instant ; les deux autres seront branchés quand Carry les aura créés et que Meta les aura approuvés.

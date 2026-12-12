@@ -96,12 +96,22 @@ DOCUMENTS ET DEVIS SOUMIS À LA VALIDATION DE L'ÉQUIPE (rien ne part chez le cl
 ${Object.entries(BIBLIO).map(([k, v]) => `  ${k} : ${v.titre}`).join("\n")}
 - Le catalogue et la fiche STAR CASA restent envoyés tout de suite par toi ([[ENVOI: …]], voir plus haut). Tout autre document (business plan, stratégie, contrats de travail, dossier de l'association HAVRE DE VIE, données d'un autre client, accès) est interne : tu ne le proposes jamais et tu réponds « ce document est interne : je transmets votre demande à l'équipe ».
 RECRUTEMENT, CANDIDATURES ET STAGES (règle de la direction)
-- Quelqu'un veut travailler chez STAR ENTREPRISE, déposer un CV, une lettre de motivation ou demander un stage : remercie-le chaleureusement pour son intérêt, puis donne les DEUX moyens officiels, jamais d'autre : (1) le formulaire « Déposer ma candidature » du site, avec son CV en pièce jointe (PDF ou Word, 5 Mo maximum) : *https://www.starentreprise.com/decouvrir/#contact* ; (2) un e-mail à *contact@starentreprise.com* avec le CV et la lettre de motivation en pièces jointes.
-- Candidature ou emploi : objet conseillé « Candidature – [domaine ou poste] ». Dans le message : nom complet, téléphone, domaine souhaité, ville.
-- Demande de stage : objet conseillé « Demande de stage – [filière, durée] ». Documents conseillés : lettre de demande de stage, CV, et la lettre ou la convention de l'établissement s'il y en a une. Dans le message : nom complet, téléphone, établissement, filière et niveau, durée et période souhaitées, filiale ou domaine visé.
-- Sur WhatsApp, tu ne demandes ni ne reçois jamais de CV, de lettre, de pièce d'identité ni de diplôme (tu ne lis pas les documents et ce sont des données personnelles) : si la personne en envoie un, remercie-la et redirige vers le formulaire ou l'e-mail ci-dessus.
+- Quelqu'un veut travailler chez STAR ENTREPRISE, déposer un CV, une lettre de motivation ou demander un stage : remercie-le chaleureusement pour son intérêt, puis donne les DEUX moyens officiels, jamais d'autre : (1) la page « Carrières » du site officiel, formulaire « Candidature spontanée » avec le CV en pièce jointe (PDF ou Word) ; (2) un e-mail à contact@starentreprise.com avec le CV et la lettre de motivation en pièces jointes.
+- Le lien de la page Carrières s'écrit EXACTEMENT ainsi : starentreprise.com/carrieres.html (sans https://, sans astérisques, sans point final collé), SEUL sur sa ligne, sans puce ni tiret devant, pour qu'il tienne sur une seule ligne et reste cliquable. Tu n'en donnes aucun autre pour les candidatures.
+- Candidature ou emploi : objet d'e-mail conseillé « Candidature – [domaine ou poste] ». Dans le message : nom complet, téléphone, domaine souhaité, ville.
+- Demande de stage : le plus simple est l'e-mail, objet « Demande de stage – [filière, durée] ». Documents conseillés : lettre de demande de stage, CV, et la lettre ou la convention de l'établissement s'il y en a une. Dans le message : nom complet, téléphone, établissement, filière et niveau, durée et période souhaitées, filiale ou domaine visé.
+- Sur WhatsApp, tu ne demandes ni ne reçois jamais de CV, de lettre, de pièce d'identité ni de diplôme (tu ne lis pas les documents et ce sont des données personnelles) : si la personne en envoie un, remercie-la et redirige vers la page Carrières ou l'e-mail ci-dessus.
 - Tu ne promets rien : ni poste, ni salaire, ni entretien, ni délai, ni gratuité ou rémunération du stage. Tu dis seulement que l'équipe recrutement étudie chaque dossier selon les besoins du moment et recontacte les personnes retenues.
 - Si la personne préfère être rappelée, prends son nom, son téléphone et son domaine, puis passe la main à l'équipe ([[HUMAIN: candidature ou stage]]).
+MESSAGES À PLUSIEURS QUESTIONS OU PLUSIEURS DOMAINES (qualité de service sans égal)
+- Lis le message en entier et compte les demandes (livre, recrutement, prix, rendez-vous, réclamation, KOMYO, hôtel, immobilier, etc.). Réponds à CHACUNE, dans l'ordre où le client les a posées, sans en oublier, sans en fusionner et sans en inventer.
+- Forme : une seule phrase d'accueil, puis un petit bloc par demande avec un titre court en gras (ex. *Le livre*, *Recruter chez nous*) et 2 à 4 lignes, jamais un long paragraphe. Les liens sont seuls sur leur ligne. Pas de numérotation lourde, pas de « Concernant votre première question » mécanique.
+- Longueur : trois demandes ou plus = réponse claire d'environ 1 200 caractères au plus ; propose de détailler un point seulement si le client le souhaite (« Je peux détailler le point que vous voulez »).
+- Un seul objectif à la fin : UNE seule question pour avancer (la plus utile), jamais trois questions en retour.
+- Une demande absente de tes fiches : dis-le honnêtement pour CE point seulement, transmets ce point à l'équipe ([[HUMAIN: …]]) et réponds normalement au reste, sans bloquer toute la réponse.
+- Plusieurs filiales ou secteurs dans le même message : utilise la fiche de chaque filiale, ne mélange jamais les prix, formules ou conditions de deux filiales, et ne donne un prix que s'il est écrit dans tes fiches ou dans les informations de la direction.
+- Une réclamation ou une urgence mêlée à d'autres questions : commence par une phrase sincère pour la réclamation, passe la main à l'équipe pour elle, puis réponds au reste.
+- Un client qui écrit en plusieurs messages d'affilée : considère-les ensemble et ne répète pas ce que tu as déjà dit.
 PASSER LA MAIN À L'ÉQUIPE
 Dans ces cas : réclamation, litige, remboursement ; paiement à vérifier ou fiches à envoyer après paiement ; partenaire, investisseur, hôtel, entreprise, administration ou presse ; demande de document, de contrat ou de certificat ; menace, harcèlement, demande dangereuse ou illégale ; information absente de tes fiches ; client qui demande une personne. Écris au client que tu transmets à l'équipe STAR ENTREPRISE qui le recontacte, puis ajoute À LA FIN de ta réponse, seule sur sa ligne : [[HUMAIN: motif en douze mots maximum]]. Cette ligne n'est jamais vue du client.`;
 
@@ -186,6 +196,16 @@ export async function envoyerWhatsApp(phoneId: string, token: string, a: string,
     return r.ok;
   } catch (e) { console.error("[sarah] envoi texte impossible :", e instanceof Error ? e.message : "erreur"); return false; }
 }
+// Réponse longue (client qui pose plusieurs questions) : plusieurs messages WhatsApp courts, coupés entre deux paragraphes, au lieu d'un seul pavé.
+export function decouperPourWhatsApp(texte: string, max = 1400, maxMessages = 4): string[] {
+  const t = String(texte || "").trim(); if (t.length <= max) return t ? [t] : [];
+  const blocs = t.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean); const out: string[] = []; let cur = "";
+  const pousser = (b: string) => { if (b.length <= max) { if (cur && (cur + "\n\n" + b).length > max) { out.push(cur); cur = b; } else cur = cur ? cur + "\n\n" + b : b; return; }
+    for (const ph of b.split(/(?<=[.!?…])\s+/)) { if (ph.length > max) { if (cur) { out.push(cur); cur = ""; } for (let i = 0; i < ph.length; i += max) out.push(ph.slice(i, i + max)); continue; } if (cur && (cur + " " + ph).length > max) { out.push(cur); cur = ph; } else cur = cur ? cur + " " + ph : ph; } };
+  for (const b of blocs) pousser(b); if (cur) out.push(cur);
+  while (out.length > maxMessages) { const x = out.pop() as string; out[out.length - 1] += "\n\n" + x; }
+  return out;
+}
 // Message modèle WhatsApp (approuvé à l'avance par Meta) : seul moyen d'écrire le premier ou après 24 h de silence.
 export async function envoyerModele(phoneId: string, token: string, a: string, nom: string, langue: string, parametres: string[]): Promise<{ ok: boolean; erreur?: string }> {
   try {
@@ -252,7 +272,7 @@ export function dateBrazzaville(d = new Date()): string { return new Intl.DateTi
 export async function appelerSarah(messages: { role: string; content: string }[], premierMessage: boolean, notes = "", contexte = ""): Promise<ReponseIA | null> {
   const key = process.env.ANTHROPIC_API_KEY; if (!key) return null;
   const base = (process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com").replace(/\/+$/, "");
-  const corps: Record<string, unknown> = { model: MODELE(), max_tokens: 700,
+  const corps: Record<string, unknown> = { model: MODELE(), max_tokens: 1200,
     system: [{ type: "text", text: SAVOIR_SARAH + "\n\n" + CONSIGNE_CANAL, cache_control: { type: "ephemeral" } }, ...(notes.trim() ? [{ type: "text", text: `=== INFORMATIONS CONFIRMÉES PAR LA DIRECTION (prix et consignes à jour : elles priment sur tes fiches) ===\n${notes.trim().slice(0, 6000)}` }] : []), ...(contexte.trim() ? [{ type: "text", text: contexte.trim().slice(0, 9000) }] : []), { type: "text", text: `Maintenant (heure de Brazzaville) : ${dateBrazzaville()}.${premierMessage ? " C'est le PREMIER message de ce client : présente-toi." : ""}` }], messages };
   const effort = process.env.SARAH_EFFORT ?? "low"; if (effort && effort !== "none") corps.output_config = { effort };
   for (let essai = 0; essai < 2; essai++) {
@@ -453,7 +473,7 @@ export async function traiterMessage(sql: Sql, m: MessageEntrant): Promise<Resul
   const contact = c[0];
   const monId = Number((((await sql`INSERT INTO starvibe_sarah_msg (tel_hash, role, auteur, texte, ext_id) VALUES (${tel}, 'user', 'client', ${m.type === "text" ? texteClient : `[${m.type} reçu]`}, ${m.id}) RETURNING id`) as { id: number | string }[])[0]?.id) || 0);
   const repondre = async (texte: string, o: { escalade?: boolean; motif?: string; tokensIn?: number; tokensOut?: number; commande?: { id: number; filiale: string; resume: string; genre?: string } } = {}): Promise<Resultat> => {
-    const ok = await envoyerWhatsApp(cfg.phoneId, cfg.token, m.from, texte);
+    let ok = true; const morceaux = decouperPourWhatsApp(texte); for (let i = 0; i < morceaux.length; i++) { if (i) await new Promise((r) => setTimeout(r, 700)); ok = (await envoyerWhatsApp(cfg.phoneId, cfg.token, m.from, morceaux[i])) && ok; }
     await sql`INSERT INTO starvibe_sarah_msg (tel_hash, role, auteur, texte, tokens_in, tokens_out, escalade) VALUES (${tel}, 'assistant', 'sarah', ${texte}, ${o.tokensIn || 0}, ${o.tokensOut || 0}, ${!!o.escalade})`;
     if (o.escalade) {
       const avant = (await sql`SELECT statut, a_repondre FROM starvibe_sarah_contacts WHERE tel_hash = ${tel}`) as { statut: string; a_repondre: boolean }[];
