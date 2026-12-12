@@ -17,7 +17,7 @@
 
   /* ---------------- état ---------------- */
   var S; function vide() { return { site: 'star', tickets: [], compt: {}, appel: null, recents: [], vol: 1, guichet: '1', agent: '' }; }
-  function charger() { try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; } if (!S || !Array.isArray(S.tickets)) S = vide(); S.recents = S.recents || []; S.compt = S.compt || {}; if (!SITES[S.site]) S.site = 'star'; if (typeof S.vol !== 'number') S.vol = 1; }
+  function charger() { try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; } if (!S || !Array.isArray(S.tickets)) S = vide(); S.recents = S.recents || []; S.compt = S.compt || {}; if (!SITES[S.site]) S.site = 'star'; if (typeof S.vol !== 'number') S.vol = 1; if (S.theme !== 'sombre') S.theme = 'clair'; document.body.classList.toggle('clair', S.theme === 'clair'); }
   function sauver() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } try { if (bc) bc.postMessage('maj'); } catch (e) { } }
   var bc = null; try { bc = new BroadcastChannel('star-accueil'); bc.onmessage = function () { charger(); rafraichir(true); }; } catch (e) { }
   window.addEventListener('storage', function (e) { if (e.key === KEY) { charger(); rafraichir(true); } });
@@ -195,7 +195,7 @@
   }
   function montrerAccuse(t) {
     var z = $('#gFiche'); var lien = 'https://wa.me/' + t.tel.replace(/\D/g, '') + '?text=' + encodeURIComponent(t.accuse.texte);
-    z.innerHTML = '<div class="haut"><span class="gcode">' + E(t.code) + '</span><b>Visite terminée ✓</b></div><div class="accuse"><img src="img/logo-star.webp" alt=""><div><p><b>Accusé de réception WhatsApp</b> (simulation : dans la version connectée il part tout seul avec le modèle approuvé « accuse_visite »).</p><p style="margin-top:8px;color:#fff">' + E(t.accuse.texte) + '</p></div></div><div class="actions-g"><a class="gros or" style="text-decoration:none" target="_blank" rel="noopener" href="' + E(lien) + '">Tester sur WhatsApp</a><button class="second" id="gSuite">Visiteur suivant</button></div>';
+    z.innerHTML = '<div class="haut"><span class="gcode">' + E(t.code) + '</span><b>Visite terminée ✓</b></div><div class="accuse"><img src="img/logo-star.webp" alt=""><div><p><b>Accusé de réception WhatsApp</b> (simulation : dans la version connectée il part tout seul avec le modèle approuvé « accuse_visite »).</p><p class="texte-acc" style="margin-top:8px">' + E(t.accuse.texte) + '</p></div></div><div class="actions-g"><a class="gros or" style="text-decoration:none" target="_blank" rel="noopener" href="' + E(lien) + '">Tester sur WhatsApp</a><button class="second" id="gSuite">Visiteur suivant</button></div>';
     $('#gSuite').addEventListener('click', function () { rafraichir(); });
   }
   function rendreGuichet() {
@@ -212,9 +212,10 @@
     var max = 1, cpt = {}; j.forEach(function (t) { cpt[t.pref] = (cpt[t.pref] || 0) + 1; max = Math.max(max, cpt[t.pref]); });
     $('#dMotifs').innerHTML = site().motifs.map(function (m) { var n = cpt[m[0]] || 0; return '<div class="barre-m"><span>' + E(m[1]) + '</span><i style="width:' + Math.round(n / max * 100) + '%;min-width:' + (n ? 6 : 0) + 'px"></i><b>' + n + '</b></div>'; }).join('');
     $('#dTable').innerHTML = j.length ? j.slice().sort(function (a, b) { return b.cree - a.cree; }).slice(0, 12).map(function (t) { return '<div class="ligne-f"><span><b>' + E(t.code) + '</b></span><span>' + E(t.prenom) + ' · ' + E(motifDe(t.pref)) + '</span><span class="badge">' + E(t.statut === 'fini' ? STATUTS[t.resultat] || 'terminée' : t.statut === 'attente' ? 'en attente' : 'en cours') + '</span></div>'; }).join('') : '<p class="mini">Aucune visite pour le moment.</p>';
-    $('#dSite').value = S.site; $('#dVol').value = S.vol;
+    $('#dSite').value = S.site; $('#dVol').value = S.vol; $('#dTheme').value = S.theme;
   }
   $('#dSite').addEventListener('change', function () { S.site = $('#dSite').value; sauver(); rafraichir(); toast('Site : ' + site().nom); });
+  $('#dTheme').addEventListener('change', function () { S.theme = $('#dTheme').value; document.body.classList.toggle('clair', S.theme === 'clair'); sauver(); });
   $('#dVol').addEventListener('input', function () { S.vol = parseFloat($('#dVol').value); sauver(); });
   $('#dBip').addEventListener('click', function () { audio(); son.scan(); });
   $('#dRaz').addEventListener('click', function () { if (confirm('Tout remettre à zéro (visites, numéros) ?')) { var v = S.vol, s = S.site; S = vide(); S.vol = v; S.site = s; sauver(); rafraichir(); toast('Remis à zéro'); } });
