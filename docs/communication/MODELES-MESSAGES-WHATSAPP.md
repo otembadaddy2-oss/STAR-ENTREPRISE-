@@ -21,6 +21,7 @@ Nom : `suivi_commande`
 > Bonjour, STAR ENTREPRISE vous informe : votre demande {{1}} est {{2}}. Écrivez-nous ici pour toute question.
 
 ## 4. accuse_visite (futur système d'accueil STAR ACCUEIL, à créer au moment du pilote)
+**État : créé et soumis à examen par Carry le 12/12/2026 à 21 h 26 (statut « En cours d'examen »), compte STAR Entreprise (ID 1706623967535792), catégorie Utilitaire, langue French (fr), en-tête image (logo), pied de page « Un seul groupe, toutes les solutions pour votre vie », validité 12 heures, sans bouton.**
 Nom : `accuse_visite` — en-tête image : logo officiel STAR ENTREPRISE.
 > Bonjour {{1}}, merci de votre visite chez STAR ENTREPRISE. Votre visite n° {{2}} ({{3}}) a été enregistrée le {{4}}. Statut : {{5}}. Pour toute question, répondez à ce message : notre service à la clientèle vous répond.
 
