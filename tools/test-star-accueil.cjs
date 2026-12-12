@@ -20,14 +20,14 @@ let ko = 0; const ok = (c, m) => { console.log((c ? "OK  " : "KO  ") + m); if (!
   ok(await p.locator("#s-infos.on").count() === 1 && (await p.inputValue("#f-nom")) === "SPÉCIMEN", "informations préremplies depuis la pièce de démonstration");
   await shot("5-infos"); await p.click("#bInfosOk"); await p.waitForTimeout(900);
   await p.click('#motifs .motif[data-p="R"]'); await p.fill("#f-tel", "+242 05 000 00 01"); await p.check("#f-cons"); await shot("6-visite");
-  await p.click("#bEnvoyer"); await p.waitForTimeout(1500); await shot("7-ticket");
+  await p.click("#bEnvoyer"); await p.waitForTimeout(450); await shot("6b-chargeur"); ok(await p.locator("#occupe.on").count() === 1, "le chargeur (quatre points) s'affiche pendant la création du ticket"); await p.waitForTimeout(1500); await shot("7-ticket");
   const code = (await p.textContent("#tCode")).trim(); ok(/^R-001$/.test(code), "ticket créé : " + code);
   await p.click("#bNouveau"); await p.waitForTimeout(500);
   await p.click('#onglets button[data-v="salle"]'); await p.waitForTimeout(900); await shot("8-salle");
   ok(/R-001/.test(await p.textContent("#sFile")), "l'écran de salle montre le numéro en attente");
-  await p.click('#onglets button[data-v="guichet"]'); await p.waitForTimeout(700); await p.click("#gSuivant"); await p.waitForTimeout(700);
+  await p.click('#onglets button[data-v="guichet"]'); await p.waitForTimeout(700); await p.click("#gSuivant"); await p.waitForTimeout(1200);
   ok(/R-001/.test(await p.textContent("#gFiche")), "le guichet appelle R-001"); await p.click("#gRecevoir"); await p.waitForTimeout(500); await shot("9-guichet");
-  await p.click("#gTerminer"); await p.waitForTimeout(700); await shot("10-accuse");
+  await p.click("#gTerminer"); await p.waitForTimeout(1500); await shot("10-accuse");
   ok(/Accusé de réception WhatsApp/.test(await p.textContent("#gFiche")) && /Statut : traitée/.test(await p.textContent("#gFiche")), "accusé de réception généré avec le statut");
   await p.click('#onglets button[data-v="direction"]'); await p.waitForTimeout(700); await p.click("#dExemples"); await p.waitForTimeout(500); await shot("11-direction");
   ok(/R-001/.test(await p.textContent("#dTable")), "direction : visite listée");
