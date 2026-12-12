@@ -16,6 +16,7 @@ import { ALERTE_TEL_DEFAUT, CLES, bibliotheque, changerStatutCommande, deciderEn
 
 const ORG_STAFF = "star_entreprise";
 const PAUSE_HEURES = () => Number(process.env.SARAH_PAUSE_HEURES) > 0 ? Number(process.env.SARAH_PAUSE_HEURES) : 2;
+const PAUSE_MINUTES = () => Number(process.env.SARAH_PAUSE_MINUTES) > 0 ? Number(process.env.SARAH_PAUSE_MINUTES) : 2;   // après une réponse de l'équipe : Sarah se tait seulement quelques minutes, puis reprend seule
 const chiffres = (s: string) => String(s || "").replace(/\D/g, "");
 const masquerId = (s: string) => (s.length <= 6 ? s : s.slice(0, 3) + "•".repeat(s.length - 6) + s.slice(-3));
 
@@ -203,7 +204,7 @@ export default async (req: Request, _context: Context) => {
     const cfg = await configSarah(sql as never); if (!cfg.phoneId || !cfg.token) return json({ error: "La ligne WhatsApp n'est pas connectée" }, 400);
     const ok = await envoyerWhatsApp(cfg.phoneId, cfg.token, dechiffrer(c.tel_chiffre), texte);
     await sql`INSERT INTO starvibe_sarah_msg (tel_hash, role, auteur, texte) VALUES (${tel}, 'assistant', 'equipe', ${texte})`;
-    await sql`UPDATE starvibe_sarah_contacts SET statut = 'humain', a_repondre = false, pause_ia_jusqu = now() + make_interval(hours => ${PAUSE_HEURES()}) WHERE tel_hash = ${tel}`;
+    await sql`UPDATE starvibe_sarah_contacts SET statut = 'ia', motif = '', a_repondre = false, pause_ia_jusqu = now() + make_interval(mins => ${PAUSE_MINUTES()}) WHERE tel_hash = ${tel}`;
     return json({ ok, envoye: ok, avertissement: ok ? undefined : "Meta n'a pas livré le message (la fenêtre de 24 h après le dernier message du client est peut-être fermée)." });
   }
   if (action === "pause") { const h = Math.min(72, Math.max(1, Math.round(Number(b.heures)) || PAUSE_HEURES())); await sql`UPDATE starvibe_sarah_contacts SET pause_ia_jusqu = now() + make_interval(hours => ${h}), statut = 'humain' WHERE tel_hash = ${tel}`; return json({ ok: true, heures: h }); }

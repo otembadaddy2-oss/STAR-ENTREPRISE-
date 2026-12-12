@@ -34,7 +34,7 @@ const LIMITE_GLOBALE_HEURE = () => Number(process.env.SARAH_MAX_PAR_HEURE) > 0 ?
 const HISTORIQUE = 14;           // derniers messages relus par Sarah
 const RETENTION_JOURS = 90;      // les messages sont effacés après 90 jours
 
-export const MESSAGE_NON_TEXTE = "Merci pour votre message. Pour l'instant je lis seulement les messages écrits : pouvez-vous m'écrire votre demande en quelques mots ? J'ai prévenu l'équipe STAR ENTREPRISE de ce que vous avez envoyé.";
+export const MESSAGE_NON_TEXTE = "Merci pour votre message 🙂 Pour bien vous répondre, pouvez-vous me l'écrire en quelques mots ? Notre équipe STAR ENTREPRISE a été prévenue de ce que vous avez envoyé et reste attentive.";
 export const MESSAGE_PANNE = "Je rencontre une petite difficulté technique. J'ai transmis votre message à l'équipe STAR ENTREPRISE : une personne vous répond dès que possible. Merci de votre patience.";
 export const MESSAGE_TROP = "Vous m'écrivez beaucoup en peu de temps. Je vous réponds dès que possible : laissez-moi quelques minutes, ou l'équipe STAR ENTREPRISE vous rappelle si c'est urgent.";
 export const MESSAGE_SECOURS_SARAH = "Je suis sincèrement désolée que vous traversiez cela. Vous n'êtes pas seul(e). Parlez dès maintenant à un proche de confiance. En cas de danger : police 117, pompiers 118, violences et harcèlement 1444 (gratuits). Je préviens l'équipe STAR ENTREPRISE pour qu'une personne vous contacte.";
@@ -462,7 +462,9 @@ const actions = o.commande && o.commande.genre !== "rdv" ? `\n\nRépondez à ce 
     return { statut: ok ? "repondu" : "echec_envoi", escalade: !!o.escalade };
   };
   // pause : une personne de l'équipe a repris la conversation
-  if (contact.statut === "humain" || (contact.pause_ia_jusqu && new Date(contact.pause_ia_jusqu).getTime() > Date.now())) { await sql`UPDATE starvibe_sarah_contacts SET a_repondre = true WHERE tel_hash = ${tel}`; return { statut: "pause" }; }
+  const pauseEnCours = !!contact.pause_ia_jusqu && new Date(contact.pause_ia_jusqu).getTime() > Date.now();
+  if (!pauseEnCours && contact.statut === "humain" && contact.pause_ia_jusqu) await sql`UPDATE starvibe_sarah_contacts SET statut = 'ia', pause_ia_jusqu = NULL WHERE tel_hash = ${tel}`;   // la pause de l'équipe est finie : Sarah reprend d'elle-même
+  if (pauseEnCours || (contact.statut === "humain" && !contact.pause_ia_jusqu)) { await sql`UPDATE starvibe_sarah_contacts SET a_repondre = true WHERE tel_hash = ${tel}`; return { statut: "pause" }; }
   // limites
   const n = Number((((await sql`SELECT COUNT(*) AS n FROM starvibe_sarah_msg WHERE tel_hash = ${tel} AND role = 'user' AND created_at > now() - interval '1 hour'`) as { n: string }[])[0]?.n) || 0);
   if (n > LIMITE_CONTACT_HEURE()) { if (n === LIMITE_CONTACT_HEURE() + 1) await repondre(MESSAGE_TROP); return { statut: "limite" }; }
@@ -474,13 +476,18 @@ const actions = o.commande && o.commande.genre !== "rdv" ? `\n\nRépondez à ce 
   const f = filtreEntrant(texteClient);
   if (!f.ok) { if (f.code === "secours") return repondre(MESSAGE_SECOURS_SARAH, { escalade: true, motif: "Message de détresse : à contacter sans attendre" }); return repondre(f.message("STAR ENTREPRISE"), { escalade: f.code === "injection", motif: f.code === "injection" ? "Tentative de faire changer les règles de Sarah" : "" }); }
   // IA
-  const hist = (await sql`SELECT role, texte FROM starvibe_sarah_msg WHERE tel_hash = ${tel} ORDER BY id DESC LIMIT ${HISTORIQUE}`) as { role: string; texte: string }[];
+  const hist = (await sql`SELECT role, texte, auteur, created_at FROM starvibe_sarah_msg WHERE tel_hash = ${tel} ORDER BY id DESC LIMIT ${HISTORIQUE}`) as { role: string; texte: string; auteur: string; created_at: string }[];
   // Un simple salut après plus de 12 h de silence : accueil comme un nouveau client, sans reprendre l'ancien sujet (il le rouvrira s'il le souhaite).
   const salutSeul = /^\s*(bonjour|bonsoir|salut|salutations|coucou|hello|hi|mboté|mbote|bjr|bsr|cc)[\s!.,?🙂😊👋🙏]*$/iu.test(texteClient);
   const precedent = salutSeul ? ((await sql`SELECT created_at FROM starvibe_sarah_msg WHERE tel_hash = ${tel} AND id < ${monId} ORDER BY id DESC LIMIT 1`) as { created_at: string }[])[0] : undefined;
   const nouvelAccueil = !!precedent && Date.now() - new Date(precedent.created_at).getTime() > 12 * 3600 * 1000;
   const messages = nouvelAccueil ? [{ role: "user", content: texteClient }] : preparerHistorique(hist.reverse());
-  const ia = await appelerSarah(messages, contact.nb_messages <= 1, await lireReglage(sql, CLES.notes), await contexteDynamique(sql));
+  // Une personne de l'équipe vient de répondre à ce client (moins de 24 h) : Sarah reprend avec naturel et fait le lien, sans rien répéter ni promettre.
+  const recents = [...hist].sort((x, y) => new Date(y.created_at).getTime() - new Date(x.created_at).getTime());   // du plus récent au plus ancien (hist peut déjà avoir été retourné)
+  const derniereEquipe = !nouvelAccueil && recents.length && recents[0].role === "user" ? recents.slice(1).find((h) => h.role === "assistant") : undefined;
+  const apresEquipe = !!derniereEquipe && derniereEquipe.auteur === "equipe" && Date.now() - new Date(derniereEquipe.created_at).getTime() < 24 * 3600 * 1000;
+  const noteEquipe = apresEquipe ? "REPRISE APRÈS L'ÉQUIPE : une personne de l'équipe STAR ENTREPRISE a répondu à ce client juste avant (son message est dans l'historique, signé « équipe »). Tu reprends la conversation avec naturel, courtoisie et le sourire : tu fais brièvement le lien (par exemple « J'espère que vous avez bien reçu la réponse de notre équipe ») sans répéter ce que l'équipe a déjà dit, tu ne contredis ni ne complètes jamais ses promesses avec des informations que tu n'as pas, tu ne parles ni de « support » ni de « robot », et tu réponds ensuite directement au nouveau message du client, puis tu poses UNE question pour avancer." : "";
+  const ia = await appelerSarah(messages, contact.nb_messages <= 1, await lireReglage(sql, CLES.notes), (noteEquipe ? noteEquipe + "\n\n" : "") + (await contexteDynamique(sql)));
   // Le client a écrit une ou deux lignes de plus pendant que je préparais ma réponse : c'est le traitement du message le plus récent qui répond (avec tout l'historique), pour ne pas répondre deux fois à la suite.
   const plusRecent = (await sql`SELECT 1 FROM starvibe_sarah_msg WHERE tel_hash = ${tel} AND role = 'user' AND id > ${monId} LIMIT 1`) as unknown[];
   if (plusRecent.length) return { statut: "remplace" };
