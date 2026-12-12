@@ -361,6 +361,7 @@ globalThis.fetch = vraiFetch;
   ok(m.attente === "sac en cuir artisanal" && !/ATTENTE|\[\[/.test(m.sans) && /nous vous prévenons/.test(m.sans), "liste d'attente : le marqueur est lu puis retiré du message du client");
   ok(S.extraireMarqueurs("Bonjour", []).attente === "", "liste d'attente : sans marqueur, personne n'est inscrit");
   ok(/\[\[ATTENTE/.test(S.CONSIGNE_CANAL) && /clairement OUI/.test(S.CONSIGNE_CANAL) && /ni date ni prix/.test(S.CONSIGNE_CANAL), "consigne : Sarah ne promet rien, demande l'accord et n'inscrit que sur un OUI clair");
+  ok(/RECRUTEMENT, CANDIDATURES ET STAGES/.test(S.CONSIGNE_CANAL) && /decouvrir\/#contact/.test(S.CONSIGNE_CANAL) && /contact@starentreprise\.com/.test(S.CONSIGNE_CANAL) && /Demande de stage/.test(S.CONSIGNE_CANAL) && /ni poste, ni salaire/.test(S.CONSIGNE_CANAL), "consigne : recrutement et stages = formulaire du site ou e-mail, aucune promesse, pas de CV sur WhatsApp");
   ok(/Tu ne dis JAMAIS « nous avons déjà échangé aujourd'hui »/.test(S.CONSIGNE_CANAL), "consigne : plus de « déjà échangé aujourd'hui »");
   const tel = "attente-test-" + Date.now();
   await sql`INSERT INTO starvibe_sarah_contacts (tel_hash, tel_chiffre, nom, nb_messages, dernier_message) VALUES (${tel}, ${(await import("../netlify/functions/_entreprise.mts")).chiffrer("242040000000")}, 'Test', 1, now())`;

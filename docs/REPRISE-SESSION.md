@@ -197,3 +197,8 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 ## 12 déc 2026, ~01h30 — DÉPLOYÉ (PR #112, fusion d82a624) : réponses rapides, pause de 2 minutes, reprise automatique
 - Console : « Réponse rapide » (8 textes), envoi → Sarah se tait 2 min (SARAH_PAUSE_MINUTES) puis répond seule ; consigne « REPRISE APRÈS L'ÉQUIPE » (fait le lien avec courtoisie). Bug corrigé : statut « humain » avec pause expirée bloquait Sarah indéfiniment (ce que Claude avait dit de la pause de 2 h était faux).
 - Message vocal/photo : réponse automatique plus chaleureuse. Higgsfield : solde 0,23 crédit ; coût d'une affiche ≈ 1 crédit (GPT Image 2.6) ; PLUS annuel (offre jusqu'au 12 déc.) non pris, recharge 500 crédits = 29,41 $ conseillée sur accord.
+
+## Note du 12 décembre 2026 (nuit) — recrutement et affiche Architecte
+- Sarah (consigne `RECRUTEMENT, CANDIDATURES ET STAGES` + fiche `docs/sarah/FILIALES-FICHES-DETAILLEES.md`) : pour emploi, CV, lettre de motivation ou stage, elle donne les deux moyens officiels — formulaire « Déposer ma candidature » (https://www.starentreprise.com/decouvrir/#contact, CV PDF/Word 5 Mo) ou e-mail contact@starentreprise.com (objets « Candidature – domaine » / « Demande de stage – filière, durée ») ; jamais de CV reçu sur WhatsApp, aucune promesse (poste, salaire, délai, rémunération du stage) ; rappel demandé → `[[HUMAIN: candidature ou stage]]`. Test ajouté dans `tools/test-sarah.mts`.
+- Affiche « Architecte » corrigée (`affiches/corrections/`, outils `tools/nettoyer-affiche-architecte.py` + `tools/corriger-affiche-architecte.js`) : logo officiel, lien Sarah, ancien 06 effacé du fond, sans cadres.
+- Déploiement groupé demandé par Carry : voir le dernier commit/PR.
