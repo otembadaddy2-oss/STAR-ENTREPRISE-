@@ -59,6 +59,7 @@
       <canvas class="surcouche" id="surcouche"></canvas>
       <div class="cadre"><i></i><i></i><i></i><i></i><div class="ligne"></div></div>
       <div class="flash" id="flash"></div>
+      <div class="chargeur petit" id="chPetit" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="qualite" id="qualite">Caméra en préparation…</div>
       <img class="capture" id="capture" alt="">
     </div>
@@ -155,6 +156,7 @@
   </div>
 </main>
 
+<div class="occupe" id="occupe" role="status" aria-live="polite" hidden><div class="chargeur" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p id="occupeMsg">Un instant…</p></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="scanner.js"></script>
 <script src="app.js"></script>

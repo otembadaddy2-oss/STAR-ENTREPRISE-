@@ -196,3 +196,22 @@ input,select,textarea{transition:border-color .25s ease,box-shadow .25s ease,bac
 .camera.pris .surcouche{display:none}
 
 @media (min-width:980px){.scene{margin-bottom:44px}}
+
+/* =============== chargeur : quatre points orange qui changent de formation (cercle, pyramide, croisement, ligne) =============== */
+.chargeur{--r:22px;position:relative;width:76px;height:76px;filter:drop-shadow(0 0 10px rgba(255,138,43,.55));animation:tourne 9s linear infinite}
+.chargeur i{position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd08a,#ff8a2b 55%,#e2540f);animation-duration:5.6s;animation-timing-function:cubic-bezier(.65,0,.35,1);animation-iteration-count:infinite}
+.chargeur i:nth-child(1){animation-name:dA}.chargeur i:nth-child(2){animation-name:dB}.chargeur i:nth-child(3){animation-name:dC}.chargeur i:nth-child(4){animation-name:dD}
+@keyframes dA{0%,100%{transform:translate(0,-24px)}20%{transform:translate(0,-26px) scale(1.1)}40%{transform:translate(20px,20px)}60%{transform:translate(-30px,0)}80%{transform:translate(-18px,-18px)}}
+@keyframes dB{0%,100%{transform:translate(24px,0)}20%{transform:translate(-24px,18px)}40%{transform:translate(-20px,20px)}60%{transform:translate(-10px,0)}80%{transform:translate(18px,-18px)}}
+@keyframes dC{0%,100%{transform:translate(0,24px)}20%{transform:translate(24px,18px)}40%{transform:translate(-20px,-20px)}60%{transform:translate(10px,0)}80%{transform:translate(18px,18px)}}
+@keyframes dD{0%,100%{transform:translate(-24px,0)}20%{transform:translate(0,2px) scale(.9)}40%{transform:translate(20px,-20px)}60%{transform:translate(30px,0)}80%{transform:translate(-18px,18px)}}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.chargeur.petit{--r:12px;position:absolute;right:10px;top:10px;width:44px;height:44px;transform:scale(.55);transform-origin:top right;opacity:0;transition:opacity .3s ease;pointer-events:none;animation:none}
+.camera:not(.detecte):not(.pris) .chargeur.petit{opacity:1}
+.chargeur.petit i{animation-duration:5.6s}
+.occupe{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:rgba(0,12,36,.72);backdrop-filter:blur(7px);opacity:0;transition:opacity .28s ease}
+.occupe[hidden]{display:none}.occupe.on{opacity:1}
+.occupe .chargeur{transform:scale(1.35)}
+.occupe p{font-weight:700;font-size:18px;letter-spacing:.3px;color:var(--lueur);text-shadow:0 2px 12px rgba(0,0,0,.6);animation:respire 2.2s ease-in-out infinite}
+@keyframes respire{50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.chargeur,.chargeur i,.occupe p{animation:none}}

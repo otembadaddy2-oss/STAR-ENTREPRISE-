@@ -27,6 +27,8 @@
   var duJour = function () { var j = jour(); return S.tickets.filter(function (t) { return t.jour === j; }); };
   var enAttente = function () { return duJour().filter(function (t) { return t.statut === 'attente'; }).sort(ordre); };
   function ordre(a, b) { var pa = a.urgence ? 0 : a.pref === 'RV' ? 1 : 2, pb = b.urgence ? 0 : b.pref === 'RV' ? 1 : 2; return pa - pb || a.cree - b.cree; }
+  /* Chargeur : voile avec quatre points orange qui changent de formation, pendant une tâche (cadrage, ticket, appel, accusé…). */
+  function occupe(msg, fn, ms) { var o = $('#occupe'); if (!o) { fn && fn(); return; } $('#occupeMsg').textContent = msg; o.hidden = false; requestAnimationFrame(function () { o.classList.add('on'); }); setTimeout(function () { try { fn && fn(); } finally { o.classList.remove('on'); setTimeout(function () { o.hidden = true; }, 300); } }, ms || 700); }
   function toast(t) { var e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function () { e.classList.remove('on'); }, 2600); }
 
   /* ---------------- sons (bip de scan fort) ---------------- */
@@ -109,6 +111,9 @@
   }
   function prendre() {
     if (verrou) return; var c = dessiner(1280); if (!c) { son.refus(); toast("La caméra n'est pas prête"); return; } verrou = true;
+    occupe('Cadrage et redressement de la pièce…', function () { traiterCapture(c); }, 650);
+  }
+  function traiterCapture(c) {
     var out = c, cadre = false;
     if (quadL && window.StarScanner) { var f = c.width / AW, pts = StarScanner.reduire(quadL.map(function (p) { return { x: p.x * f, y: p.y * f }; }), 0.012); try { var r = StarScanner.redresser(c, pts, 1100, StarScanner.ratioPropre(ratioQ)); if (r) { out = StarScanner.ameliorer(r); cadre = true; } } catch (e) { out = c; } }
     var url = out.toDataURL('image/jpeg', 0.85); verrou = false; valider(url); if (cadre) toast('Pièce cadrée et redressée automatiquement ✓');
@@ -140,13 +145,16 @@
     if (!visite.pref) { err.textContent = 'Choisissez le motif de votre visite.'; son.refus(); return; }
     if (tel.replace(/\D/g, '').length < 8) { err.textContent = 'Indiquez votre numéro WhatsApp (au moins 8 chiffres).'; son.refus(); return; }
     if (!$('#f-cons').checked) { err.textContent = 'Cochez la case d\'accord pour continuer.'; son.refus(); return; }
+    occupe('Création de votre ticket…', function () { creerTicket(tel); }, 900);
+  });
+  function creerTicket(tel) {
     var t = { id: 't' + Date.now() + Math.floor(Math.random() * 99), jour: jour(), cree: Date.now(), site: S.site, pref: visite.pref, code: codeSuivant(visite.pref), urgence: $('#f-urg').checked, statut: 'attente', tel: tel,
       nom: $('#f-nom').value.trim(), prenom: $('#f-prenom').value.trim(), piece: { type: PIECES[visite.piece], numero: $('#f-num').value.trim(), nationalite: $('#f-nat').value.trim(), naissance: $('#f-nais').value, expire: $('#f-exp').value, faces: Object.keys(images).length }, note: '' };
     S.tickets.push(t); sauver(); images = {}; son.ok();
     $('#tCode').textContent = t.code; $('#tMotif').textContent = (S.site === 'havre' ? 'Accueil – ' : '') + motifDe(t.pref) + (t.urgence ? ' · PRIORITÉ' : '');
     var pos = enAttente().map(function (x) { return x.id; }).indexOf(t.id); $('#tAttente').textContent = pos <= 0 ? 'Vous êtes le prochain.' : pos + ' personne' + (pos > 1 ? 's' : '') + ' avant vous · environ ' + (pos * moyenne()) + ' min';
     etape('ticket');
-  });
+  }
   $('#bNouveau').addEventListener('click', function () { nouvelleVisite(); etape('splash'); });
   function moyenne() { var j = duJour().filter(function (t) { return t.fini && t.appele; }); if (!j.length) return 4; var s = j.reduce(function (a, t) { return a + (t.fini - t.appele); }, 0) / j.length / 60000; return Math.max(1, Math.round(s)); }
 
@@ -169,7 +177,7 @@
   $('#gAgent').addEventListener('input', function () { S.agent = $('#gAgent').value; sauver(); });
   $('#gSuivant').addEventListener('click', function () {
     audio(); if (enCours()) { son.refus(); toast('Terminez d\'abord la visite en cours'); return; } var f = enAttente(); if (!f.length) { toast("Personne en attente"); return; }
-    var t = f[0]; t.statut = 'appel'; t.guichet = S.guichet; t.appele = Date.now(); S.appel = { code: t.code, guichet: S.guichet, ts: Date.now() }; S.recents.unshift({ code: t.code, guichet: S.guichet, ts: Date.now() }); S.recents = S.recents.slice(0, 12); sauver(); son.ok(); rafraichir();
+    var t = f[0]; occupe('Appel du visiteur ' + t.code + '…', function () { t.statut = 'appel'; t.guichet = S.guichet; t.appele = Date.now(); S.appel = { code: t.code, guichet: S.guichet, ts: Date.now() }; S.recents.unshift({ code: t.code, guichet: S.guichet, ts: Date.now() }); S.recents = S.recents.slice(0, 12); sauver(); son.ok(); rafraichir(); }, 650);
   });
   $('#gRappel').addEventListener('click', function () { audio(); var t = enCours(); if (!t) { toast('Aucun numéro en cours'); return; } S.appel = { code: t.code, guichet: S.guichet, ts: Date.now() }; sauver(); son.ok(); rafraichir(); toast('Numéro ' + t.code + ' rappelé'); });
   function texteAccuse(t) { var d = new Date(t.fini || Date.now()); return 'Bonjour ' + t.prenom.split(' ')[0] + ', merci de votre visite chez STAR ENTREPRISE. Votre visite n° ' + t.code + ' (' + libelleMotif(t) + ') a été enregistrée le ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' à ' + pad(d.getHours()) + ' h ' + pad(d.getMinutes()) + '. Statut : ' + (STATUTS[t.resultat] || 'traitée') + '. Pour toute question, répondez à ce message : notre service à la clientèle vous répond.'; }
@@ -183,7 +191,7 @@
         '<h3>Résultat de la visite</h3><div class="resultat" id="gRes">' + Object.keys(STATUTS).map(function (k) { return '<button data-r="' + k + '" class="' + (k === resultatChoisi ? 'on' : '') + '">' + E(STATUTS[k].charAt(0).toUpperCase() + STATUTS[k].slice(1)) + '</button>'; }).join('') + '</div><textarea id="gNote" placeholder="Note interne (facultatif)"></textarea><div class="actions-g"><button class="gros or" id="gTerminer">Terminer et envoyer l\'accusé</button></div>');
     var r = $('#gRecevoir'); if (r) r.addEventListener('click', function () { t.statut = 'encours'; sauver(); son.ok(); rafraichir(); });
     $$('#gRes button').forEach(function (b) { b.addEventListener('click', function () { resultatChoisi = b.getAttribute('data-r'); $$('#gRes button').forEach(function (x) { x.classList.toggle('on', x === b); }); }); });
-    var fin = $('#gTerminer'); if (fin) fin.addEventListener('click', function () { t.statut = 'fini'; t.resultat = resultatChoisi; t.fini = Date.now(); t.note = ($('#gNote').value || '').slice(0, 300); t.accuse = { texte: texteAccuse(t), ts: Date.now(), simule: true }; if (S.appel && S.appel.code === t.code) S.appel = null; sauver(); son.ok(); resultatChoisi = 'traite'; montrerAccuse(t); rafraichir(); });
+    var fin = $('#gTerminer'); if (fin) fin.addEventListener('click', function () { occupe("Envoi de l'accusé de réception…", function () { t.statut = 'fini'; t.resultat = resultatChoisi; t.fini = Date.now(); t.note = ($('#gNote').value || '').slice(0, 300); t.accuse = { texte: texteAccuse(t), ts: Date.now(), simule: true }; if (S.appel && S.appel.code === t.code) S.appel = null; sauver(); son.ok(); resultatChoisi = 'traite'; montrerAccuse(t); rafraichir(); }, 900); });
   }
   function montrerAccuse(t) {
     var z = $('#gFiche'); var lien = 'https://wa.me/' + t.tel.replace(/\D/g, '') + '?text=' + encodeURIComponent(t.accuse.texte);
