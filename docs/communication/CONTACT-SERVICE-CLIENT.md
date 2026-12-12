@@ -87,3 +87,8 @@ Les 21 affiches de `affiches/filiales/` (dont la 21e, **STAR MBOTÉ**, programme
 
 ## À améliorer plus tard avec Higgsfield (à garder à côté, sur accord de Carry, crédits Higgsfield)
 Visuels de `merchandising/` (casquettes, T-shirts, tabliers, parasols), affiches de fêtes (Noël, bonnes fêtes) et affiches 2027 : les versions actuelles restent la base ; refaire le rendu avec Higgsfield en gardant logos officiels, texte et contact.
+
+## Réponse de l'équipe et reprise par Sarah (12 décembre 2026, décision de Carry)
+- Console : menu « Réponse rapide » (vocal, photo/document, demande reçue, nous vérifions, paiement à vérifier, réclamation, produit pas disponible, remerciement) : le texte se place avec le prénom, l'équipe le relit et l'envoie.
+- Après une réponse de l'équipe, Sarah se tait **2 minutes** seulement (réglable : variable SARAH_PAUSE_MINUTES), puis répond seule au prochain message du client, sans bouton. Elle voit la réponse de l'équipe dans l'historique et fait le lien avec courtoisie (« J'espère que vous avez bien reçu la réponse de notre équipe »), sans la répéter. Le bouton « Pause de Sarah (2 h) » reste pour une pause voulue ; « Rendre la main » reste facultatif.
+- Réponse automatique au vocal/photo : plus chaleureuse (« Merci pour votre message 🙂 pouvez-vous me l'écrire… »). Transcription automatique des vocaux : à chiffrer, sur accord.

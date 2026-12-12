@@ -209,7 +209,8 @@
   <div class="card">
     <div class="who" id="convWho"></div>
     <div class="bubbles" id="bubbles"></div>
-    <div class="field"><label for="fReply">Répondre au client comme équipe STAR ENTREPRISE</label><textarea id="fReply" maxlength="3500" placeholder="Votre message part tout de suite sur WhatsApp. Sarah se met en pause 2 heures."></textarea></div>
+    <div class="field"><label for="fQuick">Réponse rapide (vous pouvez la modifier avant d'envoyer)</label><select id="fQuick"><option value="">Choisir une réponse prête…</option></select></div>
+    <div class="field"><label for="fReply">Répondre au client comme équipe STAR ENTREPRISE</label><textarea id="fReply" maxlength="3500" placeholder="Votre message part tout de suite sur WhatsApp. Sarah se tait 2 minutes, puis répond seule au prochain message du client."></textarea></div>
     <div class="row">
       <button class="btn" id="btnSend">Envoyer</button>
       <button class="btn ok" id="btnDone">Marquer traité</button>
@@ -376,10 +377,25 @@
       b.disabled=false;
       if(!x.ok){note('convMsg',x.d.error);return;}
       $('fReply').value='';
-      if(x.d.envoye)note('convMsg','Message envoyé sur WhatsApp. Sarah est en pause pendant 2 heures.',true);else note('convMsg',x.d.avertissement||'Le message n\'a pas été livré.');
+      if(x.d.envoye)note('convMsg','Message envoyé sur WhatsApp. Sarah se tait 2 minutes, puis répond seule au prochain message du client.',true);else note('convMsg',x.d.avertissement||'Le message n\'a pas été livré.');
       rafraichirConv();$('convStatut').textContent='Équipe en cours';
     }).catch(function(e){b.disabled=false;note('convMsg',e.message);});
   };
+  // ---------- réponses rapides (texte prêt, modifiable avant l'envoi) ----------
+  var REPONSES=[
+    ['Message vocal reçu','Bonjour{P}, merci pour votre message vocal. Notre service à la clientèle ne peut pas encore écouter les messages vocaux : pourriez-vous nous écrire votre demande en quelques mots ? Nous vous répondons aussitôt. Merci de votre compréhension.\nL\'équipe STAR ENTREPRISE'],
+    ['Photo, document ou vidéo reçu','Bonjour{P}, merci pour votre envoi, nous l\'avons bien reçu. Pour mieux vous aider, pouvez-vous nous préciser par écrit ce que vous souhaitez ?\nL\'équipe STAR ENTREPRISE'],
+    ['Demande ou commande bien reçue','Bonjour{P}, votre demande est bien reçue. Notre équipe la traite et revient vers vous dans les meilleurs délais. Merci de votre confiance.\nL\'équipe STAR ENTREPRISE'],
+    ['Nous vérifions et revenons vers vous','Bonjour{P}, merci de votre message. Nous vérifions cette information et nous revenons vers vous aujourd\'hui. Merci de votre patience.\nL\'équipe STAR ENTREPRISE'],
+    ['Paiement à vérifier','Bonjour{P}, nous vérifions votre paiement. Pouvez-vous nous indiquer l\'heure, le numéro utilisé et la référence ? Nous vous confirmons dès que c\'est vérifié.\nL\'équipe STAR ENTREPRISE'],
+    ['Réclamation ou client mécontent','Bonjour{P}, nous sommes sincèrement désolés pour ce désagrément et nous vous remercions de nous l\'avoir signalé. Notre équipe s\'en occupe personnellement et vous répond rapidement.\nL\'équipe STAR ENTREPRISE'],
+    ['Produit pas encore disponible','Bonjour{P}, ce produit n\'est pas encore disponible chez STAR ENTREPRISE. Souhaitez-vous que nous vous prévenions dès qu\'il le sera ? Répondez simplement OUI.\nL\'équipe STAR ENTREPRISE'],
+    ['Remerciement et fin de conversation','Merci de votre confiance{P2}. N\'hésitez pas à nous écrire si vous avez besoin d\'autre chose. Excellente journée !\nL\'équipe STAR ENTREPRISE']
+  ];
+  (function(){var q=$('fQuick');REPONSES.forEach(function(r,i){var o=document.createElement('option');o.value=String(i);o.textContent=r[0];q.appendChild(o);});
+    q.onchange=function(){if(q.value==='')return;var nom=($('convWho').textContent||'').split(' · ')[0].trim();var pre=(nom&&nom!=='Client')?nom.split(/\s+/)[0]:'';
+      $('fReply').value=REPONSES[Number(q.value)][1].replace('{P}',pre?' '+pre:'').replace('{P2}',pre?' '+pre:'');q.value='';$('fReply').focus();};})();
+
   function simple(action,msg,retour){
     return function(){api('',{action:action,tel_hash:current}).then(function(x){
       if(!x.ok){note('convMsg',x.d.error);return;}
