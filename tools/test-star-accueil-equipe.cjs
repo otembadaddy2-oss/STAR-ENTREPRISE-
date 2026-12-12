@@ -1,0 +1,36 @@
+/* Test STAR ACCUEIL : profils, équipe en direct, supervision, assistance. Usage : OUT=dossier node tools/test-star-accueil-equipe.cjs */
+const { chromium } = require('playwright'); const OUT = process.env.OUT || '.';
+let fails = 0; const ok = (c, m) => { console.log((c ? 'OK  ' : 'ÉCHEC ') + m); if (!c) fails++; };
+(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 }); const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await p.goto('http://localhost:8769/star-accueil/#direction'); await p.waitForTimeout(600);
+  ok(await p.locator('#dEquipe .poste').count() === 5, 'quatre guichets + poste DG/PDG affichés');
+  await p.click('#dSimuler'); await p.waitForTimeout(500);
+  const tuiles = await p.locator('#dEquipe .poste').allInnerTexts();
+  ok(tuiles[0].includes('Aline') && tuiles[0].includes('9'), 'guichet 1 : agent et 9 visiteurs servis');
+  ok(tuiles[3].toLowerCase().includes('pause'), 'guichet 4 : en pause');
+  ok((await p.locator('#dAlertes').innerText()).includes('demande de l'), 'alerte « demande de l\'aide »');
+  ok((await p.locator('#dAlertes').innerText()).includes('attend depuis'), 'alerte d\'attente longue');
+  ok((await p.locator('#dClass .barre-m').count()) >= 4, 'classement de ceux qui reçoivent le plus');
+  await p.screenshot({ path: OUT + '/eq-direction.png', fullPage: true });
+  await p.click('#dEquipe [data-assister="1"]'); await p.waitForTimeout(200);
+  ok(await p.locator('#assist').isVisible(), 'fenêtre « Assister » ouverte (vue de l\'agent)');
+  await p.screenshot({ path: OUT + '/eq-assister.png' });
+  await p.click('#aPrendre'); await p.waitForTimeout(300);
+  const tDG = await p.locator('#dEquipe .poste').nth(4).innerText();
+  ok(/[A-Z]-\d{3}/.test(tDG) && !/Aucun visiteur/.test(tDG), 'le poste direction a pris le visiteur en charge');
+  ok((await p.locator('#dJournal').innerText()).includes('a pris en charge'), 'journal : prise en charge enregistrée');
+  await p.click('#profil'); await p.selectOption('#cProfil', 'agent4'); await p.click('#cOk'); await p.waitForTimeout(400);
+  ok(await p.locator('#onglets button:visible').count() === 1, 'profil agent : un seul onglet (Guichet)');
+  ok(await p.locator('#gNum').isDisabled(), 'profil agent : guichet verrouillé');
+  ok((await p.locator('#gNum').inputValue()) === '4', 'profil agent : guichet 4');
+  await p.click('#gStatut [data-s="absent"]'); await p.waitForTimeout(200);
+  await p.screenshot({ path: OUT + '/eq-guichet-agent.png', fullPage: true });
+  await p.click('#profil'); await p.selectOption('#cProfil', 'dg'); await p.click('#cOk'); await p.waitForTimeout(300);
+  await p.click('#onglets [data-v="direction"]'); await p.waitForTimeout(400);
+  ok((await p.locator('#dEquipe .poste').nth(3).innerText()).toLowerCase().includes('absent'), 'la direction voit le guichet 4 passé « absent »');
+  await p.click('#dDGvisible'); await p.click('#onglets [data-v="salle"]'); await p.waitForTimeout(300);
+  ok(errs.length === 0, 'aucune erreur dans la console' + (errs.length ? ' : ' + errs.join(' | ') : ''));
+  await b.close(); console.log(fails ? '\n' + fails + ' échec(s)' : '\nTous les contrôles équipe passent'); process.exit(fails ? 1 : 0);
+})();

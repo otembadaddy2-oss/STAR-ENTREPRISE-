@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#fff8ec">
-<title>STAR ACCUEIL — prototype</title>
+<title>STAR ACCUEIL</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icone-192.png">
 <link rel="apple-touch-icon" href="img/icone-192.png">
@@ -14,7 +14,9 @@
 <body class="clair" data-etape="splash" data-vue="borne">
 <div class="decor" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></div>
 <header class="barre" id="barre">
-  <div class="marque"><img src="img/logo-star.webp" alt="" width="34" height="34"><b id="siteNom">STAR ENTREPRISE</b><span class="demo">PROTOTYPE · DONNÉES FICTIVES</span></div>
+  <div class="marque" id="marque"><img src="img/logo-star.webp" alt="" width="34" height="34"><b id="siteNom">STAR ENTREPRISE</b></div>
+  <button class="profil installer" id="bInstallerBarre" type="button" hidden>Installer l'application</button>
+  <button class="profil" id="profil" type="button" aria-label="Changer de profil"><i></i><span id="profilTxt">PDG</span></button>
   <nav class="onglets" id="onglets" aria-label="Écrans">
     <button data-v="borne" class="on">Borne</button><button data-v="salle">Salle</button><button data-v="guichet">Guichet</button><button data-v="direction">Direction</button>
   </nav>
@@ -80,7 +82,7 @@
       <label>Nom<input id="f-nom" autocomplete="off"></label>
       <label>Prénoms<input id="f-prenom" autocomplete="off"></label>
       <label>N° de la pièce<input id="f-num" autocomplete="off"></label>
-      <label>Nationalité<input id="f-nat" autocomplete="off" placeholder="Ex. Congolaise"></label>
+      <label>Nationalité<input id="f-nat" autocomplete="off" placeholder="Votre nationalité"></label>
       <label>Date de naissance<input id="f-nais" type="date"></label>
       <label>Date d'expiration<input id="f-exp" type="date"></label>
     </div>
@@ -132,7 +134,9 @@
 <!-- ===================== GUICHET (agent) ===================== -->
 <main id="v-guichet" class="vue">
   <div class="pageg">
-    <div class="ligne-g"><label>Guichet n°<select id="gNum"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>Agent<input id="gAgent" placeholder="Votre prénom" autocomplete="off"></label><div class="compteur" id="gCompteur"></div></div>
+    <div class="ligne-g"><label>Guichet n°<select id="gNum"><option>1</option><option>2</option><option>3</option><option>4</option><option value="DG">DG</option></select></label><label>Agent<input id="gAgent" placeholder="Votre prénom" autocomplete="off"></label><div class="compteur" id="gCompteur"></div></div>
+    <div class="statut-poste" id="gStatut"><button data-s="dispo">Disponible</button><button data-s="pause">En pause</button><button data-s="absent">Absent</button><button class="aide-btn" id="gAide" type="button">Demander de l'aide</button></div>
+    <div class="msg-dg" id="gMsg" hidden></div>
     <div class="actions-g"><button class="gros or" id="gSuivant">Appeler le suivant</button><button class="second" id="gRappel">Rappeler le numéro</button></div>
     <div class="fiche" id="gFiche"><p class="vide">Aucun visiteur en cours. Appuyez sur « Appeler le suivant ».</p></div>
     <div class="liste"><h3>File d'attente</h3><div id="gFile"></div></div>
@@ -142,15 +146,29 @@
 <!-- ===================== DIRECTION ===================== -->
 <main id="v-direction" class="vue">
   <div class="pageg">
+    <div class="liste" id="dVerrou" hidden><h3>Accès réservé à la direction</h3><p class="mini">Connectez-vous avec le profil DG ou PDG (bouton en haut à droite).</p></div>
+    <div id="dContenu">
+    <div class="liste"><h3>Équipe en direct</h3><div class="equipe" id="dEquipe"></div></div>
+    <div class="liste"><h3>À surveiller</h3><div id="dAlertes"></div></div>
     <div class="stats" id="dStats"></div>
     <div class="liste"><h3>Visites par motif (aujourd'hui)</h3><div id="dMotifs"></div></div>
     <div class="liste"><h3>Dernières visites</h3><div class="tableau" id="dTable"></div></div>
-    <div class="liste"><h3>Réglages de la démonstration</h3>
+    <div class="liste"><h3>Qui reçoit le plus de visiteurs (aujourd'hui)</h3><div id="dClass"></div></div>
+    <div class="liste"><h3>Journal d'activité (qui a fait quoi)</h3><div id="dJournal"></div></div>
+    </div>
+    <div class="liste" id="dInstall"><h3>Installer l'application (téléphone, tablette, ordinateur)</h3>
+      <p class="mini" id="dInstallEtat">Installez STAR ACCUEIL comme une vraie application : icône sur l'écran d'accueil ou le bureau, ouverture plein écran, utilisable même avec une connexion faible.</p>
+      <div class="rang"><button class="gros or" id="bInstaller" type="button">Installer l'application</button><button class="second" id="bKiosque" type="button">Mode borne plein écran</button></div>
+      <details style="margin-top:10px"><summary>Comment faire si le bouton ne répond pas</summary>
+        <ul class="mini" style="padding-left:18px;line-height:1.6"><li><b>Téléphone Android (Chrome)</b> : menu ⋮ → « Installer l'application » (ou « Ajouter à l'écran d'accueil »).</li><li><b>iPhone / iPad (Safari uniquement)</b> : bouton Partager → « Sur l'écran d'accueil ».</li><li><b>Ordinateur (Chrome ou Edge)</b> : icône « Installer » à droite de la barre d'adresse, ou menu ⋮ → « Enregistrer et partager » → « Installer STAR ACCUEIL ».</li><li><b>Borne ou tablette d'accueil</b> : installez l'application, ouvrez-la puis touchez « Mode borne plein écran ». Pour en sortir : touchez cinq fois le logo en haut à gauche.</li></ul></details>
+    </div>
+    <div class="liste" id="dReglages"><h3>Réglages</h3>
       <div class="reglages">
         <label>Site<select id="dSite"><option value="star">STAR ENTREPRISE</option><option value="havre">Clinique HAVRE DE VIE (Association HAVRE DE VIE)</option></select></label>
         <label>Thème<select id="dTheme"><option value="clair">Clair (blanc, or, brun)</option><option value="sombre">Sombre (marine, or, brun)</option></select></label>
         <label>Volume du bip<input type="range" id="dVol" min="0.2" max="1" step="0.05"></label>
-        <div class="rang"><button class="second" id="dBip">Tester le bip de scan</button><button class="second" id="dExemples">Ajouter 8 visites d'exemple</button><button class="second danger" id="dRaz">Tout remettre à zéro</button></div>
+        <label class="coche"><input type="checkbox" id="dDGvisible"> <span>Afficher « Guichet DG » sur l'écran de la salle (sinon : « Accueil prioritaire », plus discret)</span></label>
+        <div class="rang"><button class="second" id="dSimuler">Charger une journée d'équipe d'exemple</button><button class="second" id="dBip">Tester le bip de scan</button><button class="second" id="dExemples">Ajouter 8 visites d'exemple</button><button class="second danger" id="dRaz">Tout remettre à zéro</button></div>
       </div>
       <p class="mini">Photos : Unsplash (crédits dans photos/CREDITS.md). Prototype : les données restent uniquement sur cet appareil. Aucune image de pièce n'est conservée. La version connectée (plusieurs appareils, envoi WhatsApp automatique) est la phase 2.</p>
     </div>
@@ -158,7 +176,10 @@
 </main>
 
 <div class="occupe" id="occupe" role="status" aria-live="polite" hidden><div class="chargeur" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p id="occupeMsg">Un instant…</p></div>
+<div class="modale" id="connexion" hidden><div class="modale-c" role="dialog" aria-label="Connexion"><h2>Connexion</h2><p class="mini">Démonstration : on choisit un profil. Dans la version connectée, chaque personne a son identifiant et son mot de passe personnels, créés par la direction. Ne tapez jamais un vrai mot de passe ici.</p><label>Profil<select id="cProfil"><option value="pdg">PDG</option><option value="dg">DG</option><option value="agent1">Agent d'accueil — guichet 1</option><option value="agent2">Agent d'accueil — guichet 2</option><option value="agent3">Agent d'accueil — guichet 3</option><option value="agent4">Agent d'accueil — guichet 4</option></select></label><div class="actions-g"><button class="gros or" id="cOk">Se connecter</button><button class="lien" id="cAnnuler">Annuler</button></div></div></div>
+<div class="modale" id="assist" hidden><div class="modale-c" role="dialog" aria-label="Assister un agent"><div id="assistC"></div><div class="actions-g"><button class="lien" id="aFermer">Fermer</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
+<script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 <script src="scanner.js"></script>
 <script src="app.js"></script>
 </body>

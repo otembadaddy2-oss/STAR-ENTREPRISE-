@@ -12,7 +12,8 @@ import { ensureSchema, db, json } from "./_db.mts";
 import { requireAuth } from "./_auth.mts";
 import { randomBytes } from "node:crypto";
 import { chiffrer, dechiffrer, nettoyer } from "./_entreprise.mts";
-import { ALERTE_TEL_DEFAUT, CLES, bibliotheque, changerStatutCommande, deciderEnvoi, prevenirAttente, MODELE_DISPO_DEFAUT, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, definirProfilWhatsApp, ecrireReglage, envoyerWhatsApp, etatEnvironnement } from "./_sarah.mts";
+import { SAVOIR_SARAH } from "./_sarah_savoir.mts";
+import { lireFiches, oublierCacheFiches, ALERTE_TEL_DEFAUT, CLES, bibliotheque, changerStatutCommande, deciderEnvoi, prevenirAttente, MODELE_DISPO_DEFAUT, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, definirProfilWhatsApp, ecrireReglage, envoyerWhatsApp, etatEnvironnement } from "./_sarah.mts";
 
 const ORG_STAFF = "star_entreprise";
 const PAUSE_HEURES = () => Number(process.env.SARAH_PAUSE_HEURES) > 0 ? Number(process.env.SARAH_PAUSE_HEURES) : 2;
@@ -79,6 +80,11 @@ export default async (req: Request, _context: Context) => {
     if (url.searchParams.get("notes") === "1") {
       const lire = async (k: string) => (((await sql`SELECT value FROM starvibe_settings WHERE key = ${k}`) as { value: string }[])[0]?.value) || "";
       return json({ notes: await lire(CLES.notes), alerteTel: (await lire(CLES.alerte)) || ALERTE_TEL_DEFAUT });
+    }
+    if (url.searchParams.get("fiches") === "1") {
+      const f = await lireFiches(sql as never, true);
+      const complet = f.complet.trim().length > 2000;
+      return json({ ajouts: f.ajouts, source: complet ? "base" : "code", longueurCode: SAVOIR_SARAH.length, texteComplet: url.searchParams.get("complet") === "1" ? (complet ? f.complet : SAVOIR_SARAH) : undefined });
     }
     const conv = url.searchParams.get("conv");
     if (conv) {
@@ -152,6 +158,16 @@ export default async (req: Request, _context: Context) => {
     if (alerte) { if (alerte.length < 8) return json({ error: "Numéro d'alerte invalide" }, 400); await ecrireReglage(sql as never, CLES.alerte, alerte); }
     return json({ ok: true });
   }
+  if (action === "fiches_ajouts") {
+    const t = String(b.ajouts ?? "").replace(/\u0000/g, "").slice(0, 60000);
+    await ecrireReglage(sql as never, CLES.savoirAjouts, t); oublierCacheFiches(); return json({ ok: true, longueur: t.length });
+  }
+  if (action === "fiches_complet") {
+    const t = String(b.texte ?? "").replace(/\u0000/g, "").slice(0, 400000);
+    if (t.trim().length < 2000 || !/Sarah/.test(t)) return json({ error: "Texte trop court ou incomplet : les fiches n'ont pas été remplacées." }, 400);
+    await ecrireReglage(sql as never, CLES.savoirComplet, t); oublierCacheFiches(); return json({ ok: true, longueur: t.length });
+  }
+  if (action === "fiches_reinitialiser") { await ecrireReglage(sql as never, CLES.savoirComplet, ""); oublierCacheFiches(); return json({ ok: true }); }
   if (action === "photo_profil") {
     const cfg = await configSarah(sql as never); if (!cfg.phoneId || !cfg.token) return json({ ok: false, error: "Identifiant du numéro ou jeton manquant" }, 400);
     const r = await definirProfilWhatsApp(cfg.phoneId, cfg.token);

@@ -382,4 +382,16 @@ globalThis.fetch = vraiFetch;
   ok(!r2.ok && /déjà été prévenu/.test(r2.erreur || ""), "prévenir : jamais deux fois le même client");
   await sql`DELETE FROM starvibe_sarah_attente WHERE tel_hash = ${tel}`; await sql`DELETE FROM starvibe_sarah_msg WHERE tel_hash = ${tel}`; await sql`DELETE FROM starvibe_sarah_contacts WHERE tel_hash = ${tel}`;
 }
+
+// ---- fiches de Sarah lues en base (sans déploiement)
+{
+  const { savoirEffectif } = await import("../netlify/functions/_sarah.mts");
+  const { SAVOIR_SARAH } = await import("../netlify/functions/_sarah_savoir.mts");
+  ok(savoirEffectif({ ajouts: "", complet: "" }) === SAVOIR_SARAH, "fiches : sans réglage, Sarah utilise les fiches du code");
+  const avecAjout = savoirEffectif({ ajouts: "## Nouveau produit TEST\nPrix confirmé 1 234 FCFA", complet: "" });
+  ok(avecAjout.startsWith(SAVOIR_SARAH) && avecAjout.includes("Nouveau produit TEST"), "fiches : une fiche ajoutée s'ajoute après les fiches d'origine");
+  ok(savoirEffectif({ ajouts: "", complet: "Trop court" }) === SAVOIR_SARAH, "fiches : un remplacement trop court est ignoré (protection)");
+  const long = "Tu es Sarah. " + "x".repeat(3000);
+  ok(savoirEffectif({ ajouts: "", complet: long }).startsWith("Tu es Sarah."), "fiches : un texte complet en base remplace les fiches du code");
+}
 console.log(ko ? `\n${ko} ÉCHEC(S)` : "\nTous les contrôles passent"); process.exit(ko ? 1 : 0);

@@ -17,7 +17,7 @@
 
   /* ---------------- état ---------------- */
   var S; function vide() { return { site: 'star', tickets: [], compt: {}, appel: null, recents: [], vol: 1, guichet: '1', agent: '' }; }
-  function charger() { try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; } if (!S || !Array.isArray(S.tickets)) S = vide(); S.recents = S.recents || []; S.compt = S.compt || {}; if (!SITES[S.site]) S.site = 'star'; if (typeof S.vol !== 'number') S.vol = 1; if (S.theme !== 'sombre') S.theme = 'clair'; document.body.classList.toggle('clair', S.theme === 'clair'); }
+  function charger() { try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; } if (!S || !Array.isArray(S.tickets)) S = vide(); S.recents = S.recents || []; S.compt = S.compt || {}; if (!SITES[S.site]) S.site = 'star'; if (typeof S.vol !== 'number') S.vol = 1; if (S.theme !== 'sombre') S.theme = 'clair'; document.body.classList.toggle('clair', S.theme === 'clair'); var tg = null; try { tg = sessionStorage.getItem('starAccueil.g'); } catch (e) { } if (tg) S.guichet = tg; S.postes = S.postes || {}; S.journal = S.journal || []; }
   function sauver() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } try { if (bc) bc.postMessage('maj'); } catch (e) { } }
   var bc = null; try { bc = new BroadcastChannel('star-accueil'); bc.onmessage = function () { charger(); rafraichir(true); }; } catch (e) { }
   window.addEventListener('storage', function (e) { if (e.key === KEY) { charger(); rafraichir(true); } });
@@ -29,6 +29,7 @@
   function ordre(a, b) { var pa = a.urgence ? 0 : a.pref === 'RV' ? 1 : 2, pb = b.urgence ? 0 : b.pref === 'RV' ? 1 : 2; return pa - pb || a.cree - b.cree; }
   /* Chargeur : voile avec quatre points orange qui changent de formation, pendant une tâche (cadrage, ticket, appel, accusé…). */
   function occupe(msg, fn, ms) { var o = $('#occupe'); if (!o) { fn && fn(); return; } $('#occupeMsg').textContent = msg; o.hidden = false; requestAnimationFrame(function () { o.classList.add('on'); }); setTimeout(function () { try { fn && fn(); } finally { o.classList.remove('on'); setTimeout(function () { o.hidden = true; }, 300); } }, ms || 700); }
+  function libG(g) { return String(g) === 'DG' ? (S.dgVisible ? 'Guichet DG' : 'Accueil prioritaire') : 'Guichet ' + g; }
   function toast(t) { var e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function () { e.classList.remove('on'); }, 2600); }
 
   /* ---------------- sons (bip de scan fort) ---------------- */
@@ -44,7 +45,7 @@
     ok: function () { ton(880, 0, 0.12, 'triangle', 0.9); ton(1318, 0.13, 0.22, 'triangle', 0.9); },
     appel: function () { ton(784, 0, 0.5, 'sine', 1); ton(622, 0.55, 0.7, 'sine', 1); }
   };
-  function annoncer(t) { son.appel(); try { if (!window.speechSynthesis) return; var m = 'Numéro ' + t.code.replace('-', ', ').replace(/^([A-Z]+),/, function (_, l) { return l.split('').join(' ') + ','; }) + '. Guichet ' + t.guichet + '.'; var u = new SpeechSynthesisUtterance(m); u.lang = 'fr-FR'; u.rate = 0.92; setTimeout(function () { speechSynthesis.speak(u); }, 1500); } catch (e) { } }
+  function annoncer(t) { son.appel(); try { if (!window.speechSynthesis) return; var m = 'Numéro ' + t.code.replace('-', ', ').replace(/^([A-Z]+),/, function (_, l) { return l.split('').join(' ') + ','; }) + '. ' + libG(t.guichet) + '.'; var u = new SpeechSynthesisUtterance(m); u.lang = 'fr-FR'; u.rate = 0.92; setTimeout(function () { speechSynthesis.speak(u); }, 1500); } catch (e) { } }
 
   /* ---------------- navigation ---------------- */
   var vueCourante = 'borne';
@@ -90,8 +91,8 @@
     var x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, cw, ch); cam.classList.toggle('detecte', !!q); if (!q) return;
     var sc = Math.max(cw / w, ch / h), ox = (cw - w * sc) / 2, oy = (ch - h * sc) / 2, pts = q.map(function (p) { return { x: p.x * sc + ox, y: p.y * sc + oy }; }), bon = stablesQ >= 3;
     x.beginPath(); pts.forEach(function (p, i) { i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y); }); x.closePath();
-    x.fillStyle = bon ? 'rgba(89,214,138,.16)' : 'rgba(240,196,24,.13)'; x.fill(); x.lineWidth = 4; x.strokeStyle = bon ? '#59d68a' : '#f0c018'; x.shadowColor = bon ? '#59d68a' : '#f0b40c'; x.shadowBlur = 14; x.stroke(); x.shadowBlur = 0;
-    pts.forEach(function (p) { x.beginPath(); x.arc(p.x, p.y, 7, 0, 6.3); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 3; x.strokeStyle = bon ? '#59d68a' : '#f0b40c'; x.stroke(); });
+    x.fillStyle = bon ? 'rgba(255,255,255,.2)' : 'rgba(240,196,24,.13)'; x.fill(); x.lineWidth = 4; x.strokeStyle = bon ? '#ffffff' : '#f0c018'; x.shadowColor = bon ? '#ffffff' : '#f0b40c'; x.shadowBlur = 14; x.stroke(); x.shadowBlur = 0;
+    pts.forEach(function (p) { x.beginPath(); x.arc(p.x, p.y, 7, 0, 6.3); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 3; x.strokeStyle = bon ? '#ffffff' : '#f0b40c'; x.stroke(); });
   }
   function evaluer() {
     if (verrou) return; var c = dessiner(AW); if (!c) return; var qa = qualite(c), det = null;
@@ -129,7 +130,7 @@
   $('#bManuel').addEventListener('click', function () { audio(); arreterCamera(); visite.manuel = true; versInfos(); });
   function versInfos() {
     arreterCamera(); etape('infos');
-    if (visite.demo) { setV('nom', 'SPÉCIMEN'); setV('prenom', 'MARIE LOUISE'); setV('num', '000-00-0000000'); setV('nat', 'Congolaise'); setV('nais', '1990-01-01'); setV('exp', '2031-12-31'); $('#infosAide').textContent = 'Lecture de la pièce de démonstration. Vérifiez et corrigez si besoin : c\'est vous qui confirmez.'; }
+    if (visite.demo) { setV('nom', 'SPÉCIMEN'); setV('prenom', 'MARIE LOUISE'); setV('num', '000-00-0000000'); setV('nat', 'Exemple'); setV('nais', '1990-01-01'); setV('exp', '2031-12-31'); $('#infosAide').textContent = 'Lecture de la pièce de démonstration. Vérifiez et corrigez si besoin : c\'est vous qui confirmez.'; }
     else $('#infosAide').textContent = visite.manuel ? 'Saisissez vos informations comme sur votre pièce.' : 'Photo enregistrée. Dans cette version, recopiez vos informations : la lecture automatique de la pièce est branchée dans la phase 2.';
   }
   function setV(k, v) { $('#f-' + k).value = v; }
@@ -161,9 +162,9 @@
   /* ---------------- salle ---------------- */
   var dernierAppelVu = null;
   function rendreSalle(depuisAutre) {
-    var a = S.appel; $('#sCode').textContent = a ? a.code : '—'; $('#sGuichet').textContent = a ? 'Guichet ' + a.guichet : 'En attente du prochain visiteur';
+    var a = S.appel; $('#sCode').textContent = a ? a.code : '—'; $('#sGuichet').textContent = a ? libG(a.guichet) : 'En attente du prochain visiteur';
     var f = enAttente(); $('#sFile').innerHTML = f.length ? f.slice(0, 8).map(function (t) { return '<div class="ligne-f"><b>' + E(t.code) + '</b><span>' + E(motifDe(t.pref)) + (t.urgence ? ' <i class="badge urg">PRIORITÉ</i>' : '') + '</span></div>'; }).join('') : '<p class="mini">Personne en attente.</p>';
-    $('#sRecents').innerHTML = S.recents.length ? S.recents.slice(0, 5).map(function (r) { return '<div class="ligne-f"><b>' + E(r.code) + '</b><span>Guichet ' + E(r.guichet) + '</span></div>'; }).join('') : '<p class="mini">Aucun appel pour le moment.</p>';
+    $('#sRecents').innerHTML = S.recents.length ? S.recents.slice(0, 5).map(function (r) { return '<div class="ligne-f"><b>' + E(r.code) + '</b><span>' + E(libG(r.guichet)) + '</span></div>'; }).join('') : '<p class="mini">Aucun appel pour le moment.</p>';
     if (a && a.ts !== dernierAppelVu) { if (dernierAppelVu !== null && depuisAutre !== 'init') { var e = $('#sAppel'); e.classList.remove('nouveau'); void e.offsetWidth; e.classList.add('nouveau'); if (vueCourante === 'salle' && sonSalle) annoncer({ code: a.code, guichet: a.guichet }); } dernierAppelVu = a.ts; }
   }
   var sonSalle = false;
@@ -173,13 +174,13 @@
 
   /* ---------------- guichet ---------------- */
   var enCours = function () { return duJour().filter(function (t) { return (t.statut === 'appel' || t.statut === 'encours') && String(t.guichet) === String(S.guichet); })[0] || null; };
-  $('#gNum').addEventListener('change', function () { S.guichet = $('#gNum').value; sauver(); rafraichir(); });
-  $('#gAgent').addEventListener('input', function () { S.agent = $('#gAgent').value; sauver(); });
+  $('#gNum').addEventListener('change', function () { S.guichet = $('#gNum').value; try { sessionStorage.setItem('starAccueil.g', S.guichet); } catch (e) { } sauver(); rafraichir(); });
+  $('#gAgent').addEventListener('input', function () { S.agent = $('#gAgent').value; poste(S.guichet).agent = S.agent; sauver(); });
   $('#gSuivant').addEventListener('click', function () {
     audio(); if (enCours()) { son.refus(); toast('Terminez d\'abord la visite en cours'); return; } var f = enAttente(); if (!f.length) { toast("Personne en attente"); return; }
-    var t = f[0]; occupe('Appel du visiteur ' + t.code + '…', function () { t.statut = 'appel'; t.guichet = S.guichet; t.appele = Date.now(); S.appel = { code: t.code, guichet: S.guichet, ts: Date.now() }; S.recents.unshift({ code: t.code, guichet: S.guichet, ts: Date.now() }); S.recents = S.recents.slice(0, 12); sauver(); son.ok(); rafraichir(); }, 650);
+    var t = f[0]; occupe('Appel du visiteur ' + t.code + '…', function () { var po = poste(S.guichet); po.statut = 'dispo'; po.dernier = Date.now(); t.statut = 'appel'; t.guichet = S.guichet; t.agent = po.agent || S.agent || ''; t.appele = Date.now(); jr('a appelé ' + t.code); S.appel = { code: t.code, guichet: S.guichet, ts: Date.now() }; S.recents.unshift({ code: t.code, guichet: S.guichet, ts: Date.now() }); S.recents = S.recents.slice(0, 12); sauver(); son.ok(); rafraichir(); }, 650);
   });
-  $('#gRappel').addEventListener('click', function () { audio(); var t = enCours(); if (!t) { toast('Aucun numéro en cours'); return; } S.appel = { code: t.code, guichet: S.guichet, ts: Date.now() }; sauver(); son.ok(); rafraichir(); toast('Numéro ' + t.code + ' rappelé'); });
+  $('#gRappel').addEventListener('click', function () { audio(); var t = enCours(); if (!t) { toast('Aucun numéro en cours'); return; } jr('a rappelé ' + t.code); S.appel = { code: t.code, guichet: S.guichet, ts: Date.now() }; sauver(); son.ok(); rafraichir(); toast('Numéro ' + t.code + ' rappelé'); });
   function texteAccuse(t) { var d = new Date(t.fini || Date.now()); return 'Bonjour ' + t.prenom.split(' ')[0] + ', merci de votre visite chez STAR ENTREPRISE. Votre visite n° ' + t.code + ' (' + libelleMotif(t) + ') a été enregistrée le ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' à ' + pad(d.getHours()) + ' h ' + pad(d.getMinutes()) + '. Statut : ' + (STATUTS[t.resultat] || 'traitée') + '. Pour toute question, répondez à ce message : notre service à la clientèle vous répond.'; }
   var resultatChoisi = 'traite';
   function rendreFiche() {
@@ -189,9 +190,9 @@
       '<dl><dt>Visiteur</dt><dd>' + E(t.prenom + ' ' + t.nom) + '</dd><dt>Pièce</dt><dd>' + E(t.piece.type) + ' · ' + E(t.piece.numero || 'n° non renseigné') + '</dd><dt>Nationalité</dt><dd>' + E(t.piece.nationalite || '—') + '</dd><dt>WhatsApp</dt><dd>' + E(t.tel) + '</dd><dt>Statut</dt><dd>' + (t.statut === 'appel' ? 'Appelé : en attente de réception' : 'En cours de réception') + '</dd></dl>' +
       (t.statut === 'appel' ? '<button class="gros or" id="gRecevoir">Recevoir le visiteur</button>' :
         '<h3>Résultat de la visite</h3><div class="resultat" id="gRes">' + Object.keys(STATUTS).map(function (k) { return '<button data-r="' + k + '" class="' + (k === resultatChoisi ? 'on' : '') + '">' + E(STATUTS[k].charAt(0).toUpperCase() + STATUTS[k].slice(1)) + '</button>'; }).join('') + '</div><textarea id="gNote" placeholder="Note interne (facultatif)"></textarea><div class="actions-g"><button class="gros or" id="gTerminer">Terminer et envoyer l\'accusé</button></div>');
-    var r = $('#gRecevoir'); if (r) r.addEventListener('click', function () { t.statut = 'encours'; sauver(); son.ok(); rafraichir(); });
+    var r = $('#gRecevoir'); if (r) r.addEventListener('click', function () { t.statut = 'encours'; poste(S.guichet).dernier = Date.now(); jr('reçoit ' + t.code); sauver(); son.ok(); rafraichir(); });
     $$('#gRes button').forEach(function (b) { b.addEventListener('click', function () { resultatChoisi = b.getAttribute('data-r'); $$('#gRes button').forEach(function (x) { x.classList.toggle('on', x === b); }); }); });
-    var fin = $('#gTerminer'); if (fin) fin.addEventListener('click', function () { occupe("Envoi de l'accusé de réception…", function () { t.statut = 'fini'; t.resultat = resultatChoisi; t.fini = Date.now(); t.note = ($('#gNote').value || '').slice(0, 300); t.accuse = { texte: texteAccuse(t), ts: Date.now(), simule: true }; if (S.appel && S.appel.code === t.code) S.appel = null; sauver(); son.ok(); resultatChoisi = 'traite'; montrerAccuse(t); rafraichir(); }, 900); });
+    var fin = $('#gTerminer'); if (fin) fin.addEventListener('click', function () { occupe("Envoi de l'accusé de réception…", function () { t.statut = 'fini'; t.resultat = resultatChoisi; t.fini = Date.now(); t.note = ($('#gNote').value || '').slice(0, 300); t.accuse = { texte: texteAccuse(t), ts: Date.now(), simule: true }; poste(String(t.guichet)).dernier = Date.now(); jr('a terminé ' + t.code + ' (' + (STATUTS[t.resultat] || 'traitée') + ')'); if (S.appel && S.appel.code === t.code) S.appel = null; sauver(); son.ok(); resultatChoisi = 'traite'; montrerAccuse(t); rafraichir(); }, 900); });
   }
   function montrerAccuse(t) {
     var z = $('#gFiche'); var lien = 'https://wa.me/' + t.tel.replace(/\D/g, '') + '?text=' + encodeURIComponent(t.accuse.texte);
@@ -220,15 +221,127 @@
   $('#dBip').addEventListener('click', function () { audio(); son.scan(); });
   $('#dRaz').addEventListener('click', function () { if (confirm('Tout remettre à zéro (visites, numéros) ?')) { var v = S.vol, s = S.site; S = vide(); S.vol = v; S.site = s; sauver(); rafraichir(); toast('Remis à zéro'); } });
   $('#dExemples').addEventListener('click', function () {
-    var noms = [['Marie', 'Nzamba'], ['Jean', 'Mavoungou'], ['Grâce', 'Okemba'], ['Paul', 'Ndinga'], ['Sandrine', 'Itoua'], ['Ruth', 'Bakala'], ['Éric', 'Mpassi'], ['Clarisse', 'Loubaki']], ms = site().motifs;
-    noms.forEach(function (n, i) { var p = ms[i % ms.length][0]; S.tickets.push({ id: 'x' + Date.now() + i, jour: jour(), cree: Date.now() - (9 - i) * 150000, site: S.site, pref: p, code: codeSuivant(p), urgence: i === 5, statut: 'attente', tel: '+24205000000' + i, nom: n[1].toUpperCase(), prenom: n[0], piece: { type: PIECES.cni, numero: '000-00-000000' + i, nationalite: 'Congolaise', naissance: '', expire: '', faces: 2 }, note: '' }); }); sauver(); rafraichir(); toast('8 visites d\'exemple ajoutées');
+    var noms = [['Marie', 'Exemple A'], ['Jean', 'Exemple B'], ['Grâce', 'Exemple C'], ['Paul', 'Exemple D'], ['Sandrine', 'Exemple E'], ['Ruth', 'Exemple F'], ['Éric', 'Exemple G'], ['Clarisse', 'Exemple H']], ms = site().motifs;
+    noms.forEach(function (n, i) { var p = ms[i % ms.length][0]; S.tickets.push({ id: 'x' + Date.now() + i, jour: jour(), cree: Date.now() - (9 - i) * 150000, site: S.site, pref: p, code: codeSuivant(p), urgence: i === 5, statut: 'attente', tel: '+24205000000' + i, nom: n[1].toUpperCase(), prenom: n[0], piece: { type: PIECES.cni, numero: '000-00-000000' + i, nationalite: 'Exemple', naissance: '', expire: '', faces: 2 }, note: '' }); }); sauver(); rafraichir(); toast('8 visites d\'exemple ajoutées');
   });
 
-  function rafraichir(autre) { rendreSalle(autre); rendreGuichet(); rendreDirection(); $('#siteNom').textContent = site().nom; var dn = $('#sDiapoNom'); if (dn) dn.textContent = site().nom; }
+  /* ---------------- profils, équipe et supervision (démonstration) ---------------- */
+  var PROFILS = { pdg: { nom: 'PDG', role: 'pdg' }, dg: { nom: 'DG', role: 'dg' }, agent1: { nom: 'Agent d\'accueil — guichet 1', role: 'agent', g: '1' }, agent2: { nom: 'Agent d\'accueil — guichet 2', role: 'agent', g: '2' }, agent3: { nom: 'Agent d\'accueil — guichet 3', role: 'agent', g: '3' }, agent4: { nom: 'Agent d\'accueil — guichet 4', role: 'agent', g: '4' } };
+  var session = PROFILS.pdg; try { var sp = sessionStorage.getItem('starAccueil.profil'); if (sp && PROFILS[sp]) session = PROFILS[sp]; } catch (e) { }
+  function poste(g) { g = String(g); S.postes = S.postes || {}; if (!S.postes[g]) S.postes[g] = { agent: '', statut: 'dispo', depuis: Date.now(), dernier: 0, aide: false, msg: '' }; return S.postes[g]; }
+  function jr(action) { S.journal = S.journal || []; var qui = session.role === 'agent' ? ((poste(session.g).agent || session.nom) + ' · ' + libG(session.g)) : session.nom; S.journal.unshift({ ts: Date.now(), qui: qui, action: action }); S.journal = S.journal.slice(0, 60); }
+  var STAT_P = { dispo: 'Disponible', pause: 'En pause', absent: 'Absent' };
+  var hhmm = function (ts) { var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  var minutes = function (ms) { return Math.max(0, Math.round(ms / 60000)); };
+  function appliquerSession() {
+    var ag = session.role === 'agent';
+    $('#profilTxt').textContent = session.nom;
+    $$('#onglets button').forEach(function (b) { var v = b.getAttribute('data-v'); b.hidden = ag && v !== 'guichet'; });
+    $('#gNum').disabled = ag; if (ag) { S.guichet = session.g; try { sessionStorage.setItem('starAccueil.g', session.g); } catch (e) { } }
+    if (ag && vueCourante !== 'guichet') vue('guichet');
+  }
+  function dernierActif(g) { var p = poste(g); var f = duJour().filter(function (t) { return String(t.guichet) === String(g) && t.fini; }).reduce(function (m, t) { return Math.max(m, t.fini); }, 0); return Math.max(p.depuis || 0, p.dernier || 0, f); }
+  function statsPoste(g) {
+    var j = duJour().filter(function (t) { return String(t.guichet) === String(g); }), fin = j.filter(function (t) { return t.statut === 'fini' && t.appele; });
+    var cur = j.filter(function (t) { return t.statut === 'appel' || t.statut === 'encours'; })[0] || null;
+    var moy = fin.length ? fin.reduce(function (a, t) { return a + (t.fini - t.appele); }, 0) / fin.length : 0;
+    return { cur: cur, servis: fin.length, moy: minutes(moy) };
+  }
+  function lesPostes() { return ['1', '2', '3', '4', 'DG']; }
+  function rendreEquipe() {
+    var z = $('#dEquipe'); if (!z) return; var now = Date.now(), att = enAttente(), alertes = [];
+    var tuiles = lesPostes().map(function (g) {
+      var p = poste(g), st = statsPoste(g), etat, cl;
+      if (st.cur) { etat = 'En réception'; cl = 'rec'; } else { etat = STAT_P[p.statut] || 'Disponible'; cl = p.statut; }
+      var inact = (!st.cur && p.statut === 'dispo') ? minutes(now - dernierActif(g)) : 0;
+      if (p.aide) alertes.push(['aide', libG(g) + ' demande de l\'aide']);
+      if (!st.cur && p.statut === 'dispo' && att.length && inact >= 2 && (p.agent || st.servis)) alertes.push(['inactif', libG(g) + ' (' + (p.agent || 'agent') + ') est disponible mais inactif depuis ' + inact + ' min']);
+      var nom = p.agent || (g === 'DG' ? 'Poste direction' : 'Non connecté');
+      return '<div class="poste ' + cl + (p.aide ? ' aide' : '') + '"><div class="ph1"><b>' + E(g === 'DG' ? 'Poste DG / PDG' : libG(g)) + '</b><span class="pastille">' + E(etat) + '</span></div><div class="pnom">' + E(nom) + '</div>' +
+        (st.cur ? '<div class="pcur"><b>' + E(st.cur.code) + '</b> · ' + E(st.cur.prenom) + ' · ' + E(motifDe(st.cur.pref)) + ' · depuis ' + minutes(now - (st.cur.appele || now)) + ' min</div>' : '<div class="pcur vide">Aucun visiteur en cours</div>') +
+        '<div class="pstats"><span><b>' + st.servis + '</b> servis</span><span><b>' + st.moy + ' min</b> en moyenne</span><span>' + (st.cur ? 'actif' : inact ? '<b>' + inact + ' min</b> inactif' : '—') + '</span></div>' +
+        '<div class="pact">' + (st.cur ? '<button class="second" data-assister="' + E(g) + '">Assister</button>' : '') + (p.aide ? '<button class="second" data-aide-ok="' + E(g) + '">Aide donnée</button>' : '') + (g !== 'DG' ? '<button class="lien" data-msg="' + E(g) + '">Message</button>' : '') + '</div></div>';
+    });
+    z.innerHTML = tuiles.join('');
+    att.forEach(function (t) { var m = minutes(now - t.cree); if (m >= 10) alertes.push(['attente', t.code + ' attend depuis ' + m + ' min']); });
+    $('#dAlertes').innerHTML = alertes.length ? alertes.map(function (a) { return '<div class="alerte ' + a[0] + '">' + E(a[1]) + '</div>'; }).join('') : '<p class="mini">Rien à signaler : l\'équipe est à jour.</p>';
+    var cl = lesPostes().map(function (g) { return [g, statsPoste(g).servis]; }).filter(function (x) { return x[1] > 0 || poste(x[0]).agent; }).sort(function (a, b) { return b[1] - a[1]; }), mx = Math.max(1, cl.length ? cl[0][1] : 1);
+    $('#dClass').innerHTML = cl.length ? cl.map(function (x, i) { return '<div class="barre-m"><span>' + (i + 1) + '. ' + E(poste(x[0]).agent || libG(x[0])) + '</span><i style="width:' + Math.round(x[1] / mx * 100) + '%;min-width:' + (x[1] ? 6 : 0) + 'px"></i><b>' + x[1] + '</b></div>'; }).join('') : '<p class="mini">Pas encore de visite traitée aujourd\'hui.</p>';
+    $('#dJournal').innerHTML = S.journal.length ? S.journal.slice(0, 14).map(function (e) { return '<div class="ligne-f"><b>' + hhmm(e.ts) + '</b><span>' + E(e.qui) + ' ' + E(e.action) + '</span></div>'; }).join('') : '<p class="mini">Le journal se remplit au fil des actions.</p>';
+    $('#dVerrou').hidden = session.role !== 'agent'; $('#dContenu').hidden = session.role === 'agent'; $('#dReglages').hidden = session.role === 'agent';
+    $('#dDGvisible').checked = !!S.dgVisible;
+  }
+  function rendreStatutGuichet() {
+    var p = poste(S.guichet); $$('#gStatut button[data-s]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-s') === p.statut); });
+    var a = $('#gAide'); a.classList.toggle('on', !!p.aide); a.textContent = p.aide ? 'Aide demandée ✓ (annuler)' : 'Demander de l\'aide';
+    var m = $('#gMsg'); if (p.msg) { m.hidden = false; m.innerHTML = '<b>Message de la direction :</b> ' + E(p.msg) + ' <button class="lien" id="gMsgOk">Bien reçu</button>'; $('#gMsgOk').addEventListener('click', function () { p.msg = ''; jr('a lu le message de la direction'); sauver(); rafraichir(); }); } else m.hidden = true;
+  }
+  $$('#gStatut button[data-s]').forEach(function (b) { b.addEventListener('click', function () { var p = poste(S.guichet), s = b.getAttribute('data-s'); if (p.statut === s) return; p.statut = s; p.depuis = Date.now(); jr('est passé(e) : ' + STAT_P[s].toLowerCase()); sauver(); son.ok(); rafraichir(); }); });
+  $('#gAide').addEventListener('click', function () { var p = poste(S.guichet); p.aide = !p.aide; jr(p.aide ? 'demande de l\'aide' : 'n\'a plus besoin d\'aide'); sauver(); son.ok(); rafraichir(); });
+  $('#profil').addEventListener('click', function () { $('#cProfil').value = Object.keys(PROFILS).filter(function (k) { return PROFILS[k] === session; })[0] || 'pdg'; $('#connexion').hidden = false; });
+  $('#cAnnuler').addEventListener('click', function () { $('#connexion').hidden = true; });
+  $('#cOk').addEventListener('click', function () {
+    var k = $('#cProfil').value; session = PROFILS[k]; try { sessionStorage.setItem('starAccueil.profil', k); } catch (e) { } $('#connexion').hidden = true;
+    if (session.role !== 'agent') { var gg = (k === 'dg' || k === 'pdg') ? 'DG' : S.guichet; S.guichet = gg; try { sessionStorage.setItem('starAccueil.g', gg); } catch (e) { } if (!poste('DG').agent) poste('DG').agent = session.nom; }
+    appliquerSession(); jr('s\'est connecté(e)'); sauver(); rafraichir(); toast('Connecté : ' + session.nom);
+  });
+  function assister(g) {
+    var st = statsPoste(g), t = st.cur, z = $('#assistC'); if (!t) { toast('Aucun visiteur en cours à ce poste'); return; }
+    z.innerHTML = '<h2>Assister · ' + E(libG(g)) + '</h2><p class="mini">Vue en lecture seule de ce que voit l\'agent (' + E(poste(g).agent || 'agent') + ').</p><div class="fiche"><div class="haut"><span class="gcode">' + E(t.code) + '</span><b>' + E(motifDe(t.pref)) + '</b></div><dl><dt>Visiteur</dt><dd>' + E(t.prenom + ' ' + t.nom) + '</dd><dt>Pièce</dt><dd>' + E(t.piece.type) + '</dd><dt>WhatsApp</dt><dd>' + E(t.tel) + '</dd><dt>Statut</dt><dd>' + (t.statut === 'appel' ? 'Appelé' : 'En réception') + ' depuis ' + minutes(Date.now() - (t.appele || Date.now())) + ' min</dd></dl></div><div class="actions-g"><button class="gros or" id="aPrendre">Prendre en charge (poste direction)</button></div><label>Message à l\'agent<select id="aMsg"><option>Besoin d\'aide ? Je suis disponible.</option><option>Merci de terminer cette visite : la salle est pleine.</option><option>Bon travail, continuez comme ça.</option></select></label><div class="actions-g"><button class="second" id="aEnvoyer">Envoyer le message</button></div>';
+    $('#assist').hidden = false;
+    $('#aPrendre').addEventListener('click', function () { var id = t.id; t = S.tickets.filter(function (x) { return x.id === id; })[0] || t; t.guichet = 'DG'; poste('DG').dernier = Date.now(); if (!poste('DG').agent) poste('DG').agent = session.nom; poste(g).aide = false; jr('a pris en charge ' + t.code + ' (depuis ' + libG(g) + ')'); sauver(); son.ok(); $('#assist').hidden = true; rafraichir(); toast(t.code + ' pris en charge par la direction'); });
+    $('#aEnvoyer').addEventListener('click', function () { poste(g).msg = $('#aMsg').value; jr('a envoyé un message à ' + libG(g)); sauver(); son.ok(); $('#assist').hidden = true; rafraichir(); toast('Message envoyé'); });
+  }
+  $('#aFermer').addEventListener('click', function () { $('#assist').hidden = true; });
+  $('#dEquipe').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-assister')) assister(b.getAttribute('data-assister'));
+    else if (b.hasAttribute('data-aide-ok')) { var gg = b.getAttribute('data-aide-ok'); poste(gg).aide = false; jr('a répondu à la demande d\'aide de ' + libG(gg)); sauver(); rafraichir(); }
+    else if (b.hasAttribute('data-msg')) { var g = b.getAttribute('data-msg'); poste(g).msg = 'La direction vous demande de passer la voir.'; jr('a envoyé un message à ' + libG(g)); sauver(); son.ok(); rafraichir(); toast('Message envoyé'); }
+  });
+  $('#dDGvisible').addEventListener('change', function () { S.dgVisible = $('#dDGvisible').checked; sauver(); rafraichir(); });
+  $('#dSimuler').addEventListener('click', function () {
+    var now = Date.now(), ms = site().motifs, noms = ['Aline', 'Brice', 'Carole', 'David'], servis = [9, 6, 4, 2], moy = [6, 9, 11, 8];
+    S.tickets = S.tickets.filter(function (t) { return String(t.id).indexOf('sim') !== 0; });
+    var n = 0; function tk(o) { n++; var p = ms[n % ms.length][0]; var t = { id: 'sim' + now + n, jour: jour(), cree: o.cree, site: S.site, pref: p, code: codeSuivant(p), urgence: false, statut: o.statut, tel: '+24205000000' + (n % 10), nom: 'EXEMPLE', prenom: 'Visiteur ' + n, piece: { type: PIECES.cni, numero: '000-00-0000' + pad(n, 2), nationalite: 'Exemple', naissance: '', expire: '', faces: 2 }, note: '' }; for (var k in o) t[k] = o[k]; if (t.statut === 'fini') t.accuse = { texte: texteAccuse(t), ts: t.fini, simule: true }; S.tickets.push(t); }
+    noms.forEach(function (nm, i) { var g = String(i + 1), P = poste(g); P.agent = nm; P.statut = 'dispo'; P.depuis = now - 3 * 3600000; P.aide = false; P.msg = '';
+      for (var k = 0; k < servis[i]; k++) { var fini = now - (30 + k * (moy[i] + 7) + i * 4) * 60000, app = fini - moy[i] * 60000; tk({ statut: 'fini', resultat: k % 5 === 4 ? 'rdv' : 'traite', guichet: g, agent: nm, cree: app - 6 * 60000, appele: app, fini: fini }); } });
+    tk({ statut: 'encours', guichet: '1', agent: noms[0], cree: now - 11 * 60000, appele: now - 5 * 60000 });
+    tk({ statut: 'encours', guichet: '2', agent: noms[1], cree: now - 20 * 60000, appele: now - 14 * 60000 });
+    tk({ statut: 'appel', guichet: '3', agent: noms[2], cree: now - 9 * 60000, appele: now - 2 * 60000 }); poste('3').aide = true;
+    poste('4').statut = 'pause'; poste('4').depuis = now - 12 * 60000;
+    tk({ statut: 'attente', cree: now - 15 * 60000 }); tk({ statut: 'attente', cree: now - 7 * 60000 }); tk({ statut: 'attente', cree: now - 3 * 60000 });
+    jr('a chargé une journée d\'équipe d\'exemple'); sauver(); rafraichir(); toast('Journée d\'équipe d\'exemple chargée');
+  });
+
+  function rafraichir(autre) { rendreSalle(autre); rendreGuichet(); rendreDirection(); rendreEquipe(); rendreStatutGuichet(); $('#siteNom').textContent = site().nom; var dn = $('#sDiapoNom'); if (dn) dn.textContent = site().nom; }
 
   /* ---------------- démarrage ---------------- */
-  charger(); nouvelleVisite(); dernierAppelVu = S.appel ? S.appel.ts : null; rafraichir('init'); setInterval(function () { if (vueCourante !== 'borne') { charger(); rafraichir(true); } }, 1500);
+  charger(); nouvelleVisite(); appliquerSession(); dernierAppelVu = S.appel ? S.appel.ts : null; rafraichir('init'); setInterval(function () { if (vueCourante !== 'borne') { charger(); rafraichir(true); } }, 1500);
   var h = (location.hash || '').replace('#', ''); if (['salle', 'guichet', 'direction'].indexOf(h) >= 0) vue(h);
+
+  /* ---------------- installation et mode borne ---------------- */
+  var inviteInstall = null, enApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var estIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  function majInstall() {
+    var peut = !!inviteInstall && !enApp; $('#bInstallerBarre').hidden = !peut; var b = $('#bInstaller'), e = $('#dInstallEtat');
+    if (enApp) { b.hidden = true; e.textContent = 'L\'application est installée et ouverte en plein écran.'; }
+    else if (peut) { b.hidden = false; }
+    else { b.hidden = false; b.textContent = estIOS ? 'Installer (voir la marche à suivre)' : 'Installer l\'application'; }
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); inviteInstall = e; majInstall(); });
+  window.addEventListener('appinstalled', function () { inviteInstall = null; enApp = true; majInstall(); toast('Application installée ✓'); });
+  function installer() { if (inviteInstall) { inviteInstall.prompt(); inviteInstall.userChoice.then(function () { inviteInstall = null; majInstall(); }); } else { var d = $('#dInstall details'); if (d) d.open = true; toast(estIOS ? 'Sur iPhone : Partager → Sur l\'écran d\'accueil' : 'Utilisez le menu du navigateur → Installer l\'application'); } }
+  $('#bInstaller').addEventListener('click', installer); $('#bInstallerBarre').addEventListener('click', installer);
+  var kiosque = false, tClic = 0, nClic = 0, tInact = null;
+  function inactivite() { clearTimeout(tInact); if (!kiosque) return; tInact = setTimeout(function () { if (!kiosque) return; if (vueCourante !== 'borne') vue('borne'); var cur = document.body.getAttribute('data-etape'); if (cur && cur !== 'splash') { nouvelleVisite(); etape('splash'); } inactivite(); }, 90000); }
+  function entrerKiosque() { kiosque = true; document.body.classList.add('kiosque'); try { localStorage.setItem('starAccueil.kiosque', '1'); } catch (e) { } vue('borne'); try { var el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(function () { }); } catch (e) { } inactivite(); }
+  function sortirKiosque() { kiosque = false; document.body.classList.remove('kiosque'); clearTimeout(tInact); try { localStorage.removeItem('starAccueil.kiosque'); } catch (e) { } try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) { } toast('Mode borne quitté'); }
+  $('#bKiosque').addEventListener('click', function () { audio(); entrerKiosque(); });
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, inactivite, { passive: true }); });
+  $('#marque').addEventListener('click', function () { var n = Date.now(); nClic = (n - tClic < 1500) ? nClic + 1 : 1; tClic = n; if (kiosque && nClic >= 5) { nClic = 0; sortirKiosque(); } });
+  majInstall();
+  try { if (/[?&]kiosque=1/.test(location.search) || localStorage.getItem('starAccueil.kiosque') === '1') { if (session.role !== 'agent') entrerKiosque(); } } catch (e) { }
   window.addEventListener('beforeunload', arreterCamera);
   window.__starAccueil = { etat: function () { return S; }, son: son };
 }());

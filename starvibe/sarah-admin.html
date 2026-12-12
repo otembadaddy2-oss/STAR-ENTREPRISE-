@@ -186,6 +186,21 @@
   </div>
 
   <div class="card">
+    <h2>Fiches et connaissances de Sarah</h2>
+    <p class="hint" style="margin:0 0 10px">Sarah lit ses fiches ici, sans qu'il faille republier le site : ce que vous enregistrez est pris en compte dès son prochain message.</p>
+    <div class="field"><label for="fAjouts">Fiches ajoutées (nouveaux produits, nouvelles filiales, horaires, nouveautés…)</label><textarea id="fAjouts" maxlength="60000" style="min-height:160px" placeholder="Écrivez une fiche par bloc, par exemple :&#10;## Nouveau produit : …&#10;Description, prix confirmé, comment commander…"></textarea><p class="hint">Ces fiches s'ajoutent à celles d'origine et priment en cas de contradiction.</p></div>
+    <div class="row"><button class="btn" id="btnAjouts">Enregistrer les fiches ajoutées</button></div>
+    <div class="msg" id="ajoutsMsg"></div>
+    <details style="margin-top:12px"><summary>Avancé : modifier toutes les fiches d'origine</summary>
+      <p class="hint">À n'utiliser que pour corriger une fiche existante. Source actuelle : <b id="fSource">fiches d'origine</b>. Gardez le texte complet : un texte trop court est refusé.</p>
+      <div class="row"><button class="btn sec" id="btnChargerComplet">Charger le texte complet</button></div>
+      <textarea id="fComplet" style="min-height:220px;display:none" aria-label="Toutes les fiches de Sarah"></textarea>
+      <div class="row"><button class="btn" id="btnEnrComplet" style="display:none">Enregistrer toutes les fiches</button><button class="btn sec" id="btnReinit">Revenir aux fiches d'origine</button></div>
+      <div class="msg" id="completMsg"></div>
+    </details>
+  </div>
+
+  <div class="card">
     <h2>Profil WhatsApp</h2>
     <p class="hint" style="margin:0 0 10px">Met le logo officiel STAR ENTREPRISE en photo de profil de la ligne, avec la phrase de présentation, le site et l'e-mail.</p>
     <div class="row"><button class="btn sec" id="btnProfil">Mettre le logo officiel</button></div>
@@ -464,6 +479,11 @@
   $('btnNotes').onclick=function(){
     api('',{action:'notes',notes:$('fNotes').value,alerte_tel:$('fAlerte').value.replace(/\D/g,'')}).then(function(x){note('notesMsg',x.ok?'Enregistré. Sarah l\'utilise dès le prochain message.':x.d.error,x.ok);}).catch(function(e){note('notesMsg',e.message);});
   };
+  function chargerFiches(){api('?fiches=1').then(function(x){if(x.ok){$('fAjouts').value=x.d.ajouts||'';$('fSource').textContent=x.d.source==='base'?'fiches modifiées (base de données)':'fiches d\'origine';}}).catch(function(){});}
+  $('btnAjouts').onclick=function(){api('',{action:'fiches_ajouts',ajouts:$('fAjouts').value}).then(function(x){note('ajoutsMsg',x.ok&&x.d.ok?'Enregistré. Sarah l\'utilise dès le prochain message.':(x.d.error||'Échec'),x.ok&&x.d.ok);}).catch(function(e){note('ajoutsMsg',e.message);});};
+  $('btnChargerComplet').onclick=function(){api('?fiches=1&complet=1').then(function(x){if(x.ok){$('fComplet').value=x.d.texteComplet||'';$('fComplet').style.display='block';$('btnEnrComplet').style.display='inline-block';note('completMsg','Texte chargé : modifiez puis enregistrez.',true);}}).catch(function(e){note('completMsg',e.message);});};
+  $('btnEnrComplet').onclick=function(){if(!confirm('Remplacer toutes les fiches de Sarah par ce texte ?'))return;api('',{action:'fiches_complet',texte:$('fComplet').value}).then(function(x){note('completMsg',x.ok&&x.d.ok?'Toutes les fiches ont été enregistrées.':(x.d.error||'Échec'),x.ok&&x.d.ok);chargerFiches();}).catch(function(e){note('completMsg',e.message);});};
+  $('btnReinit').onclick=function(){if(!confirm('Revenir aux fiches d\'origine (celles du code) ?'))return;api('',{action:'fiches_reinitialiser'}).then(function(x){note('completMsg',x.ok&&x.d.ok?'Fiches d\'origine rétablies.':(x.d.error||'Échec'),x.ok&&x.d.ok);$('fComplet').style.display='none';$('btnEnrComplet').style.display='none';chargerFiches();}).catch(function(e){note('completMsg',e.message);});};
   $('btnProfil').onclick=function(){
     note('profilMsg','Envoi du logo à Meta…',true);
     api('',{action:'photo_profil'}).then(function(x){note('profilMsg',x.d.ok?'Photo de profil et présentation mises à jour. WhatsApp peut mettre quelques minutes à l\'afficher.':'Échec : '+(x.d.error||'inconnu'),!!x.d.ok);}).catch(function(e){note('profilMsg',e.message);});
@@ -573,7 +593,7 @@
   }
 
   function start(){
-    show('mainView');chargerEtat();chargerListe();chargerEnv();chargerAtt();chargerCmd();chargerPub();chargerDocs();chargerNotes();
+    show('mainView');chargerEtat();chargerListe();chargerEnv();chargerAtt();chargerCmd();chargerPub();chargerDocs();chargerNotes();chargerFiches();
     clearInterval(timer);timer=setInterval(function(){
       if(document.hidden)return;
       if(!$('mainView').hidden){chargerEtat();chargerListe();chargerEnv();chargerAtt();chargerCmd();}

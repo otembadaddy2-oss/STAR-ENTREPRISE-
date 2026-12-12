@@ -2,7 +2,7 @@
 @font-face{font-family:M;font-weight:600;src:url(polices/montserrat-latin-600-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:M;font-weight:700;src:url(polices/montserrat-latin-700-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:M;font-weight:800;src:url(polices/montserrat-latin-800-normal.woff2) format("woff2");font-display:swap}
-:root{--marine:#000c24;--brun0:#2b1206;--brun1:#5c270c;--brun2:#b1621c;--or:#f0b40c;--or2:#f0c018;--lueur:#f0e490;--blanc:#fff;--texte:#fff;--doux:#f5e6cf;--carte:rgba(0,12,36,.55);--ligne:rgba(240,196,24,.35);--bon:#59d68a;--mauvais:#ff8a7a}
+:root{--marine:#000c24;--brun0:#2b1206;--brun1:#5c270c;--brun2:#b1621c;--or:#f0b40c;--or2:#f0c018;--lueur:#f0e490;--blanc:#fff;--texte:#fff;--doux:#f5e6cf;--carte:rgba(0,12,36,.55);--ligne:rgba(240,196,24,.35);--bon:#ffffff;--mauvais:#ffb066}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{font-family:M,system-ui,sans-serif;color:var(--texte);background:linear-gradient(160deg,var(--marine) 0%,var(--brun0) 42%,var(--brun1) 78%,var(--brun2) 140%);background-attachment:fixed;font-size:16px;line-height:1.45;overflow-x:hidden}
@@ -29,7 +29,7 @@ h3{font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:var(--lueu
 .gros.or,.second.or{background:linear-gradient(180deg,var(--or2),var(--or));color:var(--marine);box-shadow:0 8px 26px rgba(240,180,12,.35),inset 0 1px 0 rgba(255,255,255,.55)}
 .gros:active{transform:scale(.98)}
 .second{min-height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--ligne);background:rgba(255,255,255,.07);font-weight:700}
-.second.danger{color:var(--mauvais);border-color:rgba(255,138,122,.5)}
+.second.danger{color:var(--mauvais);border-color:rgba(255,176,102,.55)}
 .lien{color:var(--lueur);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px}
 .pied{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--lueur);outline-offset:2px}
@@ -69,7 +69,7 @@ input[type=range]{accent-color:var(--accent);min-height:44px}
 
 /* ----- caméra ----- */
 .entete-scan{text-align:center}.points{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
-.points i{width:34px;height:6px;border-radius:9px;background:rgba(255,255,255,.2)}.points i.ok{background:var(--bon)}.points i.on{background:var(--or2)}
+.points i{width:34px;height:6px;border-radius:9px;background:rgba(255,255,255,.2)}.points i.ok{background:var(--or2)}.points i.on{background:var(--or2)}
 .camera{position:relative;margin:14px auto 0;max-width:640px;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#000;border:2px solid var(--ligne)}
 .camera video,.camera .capture{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .camera .capture{display:none}.camera.pris .capture{display:block}
@@ -103,7 +103,7 @@ input[type=range]{accent-color:var(--accent);min-height:44px}
 .cote .liste{margin-top:0}
 .ligne-f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08)}.ligne-f:last-child{border:0}
 .ligne-f b{font-size:20px;color:var(--accent)}.ligne-f span{color:var(--doux);font-size:14px}
-.badge{font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px;background:rgba(240,196,24,.2);color:var(--lueur)}.badge.urg{background:rgba(255,138,122,.25);color:var(--mauvais)}
+.badge{font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px;background:rgba(240,196,24,.2);color:var(--lueur)}.badge.urg{background:rgba(255,176,102,.28);color:var(--mauvais)}
 .horloge{text-align:center;font-weight:800;font-size:34px;color:var(--lueur)}
 .son{grid-column:1/-1;justify-self:center;color:var(--lueur);text-decoration:underline;min-height:44px}
 @media (max-width:760px){.salle{grid-template-columns:1fr}.appel{min-height:300px}}
@@ -235,10 +235,10 @@ body.clair .motif.on{box-shadow:0 0 0 2px var(--or) inset}
 body.clair .tuile::before,body.clair .motif::before{background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(240,180,12,.28),transparent 62%)}
 body.clair input[type=text],body.clair input:not([type]),body.clair input[type=tel],body.clair input[type=date],body.clair select,body.clair textarea{background:#fff;color:#2b1206;color-scheme:light;border-color:var(--ligne)}
 body.clair input:focus,body.clair select:focus,body.clair textarea:focus{border-color:var(--or);box-shadow:0 0 0 3px rgba(240,180,12,.28)}
-body.clair .second{background:rgba(122,52,16,.06);border-color:var(--ligne);color:#2b1206}body.clair .second:hover{background:rgba(240,180,12,.2);border-color:var(--or)}body.clair .second.danger{color:#b3261e;border-color:rgba(179,38,30,.4)}
+body.clair .second{background:rgba(122,52,16,.06);border-color:var(--ligne);color:#2b1206}body.clair .second:hover{background:rgba(240,180,12,.2);border-color:var(--or)}body.clair .second.danger{color:#7a3410;border-color:rgba(122,52,16,.45)}
 body.clair .lien{color:#8a4a14}body.clair .lien:hover{color:#2b1206}
 body.clair .aide,body.clair .sous{color:var(--doux)}body.clair .mini{color:var(--doux)}
-body.clair .coche{color:var(--doux)}body.clair .erreur{color:#c0392b}
+body.clair .coche{color:var(--doux)}body.clair .erreur{color:#9a4a10}
 body.clair .points i{background:rgba(122,52,16,.18)}
 body.clair .ticket{background:linear-gradient(180deg,#ffffff,#fff3da);border-color:var(--ligne);box-shadow:0 22px 60px rgba(122,52,16,.22),0 0 40px rgba(240,180,12,.18)}
 body.clair .ticket .code{color:#b1621c;text-shadow:0 0 26px rgba(240,180,12,.45)}body.clair .motif-t{color:#2b1206}body.clair .attente{color:#8a4a14}
@@ -246,7 +246,7 @@ body.clair .photo-ticket::after{background:linear-gradient(180deg,transparent 45
 body.clair .appel{background:linear-gradient(180deg,#ffffff,#ffe9bf);border-color:var(--ligne);box-shadow:0 18px 50px rgba(122,52,16,.18)}
 body.clair .appel .grand{color:#b1621c;text-shadow:0 0 40px rgba(240,180,12,.5)}body.clair .appel .guichet{color:#2b1206}body.clair .appel .mini{color:var(--doux)}
 body.clair .ligne-f{border-bottom-color:rgba(122,52,16,.12)}body.clair .ligne-f b{color:#b1621c}body.clair .ligne-f span{color:var(--doux)}
-body.clair .badge{background:rgba(240,180,12,.28);color:#7a3410}body.clair .badge.urg{background:rgba(179,38,30,.14);color:#b3261e}
+body.clair .badge{background:rgba(240,180,12,.28);color:#7a3410}body.clair .badge.urg{background:rgba(241,142,43,.28);color:#7a3410}
 body.clair .horloge,body.clair .son{color:#8a4a14}
 body.clair .stat b{color:#b1621c}body.clair .stat span{color:var(--doux)}
 body.clair .fiche .gcode{color:#b1621c}body.clair .fiche dt{color:#8a4a14}
@@ -265,5 +265,41 @@ body.clair .cni{box-shadow:0 18px 44px rgba(122,52,16,.4),0 0 0 2px rgba(240,180
 body.clair .logo-grand{filter:drop-shadow(0 12px 26px rgba(122,52,16,.45)) drop-shadow(0 0 22px rgba(240,180,12,.45))}
 
 .bandeau span,.diapo p{color:#fff}
-.qualite{color:#fff}.qualite.bon{color:#59d68a}.qualite.mauvais{color:#f0c018}
+.qualite{color:#fff}.qualite.bon{color:#fff;box-shadow:0 0 0 2px rgba(240,196,24,.8) inset}.qualite.mauvais{color:#f0c018}
 .camera .qualite{background:rgba(0,12,36,.78)}
+
+/* ===== PROFILS, ÉQUIPE, SUPERVISION ===== */
+.profil{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid var(--ligne);font-weight:700;font-size:14px;color:var(--texte)}
+.profil i{width:10px;height:10px;border-radius:50%;background:var(--or)}
+.statut-poste{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.statut-poste button{padding:9px 14px;border-radius:10px;border:1px solid var(--ligne);background:var(--carte);font-weight:600;color:var(--texte)}
+.statut-poste button.on{background:linear-gradient(180deg,var(--or2),var(--or));color:#2b1206;font-weight:800;border-color:transparent}
+.statut-poste .aide-btn{margin-left:auto}.statut-poste .aide-btn.on{background:#b1621c;color:#fff}
+.msg-dg{background:var(--carte);border:1px solid var(--or);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.equipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.poste{background:var(--carte);border:1px solid var(--ligne);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.poste.aide{border-color:#b1621c;box-shadow:0 0 0 2px rgba(177,98,28,.25)}
+.poste .ph1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.poste .pastille{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(240,180,12,.18);color:var(--accent)}
+.poste.rec .pastille{background:linear-gradient(180deg,var(--or2),var(--or));color:#2b1206}
+.poste.pause .pastille,.poste.absent .pastille{background:rgba(177,98,28,.18);color:#b1621c}
+.poste .pnom{font-size:18px;font-weight:800}.poste .pcur{font-size:13px}.poste .pcur.vide{color:var(--doux)}
+.poste .pstats{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--doux)}.poste .pstats b{color:var(--accent)}
+.poste .pact{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}.poste .pact .second{padding:8px 12px;font-size:13px}
+.alerte{padding:10px 12px;border-radius:10px;margin-bottom:6px;font-size:14px;background:rgba(240,180,12,.14);border-left:4px solid var(--or)}
+.alerte.aide,.alerte.attente{background:rgba(177,98,28,.14);border-left-color:#b1621c}
+.modale{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(43,18,6,.55)}
+.modale[hidden]{display:none}
+.modale-c{width:min(520px,100%);max-height:90vh;overflow:auto;background:var(--marine);color:var(--texte);border:1px solid var(--ligne);border-radius:18px;padding:20px}
+.modale-c label{display:block;margin:12px 0;font-weight:600}.modale-c select{width:100%;margin-top:6px}
+body.clair .modale-c{background:#fff}body.clair .profil{background:#fff}
+.coche{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+@media (max-width:620px){.profil{align-self:flex-start}}
+
+/* ===== INSTALLATION ET MODE BORNE ===== */
+.profil.installer{background:linear-gradient(180deg,var(--or2),var(--or));color:#2b1206;border-color:transparent}
+body.kiosque .barre .onglets,body.kiosque .barre .profil,body.kiosque #dInstall{display:none}
+body.kiosque .barre{background:transparent;box-shadow:none;border:0;position:absolute;left:0;right:0}
+body.kiosque .gros{font-size:22px;padding:20px 30px;min-height:68px}
+body.kiosque,body.kiosque *{-webkit-user-select:none;user-select:none}
+body.kiosque input,body.kiosque textarea{-webkit-user-select:text;user-select:text}

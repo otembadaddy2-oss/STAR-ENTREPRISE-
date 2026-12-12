@@ -10,7 +10,7 @@ import { BIBLIO } from "./_sarah_biblio.mts";
 
 export const NUMERO_SERVICE = "+242055972427";
 export const NUMERO_SERVICE_LISIBLE = "+242 05 597 24 27";
-export const CLES = { phone: "sarah_wa_phone_id", token: "sarah_wa_token", actif: "sarah_wa_actif", urgence: "sarah_ferme_urgence", notes: "sarah_notes", alerte: "sarah_alerte_tel" };
+export const CLES = { phone: "sarah_wa_phone_id", token: "sarah_wa_token", actif: "sarah_wa_actif", urgence: "sarah_ferme_urgence", notes: "sarah_notes", alerte: "sarah_alerte_tel", savoirAjouts: "sarah_savoir_ajouts", savoirComplet: "sarah_savoir_complet" };
 export const ALERTE_TEL_DEFAUT = "242066565050";   // numéro de la direction prévenu en temps réel (modifiable dans la console)
 // Seuls ces documents peuvent être envoyés par Sarah (copies publiques dans /envois/) ; tout le reste est envoyé par l'équipe.
 export const ENVOIS: Record<string, { fichier: string; legende: string; decrit: string }> = {
@@ -269,11 +269,25 @@ export async function marquerLu(phoneId: string, token: string, idMessage: strin
 // ---------- IA ----------
 export interface ReponseIA { texte: string; tokensIn: number; tokensOut: number }
 export function dateBrazzaville(d = new Date()): string { return new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Brazzaville", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(d); }
-export async function appelerSarah(messages: { role: string; content: string }[], premierMessage: boolean, notes = "", contexte = ""): Promise<ReponseIA | null> {
+// Fiches de Sarah : par défaut celles du code ; la direction peut, depuis la console, soit en AJOUTER (elles s'ajoutent, prioritaires), soit REMPLACER toutes les fiches. Aucun déploiement nécessaire.
+export interface FichesBase { ajouts: string; complet: string }
+let cacheFiches: { t: number; v: FichesBase } | null = null;
+export async function lireFiches(sql: Sql, forcer = false): Promise<FichesBase> {
+  if (!forcer && cacheFiches && Date.now() - cacheFiches.t < 20000) return cacheFiches.v;
+  let v: FichesBase = { ajouts: "", complet: "" };
+  try { const [ajouts, complet] = await Promise.all([lireReglage(sql, CLES.savoirAjouts), lireReglage(sql, CLES.savoirComplet)]); v = { ajouts, complet }; } catch { /* repli : fiches du code */ }
+  cacheFiches = { t: Date.now(), v }; return v;
+}
+export const oublierCacheFiches = () => { cacheFiches = null; };
+export function savoirEffectif(f: FichesBase): string {
+  const base = f.complet.trim().length > 2000 ? f.complet.trim() : SAVOIR_SARAH;
+  return f.ajouts.trim() ? base + "\n\n=== FICHES AJOUTÉES PAR LA DIRECTION (à jour : elles priment sur les fiches ci-dessus en cas de contradiction) ===\n" + f.ajouts.trim() : base;
+}
+export async function appelerSarah(messages: { role: string; content: string }[], premierMessage: boolean, notes = "", contexte = "", fiches: FichesBase = { ajouts: "", complet: "" }): Promise<ReponseIA | null> {
   const key = process.env.ANTHROPIC_API_KEY; if (!key) return null;
   const base = (process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com").replace(/\/+$/, "");
   const corps: Record<string, unknown> = { model: MODELE(), max_tokens: 1200,
-    system: [{ type: "text", text: SAVOIR_SARAH + "\n\n" + CONSIGNE_CANAL, cache_control: { type: "ephemeral" } }, ...(notes.trim() ? [{ type: "text", text: `=== INFORMATIONS CONFIRMÉES PAR LA DIRECTION (prix et consignes à jour : elles priment sur tes fiches) ===\n${notes.trim().slice(0, 6000)}` }] : []), ...(contexte.trim() ? [{ type: "text", text: contexte.trim().slice(0, 9000) }] : []), { type: "text", text: `Maintenant (heure de Brazzaville) : ${dateBrazzaville()}.${premierMessage ? " C'est le PREMIER message de ce client : présente-toi." : ""}` }], messages };
+    system: [{ type: "text", text: savoirEffectif(fiches) + "\n\n" + CONSIGNE_CANAL, cache_control: { type: "ephemeral" } }, ...(notes.trim() ? [{ type: "text", text: `=== INFORMATIONS CONFIRMÉES PAR LA DIRECTION (prix et consignes à jour : elles priment sur tes fiches) ===\n${notes.trim().slice(0, 6000)}` }] : []), ...(contexte.trim() ? [{ type: "text", text: contexte.trim().slice(0, 9000) }] : []), { type: "text", text: `Maintenant (heure de Brazzaville) : ${dateBrazzaville()}.${premierMessage ? " C'est le PREMIER message de ce client : présente-toi." : ""}` }], messages };
   const effort = process.env.SARAH_EFFORT ?? "low"; if (effort && effort !== "none") corps.output_config = { effort };
   for (let essai = 0; essai < 2; essai++) {
     try {
@@ -514,7 +528,7 @@ const actions = o.commande && o.commande.genre !== "rdv" ? `\n\nRépondez à ce 
   const derniereEquipe = !nouvelAccueil && recents.length && recents[0].role === "user" ? recents.slice(1).find((h) => h.role === "assistant") : undefined;
   const apresEquipe = !!derniereEquipe && derniereEquipe.auteur === "equipe" && Date.now() - new Date(derniereEquipe.created_at).getTime() < 24 * 3600 * 1000;
   const noteEquipe = apresEquipe ? "REPRISE APRÈS L'ÉQUIPE : une personne de l'équipe STAR ENTREPRISE a répondu à ce client juste avant (son message est dans l'historique, signé « équipe »). Tu reprends la conversation avec naturel, courtoisie et le sourire : tu fais brièvement le lien (par exemple « J'espère que vous avez bien reçu la réponse de notre équipe ») sans répéter ce que l'équipe a déjà dit, tu ne contredis ni ne complètes jamais ses promesses avec des informations que tu n'as pas, tu ne parles ni de « support » ni de « robot », et tu réponds ensuite directement au nouveau message du client, puis tu poses UNE question pour avancer." : "";
-  const ia = await appelerSarah(messages, contact.nb_messages <= 1, await lireReglage(sql, CLES.notes), (noteEquipe ? noteEquipe + "\n\n" : "") + (await contexteDynamique(sql)));
+  const ia = await appelerSarah(messages, contact.nb_messages <= 1, await lireReglage(sql, CLES.notes), (noteEquipe ? noteEquipe + "\n\n" : "") + (await contexteDynamique(sql)), await lireFiches(sql));
   // Le client a écrit une ou deux lignes de plus pendant que je préparais ma réponse : c'est le traitement du message le plus récent qui répond (avec tout l'historique), pour ne pas répondre deux fois à la suite.
   const plusRecent = (await sql`SELECT 1 FROM starvibe_sarah_msg WHERE tel_hash = ${tel} AND role = 'user' AND id > ${monId} LIMIT 1`) as unknown[];
   if (plusRecent.length) return { statut: "remplace" };
