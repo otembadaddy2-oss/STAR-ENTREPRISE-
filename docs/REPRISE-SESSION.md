@@ -228,3 +228,9 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 ## 12/12 (nuit) — Lot final groupé (accord de Carry : une seule publication)
 - STAR ACCUEIL : installable (téléphone, tablette, ordinateur ; sw.js + manifeste), bouton « Installer l'application », mode borne plein écran (lien ?kiosque=1, sortie : 5 touches sur le logo, retour accueil après 90 s d'inactivité).
 - Sarah : fiches lues en base de données (réglages sarah_savoir_ajouts et sarah_savoir_complet) avec carte « Fiches et connaissances de Sarah » dans la console : modifications sans déploiement (cache 20 s). Sans réglage, elle utilise les fiches du code. Test : tools/test-sarah.mts (« fiches : … »).
+
+## 12/12 (23 h 56) — Crédits Netlify : constat et garde-fou
+- Capture de Carry : 398 crédits restants sur 1 000 (accordés le 8/12, recharge auto désactivée). Période 19/11 → 18/12 : 1 704,7 crédits consommés = déploiements de production 660 (44 × 15) + calcul 641,8 + inférence IA 376,1 (Anthropic, 1,3 M jetons, 2,09 $) + bande passante 22,8 + requêtes Web 4,1 (20 424).
+- Décision : AUCUNE publication jusqu'à nouvel ordre de Carry (idéalement après le 19/12, nouvelle période). Une seule publication finale groupée : correction de la carte de démonstration (bandes tricolores retirées) + garde-fou.
+- Garde-fou ajouté dans netlify.toml ([build] ignore) : sans « [publier] » dans le message du commit, Netlify ignore le déploiement (0 crédit). Pour publier : fusionner avec un titre contenant [publier]. Ce garde-fou ne prend effet qu'après sa propre publication.
+- Mesure : relever chaque jour les 5 lignes (production / IA / requêtes / calcul / bande passante) pour voir ce qui monte ; les fiches de Sarah se modifient dans la console sans déploiement.

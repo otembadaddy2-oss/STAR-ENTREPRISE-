@@ -1,3 +1,9 @@
+# GARDE-FOU DES CRÉDITS NETLIFY (décidé avec Carry le 12/12/2026) : un déploiement ne se lance QUE si le message du commit contient « [publier] ».
+# Sans ce mot, Netlify ignore la construction (code 0 = ignorer, code 1 = construire) et ne consomme aucun crédit (44 déploiements = 660 crédits en un mois).
+# Pour publier : fusionner avec un titre de fusion contenant [publier], après accord de Carry et contrôle des crédits.
+[build]
+  ignore = "git log -1 --pretty=%B $COMMIT_REF | grep -qi '\\[publier\\]' && exit 1 || exit 0"
+
 [functions]
   directory = "netlify/functions"
 
