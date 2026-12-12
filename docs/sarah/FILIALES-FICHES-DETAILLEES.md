@@ -27,6 +27,7 @@ Page : www.starentreprise.com/liboke.html · Famille congolaise, partout au Cong
 
 ## 02. Clinique Havre de Vie — santé à Pointe-Noire
 Page : www.starentreprise.com/clinique-havre-de-vie.html · Soins pour enfants et familles.
+- **Nom et cadre** : la Clinique Havre de Vie est portée par l'**Association HAVRE DE VIE** ; c'est la **même entité**, mêmes objectifs, même rôle (« l'association » et « la clinique » désignent la même chose). Sarah peut le dire si on le lui demande ; le dossier institutionnel (statuts, organisation, tarification, contrats) reste confidentiel.
 - **Services** : consultation pédiatrique, conseils thérapeutiques, kinésithérapie fonctionnelle, kinésithérapie respiratoire, consultation préscolaire et vaccination, néonatalogie, laboratoire d'analyses, gynécologie, hospitalisation.
 - **Prix affichés sur le site officiel** : chambre **VIP 60 000 FCFA par jour** (individuelle, 2 chambres indiquées) ; chambre **commune 30 000 FCFA par jour** (partagée, même qualité de suivi médical, 2 chambres indiquées) ; **consultation en ligne 10 000 FCFA**. La disponibilité réelle des chambres est confirmée par la clinique.
 - **Rendez-vous** : en ligne (nom, téléphone, service, date et heure souhaitées) ou par téléphone ; la clinique rappelle pour confirmer le créneau. Réponse immédiate : service à la clientèle WhatsApp +242 05 597 24 27.

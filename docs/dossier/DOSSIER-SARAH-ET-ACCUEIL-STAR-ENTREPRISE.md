@@ -131,13 +131,15 @@ Quand STAR ENTREPRISE ouvrira son premier local (objectif possible en 2027), cha
 ### 7.4 Numérotation des tickets
 Un préfixe par motif et un compteur par jour : V (visiteur), R (réclamation), O (ouverture), I (renseignements), A (achats), RV (rendez-vous), X (autres). Exemple : **A-012**. Les rendez-vous peuvent passer en priorité ; les personnes à mobilité réduite aussi (case à cocher).
 
-### 7.5 Scan des pièces d'identité
-- **Passeport** : lecture de la bande MRZ (déjà réalisée dans CHECK-IN STAR / hôtel et Passeport Sûr) avec contrôle des chiffres de contrôle, expiration et doublon.
-- **CNI, carte de résidence et autres pièces** : photographie guidée, lecture optique des champs, puis **confirmation obligatoire par le visiteur** ; saisie manuelle toujours possible. Toutes les pièces n'ont pas de bande lisible : le système ne doit jamais bloquer le visiteur.
-- **Données gardées** : le strict nécessaire (nom, prénoms, numéro de pièce, nationalité, date d'expiration). L'image de la pièce n'est gardée que si la direction le décide, chiffrée et effacée automatiquement au bout d'une durée fixée.
+### 7.5 Scan des pièces d'identité (recto ET verso)
+- **Principe** : toutes les pièces à deux faces sont scannées **recto puis verso** (CNI, carte de résidence, permis, carte consulaire, toute pièce du monde). L'écran guide pas à pas : « 1. Posez le recto dans le cadre » → cadre qui se verrouille et photo automatique → « 2. Retournez la pièce : verso » → deuxième photo → « 3. Vérifiez vos informations ». Le visiteur ne peut pas valider tant que les deux faces ne sont pas capturées (sauf pièce à une seule face, comme la page photo du passeport).
+- **Contrôle de qualité à chaque face** : détection du cadre de la pièce, netteté, reflets, pièce coupée ; message clair (« Trop sombre », « Reflet : inclinez légèrement ») et reprise de la photo en un geste.
+- **Passeport** : une seule face utile (page photo) ; lecture de la bande MRZ (déjà réalisée dans CHECK-IN STAR / hôtel et Passeport Sûr) avec contrôle des chiffres de contrôle, expiration et doublon.
+- **CNI, carte de résidence et autres pièces** : lecture optique des champs du recto et du verso (la bande lisible au verso est utilisée quand elle existe), puis **confirmation obligatoire par le visiteur** ; saisie manuelle toujours possible. Toutes les pièces n'ont pas de bande lisible : le système ne doit jamais bloquer le visiteur.
+- **Données gardées** (réglage par défaut, modifiable par la direction) : le strict nécessaire (nom, prénoms, numéro de pièce, nationalité, date d'expiration, type de pièce). Les images recto et verso ne sont pas conservées par défaut ; si la direction décide de les garder, elles sont chiffrées et effacées automatiquement au bout de la durée fixée.
 
 ### 7.6 Accusé de réception WhatsApp : deux moyens
-- **Moyen A (recommandé)** : le **modèle approuvé** `accuse_visite` (section 5) avec le logo en en-tête. Il part même si le visiteur n'a jamais écrit à Sarah. Il faut le créer dans Meta et attendre son approbation.
+- **Moyen A (recommandé)** : le **modèle approuvé** `accuse_visite` (section 5) avec le logo en en-tête. Il part même si le visiteur n'a jamais écrit à Sarah. Il faut le créer dans Meta et attendre son approbation : **Carry a décidé de le faire maintenant, pas à pas** (guide `docs/communication/GUIDE-CREER-MODELE-ACCUSE-VISITE.md`, image d'en-tête prête `assets/img/branding/entete-modele-accuse-visite.png`).
 - **Moyen B (en plus)** : une affichette avec un QR « Écrivez Bonjour à Sarah » ouvre la fenêtre de 24 h ; on peut alors envoyer l'accusé sous forme de **carte image officielle** (comme les accusés KOMYO et STAR CASA, déjà réalisés), sans modèle.
 - Si le numéro est faux ou injoignable, l'agent le voit et peut remettre le ticket imprimé.
 
@@ -145,7 +147,7 @@ Un préfixe par motif et un compteur par jour : V (visiteur), R (réclamation), 
 - Information claire au visiteur et **case de consentement** (usage des données et envoi WhatsApp).
 - Téléphones chiffrés comme dans la console de Sarah ; accès par rôle (agent, direction) ; journal des consultations.
 - Durée de conservation fixée par la direction (par exemple 12 mois) puis suppression automatique ; droit de suppression sur demande.
-- Données du Congo-Brazzaville : se référer à la loi sur la protection des données à caractère personnel et à l'autorité compétente ; **vérification juridique à faire avant l'ouverture**.
+- Données du Congo-Brazzaville : se référer à la loi sur la protection des données à caractère personnel et à l'autorité compétente. Décision de Carry (12/12/2026) : le volet juridique est pris en charge par la direction avant l'ouverture ; le système est conçu pour que tout soit prêt (consentement, durée de conservation réglable, suppression, accès par rôle).
 - Aucune donnée vendue ni partagée ; aucun mot de passe ni code demandé aux visiteurs.
 
 ### 7.8 Matériel du local (à chiffrer avec Carry)
@@ -169,13 +171,30 @@ Lecture MRZ et contrôle des passeports (CHECK-IN STAR, Passeport Sûr), accusé
 | 3 | Pilote dans le premier local, avec le matériel | Retours terrain, corrections |
 | 4 | Statistiques, plusieurs guichets et plusieurs sites (Brazzaville, Pointe-Noire) | Déploiement du groupe |
 
-### 7.12 Décisions attendues de Carry
-1. Valider le nom de travail **STAR ACCUEIL** (ou en choisir un autre).
-2. Valider les **motifs** et la **numérotation**.
-3. Choisir l'accusé : modèle approuvé (A), carte image par QR (B) ou les deux (recommandé).
-4. Autoriser la création du **modèle `accuse_visite`** dans Meta (Carry le crée lui-même).
-5. Donner le feu vert pour la **phase 1 (prototype)**, qui sera livrée dans un prochain déploiement groupé.
-6. Durée de conservation des données et décision sur la conservation de l'image des pièces.
+### 7.12 Décisions (état au 12/12/2026)
+| N° | Sujet | Décision |
+|---|---|---|
+| 1 | Nom | **STAR ACCUEIL** (nom de travail, non contesté) |
+| 2 | Motifs | Visiteurs, Réclamation, Ouverture, Renseignements, Achats, Rendez-vous, Autres (liste de Carry) ; modifiables par la direction dans l'administration |
+| 3 | Scan des pièces | **Recto et verso** pour CNI, carte de résidence et autres pièces ; passeport : page photo |
+| 4 | Accusé WhatsApp | Modèle approuvé `accuse_visite` **à créer maintenant** (Carry, pas à pas) ; carte image par QR en complément |
+| 5 | Cadre juridique des données | Pris en charge par la direction avant l'ouverture |
+| 6 | Conservation des données | Valeurs par défaut proposées : fiche gardée 12 mois puis supprimée ; images des pièces non conservées. Réglables à tout moment |
+| 7 | Prototype | **À construire dès la fin des publications Facebook**, avec test sur le téléphone de Carry, dans un déploiement groupé |
+| 8 | Usage | Aussi pour la **Clinique HAVRE DE VIE / Association HAVRE DE VIE** (section 7.14) |
+
+### 7.14 Usage pour la Clinique HAVRE DE VIE (Association HAVRE DE VIE)
+- **Une seule entité** : « Association HAVRE DE VIE » est le cadre juridique de la « Clinique HAVRE DE VIE » ; c'est la même chose, avec les mêmes objectifs et le même rôle. Rien ne change dans l'exercice du travail. Sarah les traite comme une seule et même entité.
+- **Un site de plus dans STAR ACCUEIL** : même borne, même écran, même guichet, avec son propre logo/identité d'affichage (nom « Clinique HAVRE DE VIE », emblème du stéthoscope en cœur autour du « H » si Carry le souhaite) et ses propres motifs d'accueil (ex. consultation, vaccination, laboratoire, paiement et facturation, renseignements, rendez-vous, autres).
+- **Documents gérés** : les documents d'accueil et d'enregistrement du patient ou de l'accompagnant (pièce d'identité recto-verso, fiche d'accueil, accusé de visite). **Aucun dossier médical** n'est géré par STAR ACCUEIL ni par Sarah (aucun diagnostic, aucune dose, aucun avis médical).
+- **Discrétion renforcée (santé)** : le message WhatsApp d'accusé ne mentionne jamais un motif médical (il indique seulement « Accueil – Clinique HAVRE DE VIE ») ; accès aux fiches réservé aux personnes autorisées de la clinique ; durée de conservation propre au site ; mêmes règles de consentement.
+- **Urgences** : en cas d'urgence médicale, l'accueil oriente tout de suite vers le soin ; la file d'attente ne doit jamais retarder une urgence (case « Urgence » qui passe en tête).
+
+### 7.15 Cahier des charges du design (écran d'accueil et prototype)
+- **Écran d'accueil de l'application** : le **logo officiel STAR ENTREPRISE** au centre ; une **grande carte d'identité congolaise** (image de présentation fictive, marquée « SPÉCIMEN », sans données réelles) qui **entre de la droite vers la gauche et s'arrête au centre, en arrière-plan du logo** ; un faisceau lumineux de scanner qui balaie la carte ; texte d'invitation « Scannez votre pièce » (recto puis verso) ; couleurs du groupe (brun, orange, or).
+- **Très beau design, utilisable au doigt** : gros boutons, textes lisibles, français d'abord, animations douces, sons discrets, mode paysage (borne) et portrait (téléphone).
+- **Test** : sur le téléphone de Carry (application web installable) avant tout achat de matériel.
+- **Construction** : à lancer dès que Carry termine les publications Facebook.
 
 ### 7.13 Risques à connaître
 - L'accusé WhatsApp ne part pas sans modèle approuvé si le visiteur n'a jamais écrit à Sarah.
@@ -240,6 +259,8 @@ Lecture MRZ et contrôle des passeports (CHECK-IN STAR, Passeport Sûr), accusé
 
 **Fait et en ligne** : Sarah opérationnelle sur le 05 597 24 27 (application « STAR Sarah » publiée), accueil neutre, reprise automatique après l'équipe, réponses rapides, liste d'attente, messages à plusieurs questions, recrutement et stages, correction du lien Carrières, affiches KOMYO, 2027 et filiales, merchandising, affiche Architecte.
 
-**En attente d'un signal de Carry** : création des modèles WhatsApp dans Meta ; publication des affiches par Carry ; Higgsfield (seulement sur « on y va » avec coût annoncé) ; transcription des vocaux (service à chiffrer) ; vérification d'entreprise Meta (facultative) ; **phase 1 de STAR ACCUEIL**.
+**En attente d'un signal de Carry** : création du modèle `accuse_visite` dans Meta (en cours, pas à pas), puis des autres modèles ; publication des affiches par Carry ; Higgsfield (seulement sur « on y va » avec coût annoncé) ; transcription des vocaux (service à chiffrer) ; vérification d'entreprise Meta (facultative) ; **construction du prototype STAR ACCUEIL** (dès la fin des publications Facebook).
+
+**À confirmer** : le lieu de la Clinique HAVRE DE VIE : la page du site officiel et les fiches de Sarah disent « Pointe-Noire », le dossier institutionnel de l'association indique l'adresse de la clinique à Makélékélé, Brazzaville.
 
 **À surveiller** : pieds de page publics qui affichent encore l'ancien numéro WhatsApp 06 dans les fiches des filiales (à corriger au prochain lot) ; candidatures reçues par e-mail et formulaire à traiter par l'équipe.
