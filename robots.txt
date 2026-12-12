@@ -46,3 +46,7 @@ Disallow: /so-membres/setup.html
 Disallow: /passeport-demo/
 Disallow: /terrain-sur/
 Disallow: /hotel-reception/
+
+# STAR ACCUEIL : prototype de démonstration, non référencé
+User-agent: *
+Disallow: /star-accueil/

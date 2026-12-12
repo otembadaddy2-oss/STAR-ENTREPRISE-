@@ -1,0 +1,16 @@
+STAR ACCUEIL — prototype de démonstration (12/12/2026), STAR ENTREPRISE.
+Système d'accueil du futur local (type file d'attente « Q-Matic ») : borne visiteur, écran de salle, guichet, tableau de direction.
+
+Parcours borne : Commencer (active son + caméra) → choix de la pièce (CNI, carte de résidence, passeport, autre) → scan RECTO puis VERSO
+(détection automatique de la pièce, cadre qui s'accroche aux bords, redressement en perspective, rognage, contraste ; bip fort à chaque scan) →
+vérification des informations → motif de la visite + WhatsApp + consentement → ticket (ex. R-014) avec confettis.
+Salle : numéro appelé + guichet, file d'attente, annonce vocale, diaporama de bienvenue. Guichet : appeler, recevoir, terminer (traité / en cours / à rappeler),
+accusé de réception WhatsApp simulé (le vrai envoi utilisera le modèle Meta « accuse_visite », phase 2). Direction : statistiques, réglages (site STAR ENTREPRISE ou
+Clinique HAVRE DE VIE, volume du bip), 8 visites d'exemple.
+
+Limites du prototype : données FICTIVES gardées uniquement sur l'appareil (localStorage) ; les écrans se synchronisent sur le même navigateur, pas encore entre appareils ;
+la lecture automatique des champs de la pièce (OCR) n'est pas encore branchée (saisie guidée, ou pièce de démonstration SPÉCIMEN) ; aucune image de pièce n'est conservée.
+Aucun drapeau : palette marine / or / brun de la marque. Photos : Unsplash (photos/CREDITS.md).
+Fichiers : index.html, style.css, app.js (parcours), scanner.js (détection et redressement de la pièce, sans bibliothèque), img/, photos/, polices/.
+Tests : python3 -m http.server 8769 puis  node tools/test-star-accueil-scanner.cjs  et  node tools/test-star-accueil.cjs.
+Générateur de la carte spécimen : tools/fabrique-star-accueil-visuels.js.
