@@ -319,6 +319,29 @@
   /* ---------------- démarrage ---------------- */
   charger(); nouvelleVisite(); appliquerSession(); dernierAppelVu = S.appel ? S.appel.ts : null; rafraichir('init'); setInterval(function () { if (vueCourante !== 'borne') { charger(); rafraichir(true); } }, 1500);
   var h = (location.hash || '').replace('#', ''); if (['salle', 'guichet', 'direction'].indexOf(h) >= 0) vue(h);
+
+  /* ---------------- installation et mode borne ---------------- */
+  var inviteInstall = null, enApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var estIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  function majInstall() {
+    var peut = !!inviteInstall && !enApp; $('#bInstallerBarre').hidden = !peut; var b = $('#bInstaller'), e = $('#dInstallEtat');
+    if (enApp) { b.hidden = true; e.textContent = 'L\'application est installée et ouverte en plein écran.'; }
+    else if (peut) { b.hidden = false; }
+    else { b.hidden = false; b.textContent = estIOS ? 'Installer (voir la marche à suivre)' : 'Installer l\'application'; }
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); inviteInstall = e; majInstall(); });
+  window.addEventListener('appinstalled', function () { inviteInstall = null; enApp = true; majInstall(); toast('Application installée ✓'); });
+  function installer() { if (inviteInstall) { inviteInstall.prompt(); inviteInstall.userChoice.then(function () { inviteInstall = null; majInstall(); }); } else { var d = $('#dInstall details'); if (d) d.open = true; toast(estIOS ? 'Sur iPhone : Partager → Sur l\'écran d\'accueil' : 'Utilisez le menu du navigateur → Installer l\'application'); } }
+  $('#bInstaller').addEventListener('click', installer); $('#bInstallerBarre').addEventListener('click', installer);
+  var kiosque = false, tClic = 0, nClic = 0, tInact = null;
+  function inactivite() { clearTimeout(tInact); if (!kiosque) return; tInact = setTimeout(function () { if (!kiosque) return; if (vueCourante !== 'borne') vue('borne'); var cur = document.body.getAttribute('data-etape'); if (cur && cur !== 'splash') { nouvelleVisite(); etape('splash'); } inactivite(); }, 90000); }
+  function entrerKiosque() { kiosque = true; document.body.classList.add('kiosque'); try { localStorage.setItem('starAccueil.kiosque', '1'); } catch (e) { } vue('borne'); try { var el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(function () { }); } catch (e) { } inactivite(); }
+  function sortirKiosque() { kiosque = false; document.body.classList.remove('kiosque'); clearTimeout(tInact); try { localStorage.removeItem('starAccueil.kiosque'); } catch (e) { } try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) { } toast('Mode borne quitté'); }
+  $('#bKiosque').addEventListener('click', function () { audio(); entrerKiosque(); });
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, inactivite, { passive: true }); });
+  $('#marque').addEventListener('click', function () { var n = Date.now(); nClic = (n - tClic < 1500) ? nClic + 1 : 1; tClic = n; if (kiosque && nClic >= 5) { nClic = 0; sortirKiosque(); } });
+  majInstall();
+  try { if (/[?&]kiosque=1/.test(location.search) || localStorage.getItem('starAccueil.kiosque') === '1') { if (session.role !== 'agent') entrerKiosque(); } } catch (e) { }
   window.addEventListener('beforeunload', arreterCamera);
   window.__starAccueil = { etat: function () { return S; }, son: son };
 }());

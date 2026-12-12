@@ -295,3 +295,11 @@ body.clair .logo-grand{filter:drop-shadow(0 12px 26px rgba(122,52,16,.45)) drop-
 body.clair .modale-c{background:#fff}body.clair .profil{background:#fff}
 .coche{display:flex;gap:8px;align-items:flex-start;font-size:14px}
 @media (max-width:620px){.profil{align-self:flex-start}}
+
+/* ===== INSTALLATION ET MODE BORNE ===== */
+.profil.installer{background:linear-gradient(180deg,var(--or2),var(--or));color:#2b1206;border-color:transparent}
+body.kiosque .barre .onglets,body.kiosque .barre .profil,body.kiosque #dInstall{display:none}
+body.kiosque .barre{background:transparent;box-shadow:none;border:0;position:absolute;left:0;right:0}
+body.kiosque .gros{font-size:22px;padding:20px 30px;min-height:68px}
+body.kiosque,body.kiosque *{-webkit-user-select:none;user-select:none}
+body.kiosque input,body.kiosque textarea{-webkit-user-select:text;user-select:text}

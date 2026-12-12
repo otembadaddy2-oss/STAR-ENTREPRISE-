@@ -1,0 +1,31 @@
+/* Test STAR ACCUEIL : installation (manifeste, service worker) et mode borne. Usage : OUT=dossier node tools/test-star-accueil-pwa.cjs */
+const { chromium } = require('playwright'); const OUT = process.env.OUT || '.';
+let fails = 0; const ok = (c, m) => { console.log((c ? 'OK  ' : 'ÉCHEC ') + m); if (!c) fails++; };
+(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await p.goto('http://localhost:8769/star-accueil/'); await p.waitForTimeout(1500);
+  const man = await p.evaluate(async () => (await fetch('manifest.webmanifest')).json());
+  ok(man.display === 'standalone' && man.start_url && man.id && man.icons.some(i => i.sizes === '512x512') && man.icons.some(i => i.sizes === '192x192'), 'manifeste installable (standalone, id, icônes 192 et 512)');
+  const sw = await p.evaluate(async () => { const r = await navigator.serviceWorker.ready; return !!r.active; });
+  ok(sw, 'service worker actif (condition d\'installation sur ordinateur et téléphone)');
+  const cache = await p.evaluate(async () => { const ks = await caches.keys(); let n = 0; for (const k of ks) n += (await (await caches.open(k)).keys()).length; return n; });
+  ok(cache >= 15, 'fichiers mis en cache pour l\'usage hors connexion (' + cache + ')');
+  await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(800);
+  ok(await p.locator('#s-splash').count() === 1 && /STAR/.test(await p.title()), 'l\'application s\'ouvre sans connexion');
+  await ctx.setOffline(false);
+  await p.click('#onglets [data-v="direction"]'); await p.waitForTimeout(500);
+  ok(await p.locator('#dInstall').isVisible() && await p.locator('#bInstaller').isVisible(), 'carte « Installer l\'application » dans Direction');
+  await p.click('#bKiosque'); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => document.body.classList.contains('kiosque')), 'mode borne activé');
+  ok(await p.locator('#onglets').isHidden(), 'mode borne : menus masqués pour le visiteur');
+  await p.screenshot({ path: OUT + '/pwa-kiosque.png' });
+  for (let i = 0; i < 5; i++) await p.click('#marque');
+  await p.waitForTimeout(300);
+  ok(await p.evaluate(() => !document.body.classList.contains('kiosque')), 'cinq touches sur le logo : sortie du mode borne');
+  await p.goto('http://localhost:8769/star-accueil/?kiosque=1'); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => document.body.classList.contains('kiosque')), 'lien ?kiosque=1 ouvre directement la borne');
+  await p.evaluate(() => localStorage.removeItem('starAccueil.kiosque'));
+  ok(errs.length === 0, 'aucune erreur dans la console' + (errs.length ? ' : ' + errs.join(' | ') : ''));
+  await b.close(); console.log(fails ? '\n' + fails + ' échec(s)' : '\nTous les contrôles installation et borne passent'); process.exit(fails ? 1 : 0);
+})();

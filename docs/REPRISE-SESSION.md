@@ -224,3 +224,7 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - Tests : tools/test-star-accueil-equipe.cjs (+ les deux autres) passent.
 - Phase 2 (après l'ouverture du local) : vrais comptes identifiant + mot de passe (saisis par chacun, jamais communiqués à Claude), base de données partagée, temps réel multi-appareils, WhatsApp automatique (modèle accuse_visite), lien avec Sarah.
 - À faire avec l'accord de Carry : déploiement groupé (≈15 crédits), service worker (installation), mode borne plein écran.
+
+## 12/12 (nuit) — Lot final groupé (accord de Carry : une seule publication)
+- STAR ACCUEIL : installable (téléphone, tablette, ordinateur ; sw.js + manifeste), bouton « Installer l'application », mode borne plein écran (lien ?kiosque=1, sortie : 5 touches sur le logo, retour accueil après 90 s d'inactivité).
+- Sarah : fiches lues en base de données (réglages sarah_savoir_ajouts et sarah_savoir_complet) avec carte « Fiches et connaissances de Sarah » dans la console : modifications sans déploiement (cache 20 s). Sans réglage, elle utilise les fiches du code. Test : tools/test-sarah.mts (« fiches : … »).
