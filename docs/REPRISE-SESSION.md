@@ -208,3 +208,12 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - Sarah : bloc « MESSAGES À PLUSIEURS QUESTIONS OU PLUSIEURS DOMAINES » dans la consigne ; `max_tokens` 700 → 1200 ; les longues réponses sont envoyées en plusieurs messages (`decouperPourWhatsApp`, 4 maximum). Tests ajoutés (tous passent).
 - Dossier de référence demandé par Carry : `docs/dossier/DOSSIER-SARAH-ET-ACCUEIL-STAR-ENTREPRISE.md` + PDF (générateur `tools/fabrique-dossier-sarah-accueil.js`) ; non public (`_redirects`). Il décrit aussi **STAR ACCUEIL** (système de file d'attente du premier local, type Q-Matic) : phase 1 = prototype, en attente du feu vert de Carry.
 - Modèle WhatsApp n° 4 `accuse_visite` ajouté à `docs/communication/MODELES-MESSAGES-WHATSAPP.md`.
+
+## Note du 12 décembre 2026 (soir)
+- Modèle WhatsApp `accuse_visite` créé par Carry pas à pas et **soumis à examen à 21 h 26** (compte STAR Entreprise 1706623967535792, Utilitaire, French, validité 12 h). Statut à vérifier (En cours d'examen → Actif/Refusé). Il sera relié au code avec le prototype STAR ACCUEIL (envoi par modèle, variables prénom, n° de ticket, motif, date/heure, statut ; code langue `fr`).
+- Prochain : fin des publications Facebook de Carry, puis prototype STAR ACCUEIL (palette marine/or/brun, carte CNI qui glisse derrière le logo, scan recto-verso, bip fort) + déploiement groupé unique avec les changements Sarah déjà commités (HAVRE DE VIE = une seule entité, etc.).
+
+## Note du 12 décembre 2026 (nuit) — prototype STAR ACCUEIL livré
+- `star-accueil/` : prototype web installable (borne, salle, guichet, direction), scanner automatique recto-verso (`scanner.js`), photos Unsplash (`photos/CREDITS.md`), carte spécimen SANS couleurs de drapeau (`tools/fabrique-star-accueil-visuels.js`), tests `tools/test-star-accueil*.cjs` (tous passent). Données fictives, locales à l'appareil ; OCR des champs et envoi WhatsApp réel = phase 2 (modèle Meta `accuse_visite` en cours d'examen).
+- Photo de couple retirée à la demande de Carry (remplacée par des portraits de joie et une équipe). Aucun drapeau congolais dans les visuels.
+- Déploiement groupé : Sarah (HAVRE DE VIE = une seule entité) + dossier + prototype.

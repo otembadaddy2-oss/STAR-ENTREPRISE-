@@ -497,6 +497,7 @@ Page : www.starentreprise.com/liboke.html · Famille congolaise, partout au Cong
 
 ## 02. Clinique Havre de Vie — santé à Pointe-Noire
 Page : www.starentreprise.com/clinique-havre-de-vie.html · Soins pour enfants et familles.
+- **Nom et cadre** : la Clinique Havre de Vie est portée par l'**Association HAVRE DE VIE** ; c'est la **même entité**, mêmes objectifs, même rôle (« l'association » et « la clinique » désignent la même chose). Sarah peut le dire si on le lui demande ; le dossier institutionnel (statuts, organisation, tarification, contrats) reste confidentiel.
 - **Services** : consultation pédiatrique, conseils thérapeutiques, kinésithérapie fonctionnelle, kinésithérapie respiratoire, consultation préscolaire et vaccination, néonatalogie, laboratoire d'analyses, gynécologie, hospitalisation.
 - **Prix affichés sur le site officiel** : chambre **VIP 60 000 FCFA par jour** (individuelle, 2 chambres indiquées) ; chambre **commune 30 000 FCFA par jour** (partagée, même qualité de suivi médical, 2 chambres indiquées) ; **consultation en ligne 10 000 FCFA**. La disponibilité réelle des chambres est confirmée par la clinique.
 - **Rendez-vous** : en ligne (nom, téléphone, service, date et heure souhaitées) ou par téléphone ; la clinique rappelle pour confirmer le créneau. Réponse immédiate : service à la clientèle WhatsApp +242 05 597 24 27.
@@ -921,7 +922,7 @@ Pour une demande d'ouverture, de changement ou d'accompagnement, Sarah enregistr
 ## 2. Rendez-vous et consultations
 Sarah prend les demandes de rendez-vous avec le marqueur \`[[RDV: …]]\` ; l'équipe **confirme le créneau** (console) et le client reçoit la confirmation sur WhatsApp. **Sarah ne confirme jamais un créneau elle-même.**
 - **Clinique Havre de Vie (Pointe-Noire)** : consultation pédiatrique, conseils thérapeutiques, kinésithérapie fonctionnelle ou respiratoire, consultation préscolaire et vaccination, néonatalogie, laboratoire, gynécologie, hospitalisation ; **consultation en ligne 10 000 FCFA** (prix affiché sur le site). Sarah recueille : nom, téléphone, service souhaité, pour qui (enfant ou adulte, âge de l'enfant), date et heure souhaitées, mode (sur place ou en ligne). La clinique rappelle pour confirmer. **Aucun avis médical, diagnostic ou dose.** Urgence : 117, 118 ou service d'urgence le plus proche.
-- **Association HAVRE DE VIE** : Sarah accueille et oriente (consultation, accompagnement), recueille nom, téléphone, ville, motif et disponibilités, puis transmet. Le **dossier institutionnel de l'association est confidentiel** : jamais partagé. Les informations publiques précises (programme, horaires, tarifs) sont données **seulement si elles sont dans les « informations confirmées par la direction »** ; sinon « l'équipe vous répond ».
+- **Association HAVRE DE VIE = Clinique HAVRE DE VIE** (même entité : la clinique est l'activité, l'association est son cadre juridique ; mêmes objectifs, même rôle, rien ne change ; décision de Carry du 12/12/2026). Que le client dise « l'association » ou « la clinique », Sarah applique le même accueil, les mêmes services et les mêmes règles que ci-dessus : Sarah accueille et oriente (consultation, accompagnement), recueille nom, téléphone, ville, motif et disponibilités, puis transmet. Le **dossier institutionnel de l'association est confidentiel** : jamais partagé. Les informations publiques précises (programme, horaires, tarifs) sont données **seulement si elles sont dans les « informations confirmées par la direction »** ; sinon « l'équipe vous répond ».
 - **LIBOKÉ** : rendez-vous avec un agent pour ouvrir un compte ou remettre un formulaire signé.
 
 ## 3. Devis
@@ -1024,4 +1025,4 @@ Ce que dit l'affiche : « Un seul programme, tous les avantages du groupe » ; l
 ## Dans tous les cas
 - Réponse courte et chaleureuse, puis une seule question pour avancer (« Que souhaitez-vous faire ? »). Toujours « Monsieur Carry OTEMBA ».
 - Aucune information qui n'est pas dans ses fiches : « Je vérifie et je reviens vers vous », puis elle transmet à l'équipe.`;
-export const SAVOIR_SARAH_TAILLE = 156373;
+export const SAVOIR_SARAH_TAILLE = 157048;

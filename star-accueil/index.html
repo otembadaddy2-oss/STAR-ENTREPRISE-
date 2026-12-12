@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000c24">
+<title>STAR ACCUEIL — prototype</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icone-192.png">
+<link rel="apple-touch-icon" href="img/icone-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-etape="splash" data-vue="borne">
+<div class="decor" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></div>
+<header class="barre" id="barre">
+  <div class="marque"><img src="img/logo-star.webp" alt="" width="34" height="34"><b id="siteNom">STAR ENTREPRISE</b><span class="demo">PROTOTYPE · DONNÉES FICTIVES</span></div>
+  <nav class="onglets" id="onglets" aria-label="Écrans">
+    <button data-v="borne" class="on">Borne</button><button data-v="salle">Salle</button><button data-v="guichet">Guichet</button><button data-v="direction">Direction</button>
+  </nav>
+</header>
+
+<!-- ===================== BORNE (visiteur) ===================== -->
+<main id="v-borne" class="vue on">
+  <section class="etape on" id="s-splash">
+    <img class="fond-photo" src="photos/sourire.webp" alt="" aria-hidden="true">
+    <figure class="ph p1" aria-hidden="true"><img src="photos/joie.webp" alt=""></figure>
+    <figure class="ph p2" aria-hidden="true"><img src="photos/boucles.webp" alt=""></figure>
+    <div class="scene" aria-hidden="true">
+      <div class="halo"></div>
+      <div class="cni"><img src="img/cni-specimen-recto.jpg" alt=""><i class="faisceau"></i></div>
+      <img class="logo-grand" src="img/logo-star.webp" alt="STAR ENTREPRISE">
+    </div>
+    <div class="texte-splash">
+      <h1>Bienvenue</h1>
+      <p class="sous">Scannez votre pièce d'identité, indiquez le motif de votre visite, puis installez-vous : nous vous appelons.</p>
+      <button class="gros or" id="bCommencer">Commencer</button>
+      <p class="mini">Appuyez pour activer le son et la caméra</p>
+    </div>
+  </section>
+
+  <section class="etape" id="s-piece">
+    <div class="bandeau"><img src="photos/accueil.webp" alt="" style="object-position:50% 30%"><span>Bienvenue, nous sommes heureux de vous accueillir</span></div>
+    <h2>Quelle pièce d'identité avez-vous ?</h2>
+    <p class="aide">Toute pièce de n'importe quel pays est acceptée.</p>
+    <div class="grille">
+      <button class="tuile" data-piece="cni"><b>Carte nationale d'identité</b><span>Recto puis verso</span></button>
+      <button class="tuile" data-piece="residence"><b>Carte de résidence</b><span>Recto puis verso</span></button>
+      <button class="tuile" data-piece="passeport"><b>Passeport</b><span>Page de la photo</span></button>
+      <button class="tuile" data-piece="autre"><b>Autre pièce</b><span>Permis, carte consulaire…</span></button>
+    </div>
+    <div class="pied"><button class="lien" data-retour="splash">‹ Retour</button></div>
+  </section>
+
+  <section class="etape" id="s-scan">
+    <div class="entete-scan"><div class="points" id="points"></div><h2 id="scanTitre">Scannez le recto</h2><p class="aide" id="scanAide">Placez la pièce dans le cadre. La photo se prend toute seule quand elle est nette.</p></div>
+    <div class="camera" id="camera">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas class="surcouche" id="surcouche"></canvas>
+      <div class="cadre"><i></i><i></i><i></i><i></i><div class="ligne"></div></div>
+      <div class="flash" id="flash"></div>
+      <div class="qualite" id="qualite">Caméra en préparation…</div>
+      <img class="capture" id="capture" alt="">
+    </div>
+    <div class="actions">
+      <button class="gros or" id="bPhoto">Prendre la photo</button>
+      <button class="second" id="bCam">Changer de caméra</button>
+      <button class="second" id="bDemo">Image de démonstration</button>
+      <button class="lien" id="bManuel">Saisir à la main (sans photo)</button>
+    </div>
+    <div class="pied"><button class="lien" data-retour="piece">‹ Changer de pièce</button></div>
+  </section>
+
+  <section class="etape" id="s-infos">
+    <div class="bandeau court"><img src="photos/boucles.webp" alt="" style="object-position:50% 35%"><span>Un instant, on vérifie ensemble</span></div>
+    <h2>Vérifiez vos informations</h2>
+    <p class="aide" id="infosAide">Corrigez si besoin : c'est vous qui confirmez.</p>
+    <div class="champs">
+      <label>Nom<input id="f-nom" autocomplete="off"></label>
+      <label>Prénoms<input id="f-prenom" autocomplete="off"></label>
+      <label>N° de la pièce<input id="f-num" autocomplete="off"></label>
+      <label>Nationalité<input id="f-nat" autocomplete="off" placeholder="Ex. Congolaise"></label>
+      <label>Date de naissance<input id="f-nais" type="date"></label>
+      <label>Date d'expiration<input id="f-exp" type="date"></label>
+    </div>
+    <div class="pied"><button class="lien" data-retour="scan">‹ Reprendre la photo</button><button class="gros or" id="bInfosOk">Continuer</button></div>
+  </section>
+
+  <section class="etape" id="s-visite">
+    <div class="bandeau court"><img src="photos/equipe.webp" alt="" style="object-position:50% 40%"><span>Notre équipe est à votre écoute</span></div>
+    <h2>Quel est le motif de votre visite ?</h2>
+    <div class="motifs" id="motifs"></div>
+    <div class="champs une">
+      <label>Votre numéro WhatsApp<input id="f-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="+242 05 000 00 00"></label>
+    </div>
+    <label class="coche"><input type="checkbox" id="f-urg"><span id="urgLib">Urgence ou personne à mobilité réduite : passer en priorité</span></label>
+    <label class="coche"><input type="checkbox" id="f-cons"><span>J'accepte que STAR ENTREPRISE utilise ces informations pour gérer ma visite et m'envoie un accusé de réception sur WhatsApp.</span></label>
+    <p class="erreur" id="visiteErr" role="alert"></p>
+    <div class="pied"><button class="lien" data-retour="infos">‹ Retour</button><button class="gros or" id="bEnvoyer">Envoyer</button></div>
+  </section>
+
+  <section class="etape" id="s-ticket">
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <div class="ticket">
+      <div class="photo-ticket"><img src="photos/joie.webp" alt="" style="object-position:50% 38%"></div>
+      <img class="logo-t" src="img/logo-star.webp" alt="" width="58" height="58">
+      <p class="mini">Votre numéro</p>
+      <div class="code" id="tCode">R-001</div>
+      <p class="motif-t" id="tMotif">Réclamation</p>
+      <p class="attente" id="tAttente"></p>
+      <p class="aide">Installez-vous : votre numéro sera affiché sur l'écran de la salle avec le guichet. À la fin de votre visite, vous recevrez un accusé de réception sur WhatsApp.</p>
+    </div>
+    <div class="pied"><button class="gros or" id="bNouveau">Terminer</button></div>
+  </section>
+</main>
+
+<!-- ===================== SALLE (écran principal) ===================== -->
+<main id="v-salle" class="vue">
+  <div class="salle">
+    <div class="appel" id="sAppel"><p class="mini">Numéro appelé</p><div class="grand" id="sCode">—</div><div class="guichet" id="sGuichet">En attente du prochain visiteur</div></div>
+    <div class="cote">
+      <div class="liste"><h3>En attente</h3><div id="sFile"></div></div>
+      <div class="liste"><h3>Derniers appels</h3><div id="sRecents"></div></div>
+      <div class="diapo" id="sDiapo" aria-hidden="true"><img class="on" src="photos/accueil.webp" alt=""><img src="photos/joie.webp" alt=""><img src="photos/sourire.webp" alt=""><img src="photos/equipe.webp" alt=""><img src="photos/boucles.webp" alt=""><p>Bienvenue chez <span id="sDiapoNom">STAR ENTREPRISE</span></p></div>
+      <div class="horloge" id="sHorloge"></div>
+    </div>
+    <button class="son" id="bSonSalle">Activer le son de la salle</button>
+  </div>
+</main>
+
+<!-- ===================== GUICHET (agent) ===================== -->
+<main id="v-guichet" class="vue">
+  <div class="pageg">
+    <div class="ligne-g"><label>Guichet n°<select id="gNum"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>Agent<input id="gAgent" placeholder="Votre prénom" autocomplete="off"></label><div class="compteur" id="gCompteur"></div></div>
+    <div class="actions-g"><button class="gros or" id="gSuivant">Appeler le suivant</button><button class="second" id="gRappel">Rappeler le numéro</button></div>
+    <div class="fiche" id="gFiche"><p class="vide">Aucun visiteur en cours. Appuyez sur « Appeler le suivant ».</p></div>
+    <div class="liste"><h3>File d'attente</h3><div id="gFile"></div></div>
+  </div>
+</main>
+
+<!-- ===================== DIRECTION ===================== -->
+<main id="v-direction" class="vue">
+  <div class="pageg">
+    <div class="stats" id="dStats"></div>
+    <div class="liste"><h3>Visites par motif (aujourd'hui)</h3><div id="dMotifs"></div></div>
+    <div class="liste"><h3>Dernières visites</h3><div class="tableau" id="dTable"></div></div>
+    <div class="liste"><h3>Réglages de la démonstration</h3>
+      <div class="reglages">
+        <label>Site<select id="dSite"><option value="star">STAR ENTREPRISE</option><option value="havre">Clinique HAVRE DE VIE (Association HAVRE DE VIE)</option></select></label>
+        <label>Volume du bip<input type="range" id="dVol" min="0.2" max="1" step="0.05"></label>
+        <div class="rang"><button class="second" id="dBip">Tester le bip de scan</button><button class="second" id="dExemples">Ajouter 8 visites d'exemple</button><button class="second danger" id="dRaz">Tout remettre à zéro</button></div>
+      </div>
+      <p class="mini">Photos : Unsplash (crédits dans photos/CREDITS.md). Prototype : les données restent uniquement sur cet appareil. Aucune image de pièce n'est conservée. La version connectée (plusieurs appareils, envoi WhatsApp automatique) est la phase 2.</p>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="scanner.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
