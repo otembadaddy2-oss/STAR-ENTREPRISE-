@@ -217,3 +217,10 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - `star-accueil/` : prototype web installable (borne, salle, guichet, direction), scanner automatique recto-verso (`scanner.js`), photos Unsplash (`photos/CREDITS.md`), carte spécimen SANS couleurs de drapeau (`tools/fabrique-star-accueil-visuels.js`), tests `tools/test-star-accueil*.cjs` (tous passent). Données fictives, locales à l'appareil ; OCR des champs et envoi WhatsApp réel = phase 2 (modèle Meta `accuse_visite` en cours d'examen).
 - Photo de couple retirée à la demande de Carry (remplacée par des portraits de joie et une équipe). Aucun drapeau congolais dans les visuels.
 - Déploiement groupé : Sarah (HAVRE DE VIE = une seule entité) + dossier + prototype.
+
+## 12/12 (nuit) — STAR ACCUEIL : couleurs, profils, supervision (PAS ENCORE DÉPLOYÉ)
+- Plus aucune couleur de drapeau (vert/jaune/rouge) ; carte de démonstration générique (aucune nationalité identifiable) ; libellé « Prototype · Données fictives » retiré.
+- Ajouts (démo, un seul appareil) : profils PDG / DG / agent par guichet (bouton en haut à droite, sans mot de passe en démo), statuts Disponible/En pause/Absent, « Demander de l'aide », « Équipe en direct » (qui fait quoi, servis, durée moyenne, inactivité), alertes, « Assister » (vue de la fiche de l'agent + prendre en charge + message), classement, journal d'activité, « Poste DG / PDG » (affiché « Accueil prioritaire » sur l'écran de salle sauf case cochée).
+- Tests : tools/test-star-accueil-equipe.cjs (+ les deux autres) passent.
+- Phase 2 (après l'ouverture du local) : vrais comptes identifiant + mot de passe (saisis par chacun, jamais communiqués à Claude), base de données partagée, temps réel multi-appareils, WhatsApp automatique (modèle accuse_visite), lien avec Sarah.
+- À faire avec l'accord de Carry : déploiement groupé (≈15 crédits), service worker (installation), mode borne plein écran.

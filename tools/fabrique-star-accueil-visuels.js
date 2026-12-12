@@ -11,7 +11,7 @@ const css = `@font-face{font-family:M;font-weight:600;src:url(${F("montserrat-la
 .bande.b{top:auto;bottom:0}
 .sp{position:absolute;left:-60px;right:-60px;top:250px;text-align:center;font-weight:800;font-size:150px;letter-spacing:12px;color:rgba(190,30,30,.10);transform:rotate(-18deg);white-space:nowrap}`;
 const recto = `<div class="fond"></div><div class="bande"></div><div class="bande b"></div><div class="sp">SPÉCIMEN</div>
-<div style="position:absolute;left:44px;top:42px;right:44px;text-align:center"><div style="font-weight:800;font-size:25px;letter-spacing:3px;color:#2b1206">RÉPUBLIQUE DU CONGO</div><div style="font-size:13px;letter-spacing:5px;color:#7a5a00;margin-top:2px">UNITÉ · TRAVAIL · PROGRÈS</div><div style="font-weight:800;font-size:19px;margin-top:9px;color:#222">CARTE NATIONALE D'IDENTITÉ</div></div>
+<div style="position:absolute;left:44px;top:42px;right:44px;text-align:center"><div style="font-weight:800;font-size:25px;letter-spacing:3px;color:#2b1206">CARTE NATIONALE D'IDENTITÉ</div><div style="font-size:13px;letter-spacing:5px;color:#7a5a00;margin-top:2px">IDENTITY CARD · CARTE D'IDENTITÉ</div><div style="font-weight:600;font-size:15px;margin-top:9px;color:#5a4a3a;letter-spacing:2px">RÉPUBLIQUE · SPÉCIMEN</div></div>
 <div style="position:absolute;left:44px;top:170px;width:230px;height:300px;border:3px solid #7a3410;border-radius:8px;background:linear-gradient(180deg,#d9cdbd,#b9a58d);overflow:hidden"><div style="position:absolute;left:50%;top:48px;width:110px;height:120px;margin-left:-55px;border-radius:50%;background:#8a7660"></div><div style="position:absolute;left:50%;top:150px;width:210px;height:200px;margin-left:-105px;border-radius:50%;background:#8a7660"></div></div>
 <div style="position:absolute;left:310px;top:172px;right:44px;font-size:17px;line-height:1.55">
 <div style="font-size:12px;color:#5a6a5e;letter-spacing:1px">NOM</div><div style="font-weight:800;font-size:28px;letter-spacing:2px">SPÉCIMEN</div>
@@ -21,10 +21,10 @@ const recto = `<div class="fond"></div><div class="bande"></div><div class="band
 <div style="position:absolute;left:44px;bottom:36px;font-size:12px;color:#8a1c1c;font-weight:800;letter-spacing:2px">ILLUSTRATION FICTIVE · AUCUNE DONNÉE RÉELLE</div>`;
 const verso = `<div class="fond"></div><div class="bande"></div><div class="bande b"></div><div class="sp">SPÉCIMEN</div>
 <div style="position:absolute;left:44px;top:54px;right:44px;font-size:16px;line-height:1.7"><div style="font-size:12px;color:#5a6a5e;letter-spacing:1px">PROFESSION</div><div style="font-weight:600">SANS OBJET (SPÉCIMEN)</div>
-<div style="font-size:12px;color:#5a6a5e;letter-spacing:1px;margin-top:10px">ADRESSE</div><div style="font-weight:600">AVENUE DE L'EXEMPLE, BRAZZAVILLE</div>
-<div style="font-size:12px;color:#5a6a5e;letter-spacing:1px;margin-top:10px">NATIONALITÉ</div><div style="font-weight:600">CONGOLAISE</div></div>
+<div style="font-size:12px;color:#5a6a5e;letter-spacing:1px;margin-top:10px">ADRESSE</div><div style="font-weight:600">AVENUE DE L'EXEMPLE, VILLE EXEMPLE</div>
+<div style="font-size:12px;color:#5a6a5e;letter-spacing:1px;margin-top:10px">NATIONALITÉ</div><div style="font-weight:600">EXEMPLE</div></div>
 <div style="position:absolute;right:44px;top:70px;width:230px;height:110px;border:2px dashed #7a8a7e;border-radius:8px;text-align:center;padding-top:40px;font-size:13px;color:#7a8a7e">SIGNATURE</div>
-<div style="position:absolute;left:30px;right:30px;bottom:44px;font-family:ui-monospace,Menlo,monospace;font-size:29px;letter-spacing:3px;line-height:1.35;color:#222">IDCOG0000000000&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>9001010F3112319COG&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;0<br>SPECIMEN&lt;&lt;MARIE&lt;LOUISE&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>`;
+<div style="position:absolute;left:30px;right:30px;bottom:44px;font-family:ui-monospace,Menlo,monospace;font-size:29px;letter-spacing:3px;line-height:1.35;color:#222">IDXXX0000000000&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>9001010F3112319XXX&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;0<br>SPECIMEN&lt;&lt;MARIE&lt;LOUISE&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>`;
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1011, height: 638 }, deviceScaleFactor: 1 });
   for (const [nom, corps] of [["cni-specimen-recto", recto], ["cni-specimen-verso", verso]]) {
