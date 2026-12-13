@@ -228,3 +228,14 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 ## 12/12 (nuit) — Lot final groupé (accord de Carry : une seule publication)
 - STAR ACCUEIL : installable (téléphone, tablette, ordinateur ; sw.js + manifeste), bouton « Installer l'application », mode borne plein écran (lien ?kiosque=1, sortie : 5 touches sur le logo, retour accueil après 90 s d'inactivité).
 - Sarah : fiches lues en base de données (réglages sarah_savoir_ajouts et sarah_savoir_complet) avec carte « Fiches et connaissances de Sarah » dans la console : modifications sans déploiement (cache 20 s). Sans réglage, elle utilise les fiches du code. Test : tools/test-sarah.mts (« fiches : … »).
+
+## 12/12 (23 h 56) — Crédits Netlify : constat et garde-fou
+- Capture de Carry : 398 crédits restants sur 1 000 (accordés le 8/12, recharge auto désactivée). Période 19/11 → 18/12 : 1 704,7 crédits consommés = déploiements de production 660 (44 × 15) + calcul 641,8 + inférence IA 376,1 (Anthropic, 1,3 M jetons, 2,09 $) + bande passante 22,8 + requêtes Web 4,1 (20 424).
+- Décision : AUCUNE publication jusqu'à nouvel ordre de Carry (idéalement après le 19/12, nouvelle période). Une seule publication finale groupée : correction de la carte de démonstration (bandes tricolores retirées) + garde-fou.
+- Garde-fou ajouté dans netlify.toml ([build] ignore) : sans « [publier] » dans le message du commit, Netlify ignore le déploiement (0 crédit). Pour publier : fusionner avec un titre contenant [publier]. Ce garde-fou ne prend effet qu'après sa propre publication.
+- Mesure : relever chaque jour les 5 lignes (production / IA / requêtes / calcul / bande passante) pour voir ce qui monte ; les fiches de Sarah se modifient dans la console sans déploiement.
+
+## 13/12 — STAR ACCUEIL : parcours définitif (PAS ENCORE PUBLIÉ ; attendre l'accord de Carry et le relevé des crédits, idéalement après le 19/12)
+- Visiteur : motif + prénom + WhatsApp seulement. Agent : scan de la pièce au guichet (overlay fiche client), pièces consultables (IndexedDB), suivi clients, Excel « SUIVI CLIENTS STAR ENTREPRISE » (PDG/DG), bouton retour + touche retour, onglets en bas sur téléphone, plein écran, écran de salle ?ecran=salle, carte « Les postes de l'accueil ».
+- Corrigé : courses de données (S rechargé toutes les 1,5 s) sur Appeler / Recevoir / Prendre en charge ; note du guichet qui s'effaçait.
+- À faire en phase 2 : OCR des champs, base partagée + comptes réels, stockage central des pièces, WhatsApp automatique. Garde-fou netlify.toml : publier seulement avec « [publier] » dans le message de fusion.

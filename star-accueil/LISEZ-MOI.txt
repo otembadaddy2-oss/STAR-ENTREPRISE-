@@ -18,3 +18,6 @@ Générateur de la carte spécimen : tools/fabrique-star-accueil-visuels.js.
 INSTALLATION : l'application s'installe sur téléphone, tablette et ordinateur (manifeste + service worker sw.js). Android/Chrome : menu > Installer l'application ; iPhone : Safari > Partager > Sur l'écran d'accueil ; ordinateur (Chrome/Edge) : icône Installer dans la barre d'adresse. Elle fonctionne aussi avec une connexion faible (fichiers en cache).
 MODE BORNE : Direction > « Mode borne plein écran » (ou lien index.html?kiosque=1) : menus masqués, plein écran, retour automatique à l'accueil après 90 s d'inactivité. Sortie : cinq touches rapides sur le logo en haut à gauche.
 PROFILS ET ÉQUIPE : voir app.js (démonstration, un seul appareil) ; test : tools/test-star-accueil-equipe.cjs ; installation : tools/test-star-accueil-pwa.cjs.
+
+PARCOURS (13/12/2026) : le visiteur choisit seulement son motif et prend son numéro (plus de scan à l'entrée). L'agent scanne la pièce au guichet (fiche client : nom, prénoms, naissance, lieu, nationalité, adresse, pièce). Images de la pièce gardées sur l'appareil (bouton « Voir la pièce scannée », suppression possible).
+SUIVI CLIENTS : Direction > « Télécharger le fichier Excel » (suivi.js + lib/exceljs.min.js, licence MIT). Écran de salle plein écran : ?ecran=salle. Tests : tools/test-star-accueil*.cjs ; couleurs : tools/controle-couleurs.py.

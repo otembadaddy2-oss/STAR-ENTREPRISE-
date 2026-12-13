@@ -51,22 +51,69 @@
   var vueCourante = 'borne';
   var reduit = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function fluide(f) { if (document.startViewTransition && !reduit) { try { var tr = document.startViewTransition(f); if (tr) { if (tr.finished) tr.finished.catch(function () { }); if (tr.ready) tr.ready.catch(function () { }); if (tr.updateCallbackDone) tr.updateCallbackDone.catch(function () { }); } return; } catch (e) { } } f(); }
-  function vue(v) { vueCourante = v; fluide(function () { $$('.vue').forEach(function (x) { x.classList.toggle('on', x.id === 'v-' + v); }); $$('#onglets button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); }); document.body.setAttribute('data-vue', v); if (v !== 'borne') arreterCamera(); rafraichir(); window.scrollTo(0, 0); }); }
+  function vue(v) { if (v !== vueCourante) empiler(); vueCourante = v; fluide(function () { $$('.vue').forEach(function (x) { x.classList.toggle('on', x.id === 'v-' + v); }); $$('#onglets button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); }); document.body.setAttribute('data-vue', v); if (v !== 'borne') arreterCamera(); rafraichir(); window.scrollTo(0, 0); }); }
   $$('#onglets button').forEach(function (b) { b.addEventListener('click', function () { audio(); vue(b.getAttribute('data-v')); }); });
-  function etape(id) { fluide(function () { $$('.etape').forEach(function (e) { e.classList.toggle('on', e.id === 's-' + id); }); document.body.setAttribute('data-etape', id); if (id !== 'scan') arreterCamera(); window.scrollTo(0, 0); if (id === 'ticket') confetti(); }); }
+  function etape(id) { if (id === 'splash' || id === 'ticket') viderPile(); else if (id !== document.body.getAttribute('data-etape')) empiler(); fluide(function () { $$('.etape').forEach(function (e) { e.classList.toggle('on', e.id === 's-' + id); }); document.body.setAttribute('data-etape', id); if (id !== 'scan') arreterCamera(); window.scrollTo(0, 0); if (id === 'ticket') confetti(); }); }
   function confetti() { var z = $('#confetti'); if (!z || reduit) return; var c = ['#f0c018', '#f0e490', '#fff', '#b1621c', '#f0b40c'], h = '', i; for (i = 0; i < 46; i++) h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + c[i % c.length] + ';animation-duration:' + (3 + Math.random() * 3).toFixed(2) + 's;animation-delay:' + (Math.random() * 1.2).toFixed(2) + 's;width:' + (6 + Math.random() * 7).toFixed(0) + 'px"></i>'; z.innerHTML = h; setTimeout(function () { z.innerHTML = ''; }, 7000); }
   document.addEventListener('pointermove', function (e) { var t = e.target && e.target.closest ? e.target.closest('.tuile,.motif') : null; if (t) { var r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px'); } });
-  $$('[data-retour]').forEach(function (b) { b.addEventListener('click', function () { var d = b.getAttribute('data-retour'); if (d === 'scan') { demarrerScan(cote); } else etape(d); }); });
+  $$('[data-retour]').forEach(function (b) { b.addEventListener('click', function () { var d = b.getAttribute('data-retour'); if (d === 'scan') { demarrerScan(cote); } else if (d === 'piece') { sous('piece'); } else if (d === 'fermer') { fermerFiche(); } else if (d === 'splash') { history.length && pile.length ? history.back() : etape('splash'); } else etape(d); }); });
+
+
+  /* ---------------- retour (bouton ‹ et touche retour du téléphone) ---------------- */
+  var pile = [], enRetour = false, ignorerPop = false;
+  function instant() { return { v: vueCourante, e: document.body.getAttribute('data-etape') || 'splash' }; }
+  function majRetour() { var b = $('#bRetourBarre'); if (b) b.hidden = pile.length === 0; }
+  function empiler() { if (enRetour) return; pile.push(instant()); try { history.pushState({ sa: pile.length }, ''); } catch (e) { } majRetour(); }
+  function viderPile() { if (enRetour) return; var n = pile.length; pile = []; majRetour(); if (n) { ignorerPop = true; try { history.go(-n); } catch (e) { ignorerPop = false; } } }
+  function sansPile(f) { var o = enRetour; enRetour = true; try { f(); } finally { enRetour = o; } }
+  window.addEventListener('popstate', function () {
+    if (ignorerPop) { ignorerPop = false; return; }
+    var s = pile.pop(); if (!s) { majRetour(); return; }
+    sansPile(function () { fermerReel(); if (s.v !== vueCourante) vue(s.v); if (s.v === 'borne' && s.e !== document.body.getAttribute('data-etape')) etape(s.e); });
+    majRetour();
+  });
+  $('#bRetourBarre').addEventListener('click', function () { audio(); history.back(); });
+  $('#bPleinEcran').addEventListener('click', function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { toast('Plein écran non disponible sur cet appareil'); } });
+  if (!document.fullscreenEnabled) $('#bPleinEcran').hidden = true;
+
+  /* ---------------- pièces scannées : stockées sur l'appareil (IndexedDB), consultables par la direction et l'agent ---------------- */
+  function idb() { return new Promise(function (ok, ko) { try { var r = indexedDB.open('star-accueil-pieces', 1); r.onupgradeneeded = function () { r.result.createObjectStore('p', { keyPath: 'id' }); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ko(r.error); }; } catch (e) { ko(e); } }); }
+  function pieceSave(id, imgs) { return idb().then(function (d) { return new Promise(function (ok, ko) { var tx = d.transaction('p', 'readwrite'); tx.objectStore('p').put({ id: id, recto: imgs.recto || null, verso: imgs.verso || null, ts: Date.now() }); tx.oncomplete = ok; tx.onerror = ko; }); }).catch(function () { toast('Les images n\'ont pas pu être gardées sur cet appareil'); }); }
+  function pieceGet(id) { return idb().then(function (d) { return new Promise(function (ok, ko) { var r = d.transaction('p').objectStore('p').get(id); r.onsuccess = function () { ok(r.result || null); }; r.onerror = ko; }); }).catch(function () { return null; }); }
+  function pieceDel(id) { return idb().then(function (d) { return new Promise(function (ok, ko) { var tx = d.transaction('p', 'readwrite'); tx.objectStore('p').delete(id); tx.oncomplete = ok; tx.onerror = ko; }); }).catch(function () { }); }
+  var pieceVue = null;
+  function voirPiece(id) {
+    var t = S.tickets.filter(function (x) { return x.id === id; })[0]; if (!t) return; pieceVue = id;
+    $('#mpTitre').textContent = 'Pièce scannée · ' + t.code + (t.client ? ' · ' + t.client.nom + ' ' + t.client.prenom : '');
+    $('#mpImgs').innerHTML = '<p class="mini">Chargement…</p>'; empiler(); $('#mPiece').hidden = false;
+    pieceGet(id).then(function (p) { var h = ''; if (p && p.recto) h += '<figure><img alt="Recto de la pièce" src="' + p.recto + '"><figcaption>Recto</figcaption></figure>'; if (p && p.verso) h += '<figure><img alt="Verso de la pièce" src="' + p.verso + '"><figcaption>Verso</figcaption></figure>'; $('#mpImgs').innerHTML = h || '<p class="mini">Aucune image gardée pour ce client sur cet appareil (elle a été prise sur un autre poste, ou supprimée).</p>'; });
+  }
+  $('#mpFermer').addEventListener('click', function () { fermerFiche(); });
+  $('#mpSupprimer').addEventListener('click', function () { if (!pieceVue || !confirm('Supprimer les images de cette pièce ? La fiche client est conservée.')) return; var t = S.tickets.filter(function (x) { return x.id === pieceVue; })[0]; pieceDel(pieceVue).then(function () { if (t && t.client) t.client.images = false; jr('a supprimé les images de la pièce de ' + (t ? t.code : '')); sauver(); fermerFiche(); rafraichir(); toast('Images supprimées'); }); });
+
+  /* ---------------- fiche client : l'agent scanne la pièce au guichet ---------------- */
+  var ficheId = null;
+  function ticketFiche() { return S.tickets.filter(function (x) { return x.id === ficheId; })[0] || null; }
+  function sous(id) { $$('#mScan .sous').forEach(function (x) { x.classList.toggle('on', x.id === 'ms-' + id); }); if (id !== 'scan') arreterCamera(); var c = $('#mScan .modale-c'); if (c) c.scrollTop = 0; }
+  function ouvrirFiche(t) {
+    ficheId = t.id; visite = { piece: (t.client && t.client.typeCle) || 'cni', demo: false, manuel: false }; images = {}; var c = t.client || {};
+    setV('nom', c.nom || ''); setV('prenom', c.prenom || t.prenom || ''); setV('num', c.numero || ''); setV('nat', c.nationalite || ''); setV('lieu', c.lieu || ''); setV('adr', c.adresse || ''); setV('nais', c.naissance || ''); setV('exp', c.expire || '');
+    $('#infosAide').textContent = t.client ? 'Fiche déjà enregistrée : modifiez si besoin, ou reprenez la photo de la pièce.' : 'Vérifiez avec le client, puis enregistrez.';
+    $('#mTitre').textContent = 'Fiche client · ' + t.code; empiler(); $('#mScan').hidden = false; sous(t.client ? 'infos' : 'piece');
+  }
+  function fermerReel() { arreterCamera(); $('#mScan').hidden = true; $('#mPiece').hidden = true; }
+  function fermerFiche() { if (!$('#mScan').hidden || !$('#mPiece').hidden) history.back(); }
+  $('#mFermer').addEventListener('click', function () { fermerFiche(); });
 
   /* ---------------- borne : visiteur ---------------- */
   var visite = null, cote = 'recto', images = {}, lecture = null;
-  function nouvelleVisite() { visite = { piece: 'cni', pref: '', urgence: false, vals: {} }; images = {}; ['nom', 'prenom', 'num', 'nat', 'nais', 'exp', 'tel'].forEach(function (k) { $('#f-' + k).value = ''; }); $('#f-urg').checked = false; $('#f-cons').checked = false; $('#visiteErr').textContent = ''; }
-  $('#bCommencer').addEventListener('click', function () { audio(); son.ok(); nouvelleVisite(); etape('piece'); });
+  function nouvelleVisite() { visite = { piece: 'cni', pref: '', urgence: false, vals: {} }; images = {}; ['vprenom', 'tel'].forEach(function (k) { $('#f-' + k).value = ''; }); $('#f-urg').checked = false; $('#f-cons').checked = false; $('#visiteErr').textContent = ''; }
+  $('#bCommencer').addEventListener('click', function () { audio(); son.ok(); nouvelleVisite(); visiteStep(); });
   $$('.tuile[data-piece]').forEach(function (b) { b.addEventListener('click', function () { visite.piece = b.getAttribute('data-piece'); audio(); demarrerScan('recto'); }); });
   var faces = function () { return visite.piece === 'passeport' ? ['recto'] : ['recto', 'verso']; };
   function majPoints() { var f = faces(); $('#points').innerHTML = f.map(function (x) { return '<i class="' + (images[x] ? 'ok' : x === cote ? 'on' : '') + '"></i>'; }).join(''); }
   function demarrerScan(c) {
-    cote = c; etape('scan'); majPoints(); var cam = $('#camera'); cam.classList.remove('pris'); cam.classList.remove('detecte');
+    cote = c; sous('scan'); majPoints(); var cam = $('#camera'); cam.classList.remove('pris'); cam.classList.remove('detecte');
     $('#scanTitre').textContent = visite.piece === 'passeport' ? 'Scannez la page de la photo' : (c === 'recto' ? 'Scannez le recto' : 'Retournez la pièce : scannez le verso');
     $('#scanAide').textContent = 'Posez la pièce à plat devant la caméra. Le cadre se place tout seul sur les bords, la photo est prise, redressée et rognée automatiquement.';
     $('#bPhoto').textContent = 'Prendre la photo'; lancerCamera();
@@ -129,12 +176,19 @@
   $('#bDemo').addEventListener('click', function () { audio(); verrou = false; valider('img/cni-specimen-' + cote + '.jpg'); if (cote === 'recto' && visite.piece !== 'passeport') { /* données du spécimen, préremplies à l'étape suivante */ } visite.demo = true; });
   $('#bManuel').addEventListener('click', function () { audio(); arreterCamera(); visite.manuel = true; versInfos(); });
   function versInfos() {
-    arreterCamera(); etape('infos');
-    if (visite.demo) { setV('nom', 'SPÉCIMEN'); setV('prenom', 'MARIE LOUISE'); setV('num', '000-00-0000000'); setV('nat', 'Exemple'); setV('nais', '1990-01-01'); setV('exp', '2031-12-31'); $('#infosAide').textContent = 'Lecture de la pièce de démonstration. Vérifiez et corrigez si besoin : c\'est vous qui confirmez.'; }
-    else $('#infosAide').textContent = visite.manuel ? 'Saisissez vos informations comme sur votre pièce.' : 'Photo enregistrée. Dans cette version, recopiez vos informations : la lecture automatique de la pièce est branchée dans la phase 2.';
+    arreterCamera(); sous('infos');
+    if (visite.demo) { setV('nom', 'SPÉCIMEN'); setV('prenom', 'MARIE LOUISE'); setV('num', '000-00-0000000'); setV('nat', 'Exemple'); setV('lieu', 'Ville exemple'); setV('adr', 'Adresse exemple'); setV('nais', '1990-01-01'); setV('exp', '2031-12-31'); $('#infosAide').textContent = 'Lecture de la pièce de démonstration. Vérifiez avec le client, corrigez si besoin, puis enregistrez.'; }
+    else $('#infosAide').textContent = visite.manuel ? 'Saisissez les informations du client comme sur sa pièce.' : 'Pièce photographiée. Dans cette version, recopiez les informations : la lecture automatique des champs est prévue en phase 2.';
   }
   function setV(k, v) { $('#f-' + k).value = v; }
-  $('#bInfosOk').addEventListener('click', function () { audio(); if (!$('#f-nom').value.trim() || !$('#f-prenom').value.trim()) { son.refus(); toast('Indiquez au moins votre nom et vos prénoms'); return; } visiteStep(); });
+  $('#bInfosOk').addEventListener('click', function () {
+    audio(); var t = ticketFiche(); if (!t) { fermerFiche(); return; }
+    if (!$('#f-nom').value.trim() || !$('#f-prenom').value.trim()) { son.refus(); toast('Indiquez au moins le nom et les prénoms du client'); return; }
+    var av = !!(images.recto || images.verso), cl = { nom: $('#f-nom').value.trim(), prenom: $('#f-prenom').value.trim(), naissance: $('#f-nais').value, lieu: $('#f-lieu').value.trim(), nationalite: $('#f-nat').value.trim(), adresse: $('#f-adr').value.trim(), numero: $('#f-num').value.trim(), expire: $('#f-exp').value, type: PIECES[visite.piece], typeCle: visite.piece, faces: av ? Object.keys(images).length : (t.client ? t.client.faces : 0), images: av || !!(t.client && t.client.images), par: poste(S.guichet).agent || S.agent || '', ts: Date.now() };
+    if (av) pieceSave(t.id, images);
+    t.nom = cl.nom; t.prenom = cl.prenom; t.client = cl; t.piece = { type: cl.type, numero: cl.numero, nationalite: cl.nationalite, naissance: cl.naissance, expire: cl.expire, faces: cl.faces };
+    jr('a enregistré la fiche client de ' + t.code); sigFiche = ''; sauver(); son.ok(); fermerFiche(); rafraichir(); toast('Fiche client enregistrée ✓ (ajoutée au suivi clients)');
+  });
   function visiteStep() {
     etape('visite'); $('#urgLib').textContent = S.site === 'havre' ? 'Urgence médicale ou personne à mobilité réduite : passer en priorité' : 'Urgence ou personne à mobilité réduite : passer en priorité';
     $('#motifs').innerHTML = site().motifs.map(function (m) { return '<button class="motif" data-p="' + E(m[0]) + '"><i>' + E(m[0]) + '</i><b>' + E(m[1]) + '</b><span class="mini">' + E(m[2]) + '</span></button>'; }).join('');
@@ -150,8 +204,8 @@
   });
   function creerTicket(tel) {
     var t = { id: 't' + Date.now() + Math.floor(Math.random() * 99), jour: jour(), cree: Date.now(), site: S.site, pref: visite.pref, code: codeSuivant(visite.pref), urgence: $('#f-urg').checked, statut: 'attente', tel: tel,
-      nom: $('#f-nom').value.trim(), prenom: $('#f-prenom').value.trim(), piece: { type: PIECES[visite.piece], numero: $('#f-num').value.trim(), nationalite: $('#f-nat').value.trim(), naissance: $('#f-nais').value, expire: $('#f-exp').value, faces: Object.keys(images).length }, note: '' };
-    S.tickets.push(t); sauver(); images = {}; son.ok();
+      nom: '', prenom: $('#f-vprenom').value.trim(), piece: { type: '', numero: '', nationalite: '', naissance: '', expire: '', faces: 0 }, client: null, note: '' };
+    S.tickets.push(t); sauver(); images = {}; son.ok(); viderPile();
     $('#tCode').textContent = t.code; $('#tMotif').textContent = (S.site === 'havre' ? 'Accueil – ' : '') + motifDe(t.pref) + (t.urgence ? ' · PRIORITÉ' : '');
     var pos = enAttente().map(function (x) { return x.id; }).indexOf(t.id); $('#tAttente').textContent = pos <= 0 ? 'Vous êtes le prochain.' : pos + ' personne' + (pos > 1 ? 's' : '') + ' avant vous · environ ' + (pos * moyenne()) + ' min';
     etape('ticket');
@@ -178,31 +232,45 @@
   $('#gAgent').addEventListener('input', function () { S.agent = $('#gAgent').value; poste(S.guichet).agent = S.agent; sauver(); });
   $('#gSuivant').addEventListener('click', function () {
     audio(); if (enCours()) { son.refus(); toast('Terminez d\'abord la visite en cours'); return; } var f = enAttente(); if (!f.length) { toast("Personne en attente"); return; }
-    var t = f[0]; occupe('Appel du visiteur ' + t.code + '…', function () { var po = poste(S.guichet); po.statut = 'dispo'; po.dernier = Date.now(); t.statut = 'appel'; t.guichet = S.guichet; t.agent = po.agent || S.agent || ''; t.appele = Date.now(); jr('a appelé ' + t.code); S.appel = { code: t.code, guichet: S.guichet, ts: Date.now() }; S.recents.unshift({ code: t.code, guichet: S.guichet, ts: Date.now() }); S.recents = S.recents.slice(0, 12); sauver(); son.ok(); rafraichir(); }, 650);
+    var t0 = f[0]; occupe('Appel du visiteur ' + t0.code + '…', function () { var t = S.tickets.filter(function (x) { return x.id === t0.id; })[0]; if (!t || t.statut !== 'attente') { toast('Ce numéro vient d\'être pris par un autre poste'); rafraichir(); return; } var po = poste(S.guichet); po.statut = 'dispo'; po.dernier = Date.now(); t.statut = 'appel'; t.guichet = S.guichet; t.agent = po.agent || S.agent || ''; t.appele = Date.now(); jr('a appelé ' + t.code); S.appel = { code: t.code, guichet: S.guichet, ts: Date.now() }; S.recents.unshift({ code: t.code, guichet: S.guichet, ts: Date.now() }); S.recents = S.recents.slice(0, 12); sauver(); son.ok(); rafraichir(); }, 650);
   });
   $('#gRappel').addEventListener('click', function () { audio(); var t = enCours(); if (!t) { toast('Aucun numéro en cours'); return; } jr('a rappelé ' + t.code); S.appel = { code: t.code, guichet: S.guichet, ts: Date.now() }; sauver(); son.ok(); rafraichir(); toast('Numéro ' + t.code + ' rappelé'); });
-  function texteAccuse(t) { var d = new Date(t.fini || Date.now()); return 'Bonjour ' + t.prenom.split(' ')[0] + ', merci de votre visite chez STAR ENTREPRISE. Votre visite n° ' + t.code + ' (' + libelleMotif(t) + ') a été enregistrée le ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' à ' + pad(d.getHours()) + ' h ' + pad(d.getMinutes()) + '. Statut : ' + (STATUTS[t.resultat] || 'traitée') + '. Pour toute question, répondez à ce message : notre service à la clientèle vous répond.'; }
-  var resultatChoisi = 'traite';
-  function rendreFiche() {
+  function texteAccuse(t) { var d = new Date(t.fini || Date.now()); return 'Bonjour' + (t.prenom ? ' ' + t.prenom.split(' ')[0] : '') + ', merci de votre visite chez STAR ENTREPRISE. Votre visite n° ' + t.code + ' (' + libelleMotif(t) + ') a été enregistrée le ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' à ' + pad(d.getHours()) + ' h ' + pad(d.getMinutes()) + '. Statut : ' + (STATUTS[t.resultat] || 'traitée') + '. Pour toute question, répondez à ce message : notre service à la clientèle vous répond.'; }
+  var fdate = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (s || ''); };
+  var resultatChoisi = 'traite', sigFiche = '';
+  function rendreFiche(force) {
     var t = enCours(), z = $('#gFiche');
+    var sig = t ? [t.id, t.statut, t.client ? t.client.ts : 0, t.client && t.client.images ? 1 : 0, t.prenom].join('|') : 'rien';
+    if (!force && sig === sigFiche && z.children.length) return; sigFiche = sig;
     if (!t) { z.innerHTML = '<p class="vide">Aucun visiteur en cours. Appuyez sur « Appeler le suivant ».</p>'; return; }
+    var c = t.client, nomAff = c ? (c.nom + ' ' + c.prenom) : (t.prenom || 'Visiteur');
+    var bloc = '';
+    if (t.statut === 'encours') {
+      bloc = '<h3>Fiche client</h3>' + (c ? '<dl><dt>Identité</dt><dd>' + E(c.nom + ' ' + c.prenom) + '</dd><dt>Né(e)</dt><dd>' + E((fdate(c.naissance) || '—') + (c.lieu ? ' à ' + c.lieu : '')) + '</dd><dt>Nationalité</dt><dd>' + E(c.nationalite || '—') + '</dd><dt>Adresse</dt><dd>' + E(c.adresse || '—') + '</dd><dt>Pièce</dt><dd>' + E((c.type || '') + ' · ' + (c.numero || 'n° non renseigné')) + '</dd></dl><div class="actions-g"><button class="second" id="gFiche2" type="button">Modifier la fiche / rescanner</button>' + (c.images ? '<button class="second" id="gVoirPiece" type="button">Voir la pièce scannée</button>' : '') + '</div>'
+        : '<p class="mini">Aucune fiche pour ce client. Scannez sa pièce d\'identité (recto puis verso) : l\'application cadre la pièce toute seule.</p><div class="actions-g"><button class="gros or" id="gFiche2" type="button">Scanner la pièce d\'identité</button></div>');
+    }
     z.innerHTML = '<div class="haut"><span class="gcode">' + E(t.code) + '</span><b>' + E(motifDe(t.pref)) + '</b>' + (t.urgence ? '<span class="badge urg">PRIORITÉ</span>' : '') + '</div>' +
-      '<dl><dt>Visiteur</dt><dd>' + E(t.prenom + ' ' + t.nom) + '</dd><dt>Pièce</dt><dd>' + E(t.piece.type) + ' · ' + E(t.piece.numero || 'n° non renseigné') + '</dd><dt>Nationalité</dt><dd>' + E(t.piece.nationalite || '—') + '</dd><dt>WhatsApp</dt><dd>' + E(t.tel) + '</dd><dt>Statut</dt><dd>' + (t.statut === 'appel' ? 'Appelé : en attente de réception' : 'En cours de réception') + '</dd></dl>' +
+      '<dl><dt>Visiteur</dt><dd>' + E(nomAff) + '</dd><dt>WhatsApp</dt><dd>' + E(t.tel) + '</dd><dt>Statut</dt><dd>' + (t.statut === 'appel' ? 'Appelé : en attente de réception' : 'En cours de réception') + '</dd></dl>' +
       (t.statut === 'appel' ? '<button class="gros or" id="gRecevoir">Recevoir le visiteur</button>' :
-        '<h3>Résultat de la visite</h3><div class="resultat" id="gRes">' + Object.keys(STATUTS).map(function (k) { return '<button data-r="' + k + '" class="' + (k === resultatChoisi ? 'on' : '') + '">' + E(STATUTS[k].charAt(0).toUpperCase() + STATUTS[k].slice(1)) + '</button>'; }).join('') + '</div><textarea id="gNote" placeholder="Note interne (facultatif)"></textarea><div class="actions-g"><button class="gros or" id="gTerminer">Terminer et envoyer l\'accusé</button></div>');
-    var r = $('#gRecevoir'); if (r) r.addEventListener('click', function () { t.statut = 'encours'; poste(S.guichet).dernier = Date.now(); jr('reçoit ' + t.code); sauver(); son.ok(); rafraichir(); });
+        bloc + '<h3>Résultat de la visite</h3><div class="resultat" id="gRes">' + Object.keys(STATUTS).map(function (k) { return '<button data-r="' + k + '" class="' + (k === resultatChoisi ? 'on' : '') + '">' + E(STATUTS[k].charAt(0).toUpperCase() + STATUTS[k].slice(1)) + '</button>'; }).join('') + '</div><textarea id="gNote" placeholder="Note interne (facultatif)"></textarea><div class="actions-g"><button class="gros or" id="gTerminer">Terminer et envoyer l\'accusé</button></div>');
+    var r = $('#gRecevoir'); if (r) r.addEventListener('click', function () { var tt = enCours(); if (!tt) return; tt.statut = 'encours'; poste(S.guichet).dernier = Date.now(); jr('reçoit ' + tt.code); sigFiche = ''; sauver(); son.ok(); rafraichir(); });
+    var f2 = $('#gFiche2'); if (f2) f2.addEventListener('click', function () { audio(); var tt = enCours(); if (tt) ouvrirFiche(tt); });
+    var vp = $('#gVoirPiece'); if (vp) vp.addEventListener('click', function () { var tt = enCours(); if (tt) voirPiece(tt.id); });
     $$('#gRes button').forEach(function (b) { b.addEventListener('click', function () { resultatChoisi = b.getAttribute('data-r'); $$('#gRes button').forEach(function (x) { x.classList.toggle('on', x === b); }); }); });
-    var fin = $('#gTerminer'); if (fin) fin.addEventListener('click', function () { occupe("Envoi de l'accusé de réception…", function () { t.statut = 'fini'; t.resultat = resultatChoisi; t.fini = Date.now(); t.note = ($('#gNote').value || '').slice(0, 300); t.accuse = { texte: texteAccuse(t), ts: Date.now(), simule: true }; poste(String(t.guichet)).dernier = Date.now(); jr('a terminé ' + t.code + ' (' + (STATUTS[t.resultat] || 'traitée') + ')'); if (S.appel && S.appel.code === t.code) S.appel = null; sauver(); son.ok(); resultatChoisi = 'traite'; montrerAccuse(t); rafraichir(); }, 900); });
+    var fin = $('#gTerminer'); if (fin) fin.addEventListener('click', function () {
+      var tt = enCours(); if (!tt) return; if (!tt.client && !confirm('La fiche client n\'est pas remplie. Terminer quand même ?')) return;
+      occupe("Envoi de l'accusé de réception…", function () { var t2 = S.tickets.filter(function (x) { return x.id === tt.id; })[0] || tt; t2.statut = 'fini'; t2.resultat = resultatChoisi; t2.fini = Date.now(); t2.note = ($('#gNote') ? $('#gNote').value : '').slice(0, 300); t2.accuse = { texte: texteAccuse(t2), ts: Date.now(), simule: true }; poste(String(t2.guichet)).dernier = Date.now(); jr('a terminé ' + t2.code + ' (' + (STATUTS[t2.resultat] || 'traitée') + ')'); if (S.appel && S.appel.code === t2.code) S.appel = null; sauver(); son.ok(); resultatChoisi = 'traite'; montrerAccuse(t2); rafraichir(); }, 900);
+    });
   }
   function montrerAccuse(t) {
     var z = $('#gFiche'); var lien = 'https://wa.me/' + t.tel.replace(/\D/g, '') + '?text=' + encodeURIComponent(t.accuse.texte);
     z.innerHTML = '<div class="haut"><span class="gcode">' + E(t.code) + '</span><b>Visite terminée ✓</b></div><div class="accuse"><img src="img/logo-star.webp" alt=""><div><p><b>Accusé de réception WhatsApp</b> (simulation : dans la version connectée il part tout seul avec le modèle approuvé « accuse_visite »).</p><p class="texte-acc" style="margin-top:8px">' + E(t.accuse.texte) + '</p></div></div><div class="actions-g"><a class="gros or" style="text-decoration:none" target="_blank" rel="noopener" href="' + E(lien) + '">Tester sur WhatsApp</a><button class="second" id="gSuite">Visiteur suivant</button></div>';
-    $('#gSuite').addEventListener('click', function () { rafraichir(); });
+    $('#gSuite').addEventListener('click', function () { sigFiche = ''; rafraichir(); });
   }
   function rendreGuichet() {
     $('#gNum').value = S.guichet; $('#gAgent').value = S.agent || ''; var f = enAttente(); $('#gCompteur').textContent = f.length + ' en attente';
     if (!$('#gFiche .accuse')) rendreFiche();
-    $('#gFile').innerHTML = f.length ? f.map(function (t) { var m = Math.max(0, Math.round((Date.now() - t.cree) / 60000)); return '<div class="ligne-f"><b>' + E(t.code) + '</b><span>' + E(t.prenom) + ' · ' + E(motifDe(t.pref)) + ' · ' + m + ' min' + (t.urgence ? ' <i class="badge urg">PRIORITÉ</i>' : '') + '</span></div>'; }).join('') : '<p class="mini">File vide.</p>';
+    $('#gFile').innerHTML = f.length ? f.map(function (t) { var m = Math.max(0, Math.round((Date.now() - t.cree) / 60000)); return '<div class="ligne-f"><b>' + E(t.code) + '</b><span>' + E(t.prenom || 'Visiteur') + ' · ' + E(motifDe(t.pref)) + ' · ' + m + ' min' + (t.urgence ? ' <i class="badge urg">PRIORITÉ</i>' : '') + '</span></div>'; }).join('') : '<p class="mini">File vide.</p>';
   }
 
   /* ---------------- direction ---------------- */
@@ -212,8 +280,8 @@
     $('#dStats').innerHTML = [['Visites aujourd\'hui', j.length], ['En attente', att.length], ['Terminées', fin.length], ['Attente moyenne', (attMoy ? Math.round(attMoy) : 0) + ' min']].map(function (s) { return '<div class="stat"><b>' + E(s[1]) + '</b><span>' + E(s[0]) + '</span></div>'; }).join('');
     var max = 1, cpt = {}; j.forEach(function (t) { cpt[t.pref] = (cpt[t.pref] || 0) + 1; max = Math.max(max, cpt[t.pref]); });
     $('#dMotifs').innerHTML = site().motifs.map(function (m) { var n = cpt[m[0]] || 0; return '<div class="barre-m"><span>' + E(m[1]) + '</span><i style="width:' + Math.round(n / max * 100) + '%;min-width:' + (n ? 6 : 0) + 'px"></i><b>' + n + '</b></div>'; }).join('');
-    $('#dTable').innerHTML = j.length ? j.slice().sort(function (a, b) { return b.cree - a.cree; }).slice(0, 12).map(function (t) { return '<div class="ligne-f"><span><b>' + E(t.code) + '</b></span><span>' + E(t.prenom) + ' · ' + E(motifDe(t.pref)) + '</span><span class="badge">' + E(t.statut === 'fini' ? STATUTS[t.resultat] || 'terminée' : t.statut === 'attente' ? 'en attente' : 'en cours') + '</span></div>'; }).join('') : '<p class="mini">Aucune visite pour le moment.</p>';
-    $('#dSite').value = S.site; $('#dVol').value = S.vol; $('#dTheme').value = S.theme;
+    $('#dTable').innerHTML = j.length ? j.slice().sort(function (a, b) { return b.cree - a.cree; }).slice(0, 12).map(function (t) { return '<div class="ligne-f"><span><b>' + E(t.code) + '</b></span><span>' + E(t.prenom || 'Visiteur') + ' · ' + E(motifDe(t.pref)) + '</span><span class="badge">' + E(t.statut === 'fini' ? STATUTS[t.resultat] || 'terminée' : t.statut === 'attente' ? 'en attente' : 'en cours') + '</span></div>'; }).join('') : '<p class="mini">Aucune visite pour le moment.</p>';
+    rendreClients(); $('#dSite').value = S.site; $('#dVol').value = S.vol; $('#dTheme').value = S.theme;
   }
   $('#dSite').addEventListener('change', function () { S.site = $('#dSite').value; sauver(); rafraichir(); toast('Site : ' + site().nom); });
   $('#dTheme').addEventListener('change', function () { S.theme = $('#dTheme').value; document.body.classList.toggle('clair', S.theme === 'clair'); sauver(); });
@@ -258,7 +326,7 @@
       if (!st.cur && p.statut === 'dispo' && att.length && inact >= 2 && (p.agent || st.servis)) alertes.push(['inactif', libG(g) + ' (' + (p.agent || 'agent') + ') est disponible mais inactif depuis ' + inact + ' min']);
       var nom = p.agent || (g === 'DG' ? 'Poste direction' : 'Non connecté');
       return '<div class="poste ' + cl + (p.aide ? ' aide' : '') + '"><div class="ph1"><b>' + E(g === 'DG' ? 'Poste DG / PDG' : libG(g)) + '</b><span class="pastille">' + E(etat) + '</span></div><div class="pnom">' + E(nom) + '</div>' +
-        (st.cur ? '<div class="pcur"><b>' + E(st.cur.code) + '</b> · ' + E(st.cur.prenom) + ' · ' + E(motifDe(st.cur.pref)) + ' · depuis ' + minutes(now - (st.cur.appele || now)) + ' min</div>' : '<div class="pcur vide">Aucun visiteur en cours</div>') +
+        (st.cur ? '<div class="pcur"><b>' + E(st.cur.code) + '</b> · ' + E(st.cur.prenom || 'Visiteur') + ' · ' + E(motifDe(st.cur.pref)) + ' · depuis ' + minutes(now - (st.cur.appele || now)) + ' min</div>' : '<div class="pcur vide">Aucun visiteur en cours</div>') +
         '<div class="pstats"><span><b>' + st.servis + '</b> servis</span><span><b>' + st.moy + ' min</b> en moyenne</span><span>' + (st.cur ? 'actif' : inact ? '<b>' + inact + ' min</b> inactif' : '—') + '</span></div>' +
         '<div class="pact">' + (st.cur ? '<button class="second" data-assister="' + E(g) + '">Assister</button>' : '') + (p.aide ? '<button class="second" data-aide-ok="' + E(g) + '">Aide donnée</button>' : '') + (g !== 'DG' ? '<button class="lien" data-msg="' + E(g) + '">Message</button>' : '') + '</div></div>';
     });
@@ -303,7 +371,7 @@
   $('#dSimuler').addEventListener('click', function () {
     var now = Date.now(), ms = site().motifs, noms = ['Aline', 'Brice', 'Carole', 'David'], servis = [9, 6, 4, 2], moy = [6, 9, 11, 8];
     S.tickets = S.tickets.filter(function (t) { return String(t.id).indexOf('sim') !== 0; });
-    var n = 0; function tk(o) { n++; var p = ms[n % ms.length][0]; var t = { id: 'sim' + now + n, jour: jour(), cree: o.cree, site: S.site, pref: p, code: codeSuivant(p), urgence: false, statut: o.statut, tel: '+24205000000' + (n % 10), nom: 'EXEMPLE', prenom: 'Visiteur ' + n, piece: { type: PIECES.cni, numero: '000-00-0000' + pad(n, 2), nationalite: 'Exemple', naissance: '', expire: '', faces: 2 }, note: '' }; for (var k in o) t[k] = o[k]; if (t.statut === 'fini') t.accuse = { texte: texteAccuse(t), ts: t.fini, simule: true }; S.tickets.push(t); }
+    var n = 0; function tk(o) { n++; var p = ms[n % ms.length][0]; var t = { id: 'sim' + now + n, jour: jour(), cree: o.cree, site: S.site, pref: p, code: codeSuivant(p), urgence: false, statut: o.statut, tel: '+24205000000' + (n % 10), nom: 'EXEMPLE', prenom: 'Visiteur ' + n, piece: { type: PIECES.cni, numero: '000-00-0000' + pad(n, 2), nationalite: 'Exemple', naissance: '', expire: '', faces: 2 }, note: '' }; for (var k in o) t[k] = o[k]; if (t.statut === 'fini') { t.accuse = { texte: texteAccuse(t), ts: t.fini, simule: true }; t.client = { nom: 'EXEMPLE ' + n, prenom: 'Visiteur ' + n, naissance: '1990-01-' + pad(1 + (n % 27)), lieu: 'Ville exemple', nationalite: 'Exemple', adresse: 'Adresse exemple ' + n, numero: '000-00-0000' + pad(n, 2), expire: '2031-12-31', type: PIECES.cni, typeCle: 'cni', faces: 2, images: false, par: t.agent || '', ts: t.fini }; t.nom = t.client.nom; t.prenom = t.client.prenom; } S.tickets.push(t); }
     noms.forEach(function (nm, i) { var g = String(i + 1), P = poste(g); P.agent = nm; P.statut = 'dispo'; P.depuis = now - 3 * 3600000; P.aide = false; P.msg = '';
       for (var k = 0; k < servis[i]; k++) { var fini = now - (30 + k * (moy[i] + 7) + i * 4) * 60000, app = fini - moy[i] * 60000; tk({ statut: 'fini', resultat: k % 5 === 4 ? 'rdv' : 'traite', guichet: g, agent: nm, cree: app - 6 * 60000, appele: app, fini: fini }); } });
     tk({ statut: 'encours', guichet: '1', agent: noms[0], cree: now - 11 * 60000, appele: now - 5 * 60000 });
@@ -314,11 +382,19 @@
     jr('a chargé une journée d\'équipe d\'exemple'); sauver(); rafraichir(); toast('Journée d\'équipe d\'exemple chargée');
   });
 
+
+  function registre() { return S.tickets.filter(function (t) { return t.client; }).sort(function (x, y) { return (y.client.ts || 0) - (x.client.ts || 0); }); }
+  function rendreClients() {
+    var z = $('#dClients'); if (!z) return; var r = registre(); $('#dSuiviEtat').textContent = r.length ? r.length + ' client' + (r.length > 1 ? 's' : '') + ' enregistré' + (r.length > 1 ? 's' : '') + ' dans le suivi. Le fichier Excel se met à jour à chaque téléchargement.' : 'Aucun client enregistré pour le moment : chaque fiche remplie par un agent alimente ce fichier.';
+    z.innerHTML = r.slice(0, 10).map(function (t) { var c = t.client; return '<div class="ligne-f"><span><b>' + E(t.code) + '</b></span><span>' + E(c.nom + ' ' + c.prenom) + ' · ' + E(motifDe(t.pref)) + '</span>' + (c.images ? '<button class="second" data-voir="' + E(t.id) + '" type="button">Voir la pièce</button>' : '<span class="badge">sans image</span>') + '</div>'; }).join('');
+  }
+  $('#dClients').addEventListener('click', function (e) { var b = e.target.closest('button[data-voir]'); if (b) voirPiece(b.getAttribute('data-voir')); });
+
   function rafraichir(autre) { rendreSalle(autre); rendreGuichet(); rendreDirection(); rendreEquipe(); rendreStatutGuichet(); $('#siteNom').textContent = site().nom; var dn = $('#sDiapoNom'); if (dn) dn.textContent = site().nom; }
 
   /* ---------------- démarrage ---------------- */
   charger(); nouvelleVisite(); appliquerSession(); dernierAppelVu = S.appel ? S.appel.ts : null; rafraichir('init'); setInterval(function () { if (vueCourante !== 'borne') { charger(); rafraichir(true); } }, 1500);
-  var h = (location.hash || '').replace('#', ''); if (['salle', 'guichet', 'direction'].indexOf(h) >= 0) vue(h);
+  var h = (location.hash || '').replace('#', ''); if (['salle', 'guichet', 'direction'].indexOf(h) >= 0) sansPile(function () { vue(h); });
 
   /* ---------------- installation et mode borne ---------------- */
   var inviteInstall = null, enApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -333,15 +409,16 @@
   window.addEventListener('appinstalled', function () { inviteInstall = null; enApp = true; majInstall(); toast('Application installée ✓'); });
   function installer() { if (inviteInstall) { inviteInstall.prompt(); inviteInstall.userChoice.then(function () { inviteInstall = null; majInstall(); }); } else { var d = $('#dInstall details'); if (d) d.open = true; toast(estIOS ? 'Sur iPhone : Partager → Sur l\'écran d\'accueil' : 'Utilisez le menu du navigateur → Installer l\'application'); } }
   $('#bInstaller').addEventListener('click', installer); $('#bInstallerBarre').addEventListener('click', installer);
-  var kiosque = false, tClic = 0, nClic = 0, tInact = null;
-  function inactivite() { clearTimeout(tInact); if (!kiosque) return; tInact = setTimeout(function () { if (!kiosque) return; if (vueCourante !== 'borne') vue('borne'); var cur = document.body.getAttribute('data-etape'); if (cur && cur !== 'splash') { nouvelleVisite(); etape('splash'); } inactivite(); }, 90000); }
-  function entrerKiosque() { kiosque = true; document.body.classList.add('kiosque'); try { localStorage.setItem('starAccueil.kiosque', '1'); } catch (e) { } vue('borne'); try { var el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(function () { }); } catch (e) { } inactivite(); }
-  function sortirKiosque() { kiosque = false; document.body.classList.remove('kiosque'); clearTimeout(tInact); try { localStorage.removeItem('starAccueil.kiosque'); } catch (e) { } try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) { } toast('Mode borne quitté'); }
-  $('#bKiosque').addEventListener('click', function () { audio(); entrerKiosque(); });
+  var kiosque = false, modeK = 'borne', tClic = 0, nClic = 0, tInact = null;
+  function inactivite() { clearTimeout(tInact); if (!kiosque || modeK !== 'borne') return; tInact = setTimeout(function () { if (!kiosque) return; if (!$('#mScan').hidden) { inactivite(); return; } sansPile(function () { if (vueCourante !== 'borne') vue('borne'); }); var cur = document.body.getAttribute('data-etape'); if (cur && cur !== 'splash') { nouvelleVisite(); etape('splash'); } inactivite(); }, 90000); }
+  function entrerKiosque(m) { m = m === 'salle' ? 'salle' : 'borne'; modeK = m; kiosque = true; document.body.classList.add('kiosque'); document.body.setAttribute('data-kiosque', m); try { localStorage.setItem('starAccueil.kiosque', m); } catch (e) { } sansPile(function () { vue(m); }); try { var el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(function () { }); } catch (e) { } if (m === 'salle') { sonSalle = false; } inactivite(); }
+  function sortirKiosque() { kiosque = false; document.body.classList.remove('kiosque'); document.body.removeAttribute('data-kiosque'); clearTimeout(tInact); try { localStorage.removeItem('starAccueil.kiosque'); } catch (e) { } try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) { } toast('Mode plein écran quitté'); }
+  $('#bKiosque').addEventListener('click', function () { audio(); entrerKiosque('borne'); });
+  $$('[data-ouvrir]').forEach(function (b) { b.addEventListener('click', function () { audio(); entrerKiosque(b.getAttribute('data-ouvrir') === 'salle' ? 'salle' : 'borne'); }); });
   ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, inactivite, { passive: true }); });
   $('#marque').addEventListener('click', function () { var n = Date.now(); nClic = (n - tClic < 1500) ? nClic + 1 : 1; tClic = n; if (kiosque && nClic >= 5) { nClic = 0; sortirKiosque(); } });
   majInstall();
-  try { if (/[?&]kiosque=1/.test(location.search) || localStorage.getItem('starAccueil.kiosque') === '1') { if (session.role !== 'agent') entrerKiosque(); } } catch (e) { }
+  try { var ls = localStorage.getItem('starAccueil.kiosque'); var q = location.search; if (/[?&]ecran=salle/.test(q)) entrerKiosque('salle'); else if (/[?&]kiosque=1/.test(q)) entrerKiosque('borne'); else if (ls && session.role !== 'agent') entrerKiosque(ls === 'salle' ? 'salle' : 'borne'); } catch (e) { }
   window.addEventListener('beforeunload', arreterCamera);
-  window.__starAccueil = { etat: function () { return S; }, son: son };
+  window.__starAccueil = { S: function () { return S; }, motifDe: motifDe, STATUTS: STATUTS, jour: jour, pad: pad, toast: toast, site: site, registre: registre, hhmm: hhmm, minutes: minutes, libG: libG, pieceGet: pieceGet, etat: function () { return S; }, son: son };
 }());

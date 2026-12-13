@@ -124,7 +124,7 @@ textarea{width:100%;min-height:70px;border-radius:12px;border:1px solid var(--li
 .tableau{display:flex;flex-direction:column}.tableau .ligne-f span:first-child{min-width:70px}
 .reglages{display:grid;gap:14px;max-width:520px}.rang{display:flex;flex-wrap:wrap;gap:10px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--or2);color:var(--marine);font-weight:800;border-radius:12px;padding:12px 18px;max-width:90vw;transition:.3s;z-index:50;text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}
-@media (max-width:620px){.barre{flex-direction:column;align-items:stretch}.onglets{justify-content:space-between}.onglets button{flex:1;padding:9px 4px;font-size:13px}.demo{display:none}.gros{width:100%}.pied{flex-direction:column-reverse;align-items:stretch}.pied .lien{align-self:center}.barre-m{grid-template-columns:100px 1fr 30px}}
+@media (max-width:620px){.demo{display:none}.gros{width:100%}.pied{flex-direction:column-reverse;align-items:stretch}.pied .lien{align-self:center}.barre-m{grid-template-columns:100px 1fr 30px}}
 
 /* =============== décor qui change à chaque étape (fondus) =============== */
 body{background:var(--marine)}
@@ -303,3 +303,51 @@ body.kiosque .barre{background:transparent;box-shadow:none;border:0;position:abs
 body.kiosque .gros{font-size:22px;padding:20px 30px;min-height:68px}
 body.kiosque,body.kiosque *{-webkit-user-select:none;user-select:none}
 body.kiosque input,body.kiosque textarea{-webkit-user-select:text;user-select:text}
+
+/* ===== MOBILE : en-tête compact, onglets en bas, aucun texte coupé ===== */
+html,body{max-width:100%;overflow-x:hidden}
+.barre{flex-wrap:nowrap;gap:8px}
+.marque{flex:1 1 auto;min-width:0}.marque b{overflow:hidden;text-overflow:ellipsis}
+.retour-barre{flex:0 0 auto;width:40px;height:40px;border-radius:12px;font-size:26px;line-height:1;font-weight:800;background:rgba(255,255,255,.1);border:1px solid var(--ligne);color:var(--texte)}
+.retour-barre[hidden]{display:none}
+.profil{flex:0 0 auto;padding:7px 12px;font-size:13px;min-height:40px}
+#bPleinEcran{width:40px;padding:0;justify-content:center;font-size:18px}
+.vue{min-height:100dvh}
+@media (max-width:700px){
+  .barre{padding-left:12px;padding-right:12px;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .marque b{font-size:15px}.marque img{width:30px;height:30px}
+  .onglets{position:fixed;left:0;right:0;bottom:0;z-index:40;border-radius:0;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(0,12,36,.96);border-top:1px solid var(--ligne);box-shadow:0 -6px 22px rgba(0,0,0,.18)}
+  .onglets button{flex:1;padding:12px 2px;font-size:14px;min-height:46px}
+  .vue{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  body.kiosque .vue{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  .gros{width:100%}.pied{flex-direction:column-reverse;align-items:stretch}.pied .lien{align-self:center}
+  .barre-m{grid-template-columns:minmax(108px,36%) 1fr 30px;font-size:13px}.barre-m span{overflow-wrap:anywhere;line-height:1.15}
+  .profil.installer{padding:7px 10px}
+}
+body.clair .onglets{background:rgba(255,255,255,.97)}
+body.clair .retour-barre{background:#fff;color:#5c270c}
+.liste,.fiche,.poste,.modale-c,.reglages,.stat{min-width:0;overflow-wrap:anywhere}
+.reglages{max-width:none}.reglages input[type=range]{width:100%}
+.rang button,.actions-g button,.actions-g a{max-width:100%;white-space:normal;text-align:center}
+.rang{align-items:stretch}.rang>button{flex:1 1 180px}
+.coche{align-items:flex-start}.coche span{min-width:0;overflow-wrap:anywhere}
+.tableau .ligne-f,.ligne-f{flex-wrap:wrap;gap:4px 10px}
+.ligne-f .second{padding:6px 10px;font-size:13px}
+.postes-guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:8px 0}
+.postes-guide>div{display:flex;flex-direction:column;gap:6px;border:1px solid var(--ligne);border-radius:14px;padding:12px;background:var(--carte)}
+.postes-guide span{font-size:13px;color:var(--doux)}.postes-guide .second{margin-top:auto}
+/* fiche client / pièce scannée : plein écran */
+.modale.plein{padding:0;align-items:stretch;background:var(--marine)}
+body.clair .modale.plein{background:#fff8ec}
+.modale.plein .modale-c.large{width:100%;max-width:860px;margin:0 auto;max-height:none;height:100dvh;border:0;border-radius:0;background:transparent;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.mhaut{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.sous{display:none;padding:10px 0}.sous.on{display:block;animation:entree .35s ease both}
+.sous .grille>*,.sous .champs>*{opacity:1}
+.pieces-vues{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:10px 0}
+.pieces-vues img{width:100%;border-radius:12px;border:1px solid var(--ligne);background:#fff}
+.pieces-vues figcaption{font-size:13px;color:var(--doux);margin-top:4px}
+body.kiosque .retour-barre,body.kiosque #bPleinEcran,body.kiosque .barre .profil{display:none}
+body.kiosque[data-kiosque="salle"] .barre{display:none}
+body.kiosque[data-kiosque="salle"] .vue{padding-top:12px}
+.reglages{grid-template-columns:minmax(0,1fr)}.reglages select,.reglages input:not([type=checkbox]),.champs input,.champs select{width:100%;min-width:0;box-sizing:border-box}
+@media (max-width:520px){.marque b{display:none}}
