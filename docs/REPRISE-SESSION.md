@@ -234,3 +234,8 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - Décision : AUCUNE publication jusqu'à nouvel ordre de Carry (idéalement après le 19/12, nouvelle période). Une seule publication finale groupée : correction de la carte de démonstration (bandes tricolores retirées) + garde-fou.
 - Garde-fou ajouté dans netlify.toml ([build] ignore) : sans « [publier] » dans le message du commit, Netlify ignore le déploiement (0 crédit). Pour publier : fusionner avec un titre contenant [publier]. Ce garde-fou ne prend effet qu'après sa propre publication.
 - Mesure : relever chaque jour les 5 lignes (production / IA / requêtes / calcul / bande passante) pour voir ce qui monte ; les fiches de Sarah se modifient dans la console sans déploiement.
+
+## 13/12 — STAR ACCUEIL : parcours définitif (PAS ENCORE PUBLIÉ ; attendre l'accord de Carry et le relevé des crédits, idéalement après le 19/12)
+- Visiteur : motif + prénom + WhatsApp seulement. Agent : scan de la pièce au guichet (overlay fiche client), pièces consultables (IndexedDB), suivi clients, Excel « SUIVI CLIENTS STAR ENTREPRISE » (PDG/DG), bouton retour + touche retour, onglets en bas sur téléphone, plein écran, écran de salle ?ecran=salle, carte « Les postes de l'accueil ».
+- Corrigé : courses de données (S rechargé toutes les 1,5 s) sur Appeler / Recevoir / Prendre en charge ; note du guichet qui s'effaçait.
+- À faire en phase 2 : OCR des champs, base partagée + comptes réels, stockage central des pièces, WhatsApp automatique. Garde-fou netlify.toml : publier seulement avec « [publier] » dans le message de fusion.

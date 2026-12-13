@@ -207,6 +207,29 @@ Lecture MRZ et contrôle des passeports (CHECK-IN STAR, Passeport Sûr), accusé
 - Les coupures d'électricité et d'Internet imposent onduleur, 4G de secours et mode hors connexion.
 - Le cadre légal local de la protection des données est à vérifier.
 
+### 7.9 Mise à jour du 13 décembre 2026 : parcours définitif (décisions de Carry)
+
+**Le visiteur ne scanne plus sa pièce à l'entrée.** Un client qui arrive chez STAR ENTREPRISE n'a pas à présenter sa pièce d'identité dès la porte. Le parcours de la borne est donc court : accueil, motif de la visite (obligatoire), prénom et numéro WhatsApp, numéro de passage. Le scan est réservé à l'agent.
+
+| Poste | Qui l'utilise | Rôle |
+|---|---|---|
+| Borne d'entrée | Visiteurs | Choisir le motif, obtenir son numéro (mode plein écran, retour automatique à l'accueil après 90 secondes) |
+| Écran de la salle | Tout le monde | Numéros appelés et file d'attente, sans aucun menu (lien `?ecran=salle`) |
+| Guichet | Agents d'accueil | Appeler, recevoir, **scanner la pièce (recto puis verso)**, remplir la fiche client, terminer et envoyer l'accusé WhatsApp |
+| Direction | PDG, DG | Équipe en direct, alertes, journal, assistance aux agents, poste DG / PDG, fichier Excel |
+
+**Fiche client (agent).** Nom, prénoms, date et lieu de naissance, nationalité, adresse, type et numéro de pièce, expiration. Le cadrage de la pièce est automatique. Les images du recto et du verso sont gardées sur l'appareil et consultables par la direction et par l'agent (bouton « Voir la pièce scannée »), avec possibilité de les supprimer. La lecture automatique des champs (OCR) n'est pas encore branchée : elle est prévue en phase 2.
+
+**Fichier « SUIVI CLIENTS STAR ENTREPRISE » (Excel).** Téléchargé par le PDG ou le DG à tout moment et regénéré à chaque téléchargement. Onglet SUIVI CLIENTS (logo officiel centré, filtres, titres figés : date, heure, ticket, nom, prénoms, naissance, lieu, nationalité, adresse, téléphone, pièce, motif, priorité, agent, guichet, attente, traitement, résultat, fiche client, note). Onglet TABLEAU DE BORD (chiffres calculés par formules, barres de données, graphiques par motif, par jour et par agent). Onglet LISEZ-MOI (confidentialité). Il n'y a pas de diaporama dans Excel : un rapport de présentation séparé pourra être ajouté plus tard.
+
+**Navigation et confort.** Bouton ‹ Retour en haut et touche retour du téléphone ; onglets en bas de l'écran sur téléphone ; bouton plein écran ; installation sur téléphone, tablette et ordinateur ; plus aucun texte coupé (contrôlé par test sur écran de téléphone).
+
+**Règles de design ajoutées.** Aucune couleur de drapeau congolais (vert, jaune, rouge) ni bandes qui y ressemblent sur les applications et supports, sauf demande expresse de Carry. Contrôle automatique : `tools/controle-couleurs.py`.
+
+**Ce qui reste pour la phase 2** (ouverture du local) : comptes réels avec identifiant et mot de passe (créés et tapés par chaque personne), base de données partagée entre tous les postes, temps réel, stockage central protégé des pièces, lecture automatique des champs, envoi WhatsApp automatique (modèle `accuse_visite`), lien avec Sarah. Attention aux crédits Netlify : un service partagé en continu consomme du « calcul » ; son hébergement sera étudié avec Carry avant le déploiement.
+
+**Crédits Netlify (constat du 12 décembre 2026).** 1 704,7 crédits consommés sur la période (déploiements 660, calcul 642, IA 376, bande passante 23, requêtes 4). Garde-fou ajouté : un déploiement ne part que si le message de la fusion contient « [publier] ». Aucune publication sans l'accord de Carry et sans relevé des crédits.
+
 ## 8. Répertoire des documents et outils
 
 ### 8.1 Documents de Sarah (`docs/sarah/`)

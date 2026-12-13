@@ -14,8 +14,10 @@
 <body class="clair" data-etape="splash" data-vue="borne">
 <div class="decor" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></div>
 <header class="barre" id="barre">
+  <button class="retour-barre" id="bRetourBarre" type="button" aria-label="Retour" hidden>‹</button>
   <div class="marque" id="marque"><img src="img/logo-star.webp" alt="" width="34" height="34"><b id="siteNom">STAR ENTREPRISE</b></div>
-  <button class="profil installer" id="bInstallerBarre" type="button" hidden>Installer l'application</button>
+  <button class="profil installer" id="bInstallerBarre" type="button" hidden>Installer</button>
+  <button class="profil" id="bPleinEcran" type="button" aria-label="Plein écran" title="Plein écran">⛶</button>
   <button class="profil" id="profil" type="button" aria-label="Changer de profil"><i></i><span id="profilTxt">PDG</span></button>
   <nav class="onglets" id="onglets" aria-label="Écrans">
     <button data-v="borne" class="on">Borne</button><button data-v="salle">Salle</button><button data-v="guichet">Guichet</button><button data-v="direction">Direction</button>
@@ -35,58 +37,10 @@
     </div>
     <div class="texte-splash">
       <h1>Bienvenue</h1>
-      <p class="sous">Scannez votre pièce d'identité, indiquez le motif de votre visite, puis installez-vous : nous vous appelons.</p>
+      <p class="sous">Indiquez le motif de votre visite, puis installez-vous : nous vous appelons.</p>
       <button class="gros or" id="bCommencer">Commencer</button>
-      <p class="mini">Appuyez pour activer le son et la caméra</p>
+      <p class="mini">Appuyez pour commencer</p>
     </div>
-  </section>
-
-  <section class="etape" id="s-piece">
-    <div class="bandeau"><img src="photos/accueil.webp" alt="" style="object-position:50% 30%"><span>Bienvenue, nous sommes heureux de vous accueillir</span></div>
-    <h2>Quelle pièce d'identité avez-vous ?</h2>
-    <p class="aide">Toute pièce de n'importe quel pays est acceptée.</p>
-    <div class="grille">
-      <button class="tuile" data-piece="cni"><b>Carte nationale d'identité</b><span>Recto puis verso</span></button>
-      <button class="tuile" data-piece="residence"><b>Carte de résidence</b><span>Recto puis verso</span></button>
-      <button class="tuile" data-piece="passeport"><b>Passeport</b><span>Page de la photo</span></button>
-      <button class="tuile" data-piece="autre"><b>Autre pièce</b><span>Permis, carte consulaire…</span></button>
-    </div>
-    <div class="pied"><button class="lien" data-retour="splash">‹ Retour</button></div>
-  </section>
-
-  <section class="etape" id="s-scan">
-    <div class="entete-scan"><div class="points" id="points"></div><h2 id="scanTitre">Scannez le recto</h2><p class="aide" id="scanAide">Placez la pièce dans le cadre. La photo se prend toute seule quand elle est nette.</p></div>
-    <div class="camera" id="camera">
-      <video id="video" playsinline muted autoplay></video>
-      <canvas class="surcouche" id="surcouche"></canvas>
-      <div class="cadre"><i></i><i></i><i></i><i></i><div class="ligne"></div></div>
-      <div class="flash" id="flash"></div>
-      <div class="chargeur petit" id="chPetit" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="qualite" id="qualite">Caméra en préparation…</div>
-      <img class="capture" id="capture" alt="">
-    </div>
-    <div class="actions">
-      <button class="gros or" id="bPhoto">Prendre la photo</button>
-      <button class="second" id="bCam">Changer de caméra</button>
-      <button class="second" id="bDemo">Image de démonstration</button>
-      <button class="lien" id="bManuel">Saisir à la main (sans photo)</button>
-    </div>
-    <div class="pied"><button class="lien" data-retour="piece">‹ Changer de pièce</button></div>
-  </section>
-
-  <section class="etape" id="s-infos">
-    <div class="bandeau court"><img src="photos/boucles.webp" alt="" style="object-position:50% 35%"><span>Un instant, on vérifie ensemble</span></div>
-    <h2>Vérifiez vos informations</h2>
-    <p class="aide" id="infosAide">Corrigez si besoin : c'est vous qui confirmez.</p>
-    <div class="champs">
-      <label>Nom<input id="f-nom" autocomplete="off"></label>
-      <label>Prénoms<input id="f-prenom" autocomplete="off"></label>
-      <label>N° de la pièce<input id="f-num" autocomplete="off"></label>
-      <label>Nationalité<input id="f-nat" autocomplete="off" placeholder="Votre nationalité"></label>
-      <label>Date de naissance<input id="f-nais" type="date"></label>
-      <label>Date d'expiration<input id="f-exp" type="date"></label>
-    </div>
-    <div class="pied"><button class="lien" data-retour="scan">‹ Reprendre la photo</button><button class="gros or" id="bInfosOk">Continuer</button></div>
   </section>
 
   <section class="etape" id="s-visite">
@@ -94,12 +48,13 @@
     <h2>Quel est le motif de votre visite ?</h2>
     <div class="motifs" id="motifs"></div>
     <div class="champs une">
+      <label>Votre prénom<input id="f-vprenom" autocomplete="off" placeholder="Pour vous appeler"></label>
       <label>Votre numéro WhatsApp<input id="f-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="+242 05 000 00 00"></label>
     </div>
     <label class="coche"><input type="checkbox" id="f-urg"><span id="urgLib">Urgence ou personne à mobilité réduite : passer en priorité</span></label>
     <label class="coche"><input type="checkbox" id="f-cons"><span>J'accepte que STAR ENTREPRISE utilise ces informations pour gérer ma visite et m'envoie un accusé de réception sur WhatsApp.</span></label>
     <p class="erreur" id="visiteErr" role="alert"></p>
-    <div class="pied"><button class="lien" data-retour="infos">‹ Retour</button><button class="gros or" id="bEnvoyer">Envoyer</button></div>
+    <div class="pied"><button class="lien" data-retour="splash">‹ Retour</button><button class="gros or" id="bEnvoyer">Obtenir mon numéro</button></div>
   </section>
 
   <section class="etape" id="s-ticket">
@@ -156,6 +111,20 @@
     <div class="liste"><h3>Qui reçoit le plus de visiteurs (aujourd'hui)</h3><div id="dClass"></div></div>
     <div class="liste"><h3>Journal d'activité (qui a fait quoi)</h3><div id="dJournal"></div></div>
     </div>
+    <div class="liste" id="dSuivi"><h3>SUIVI CLIENTS STAR ENTREPRISE</h3>
+      <p class="mini" id="dSuiviEtat">Chaque fiche client enregistrée par un agent alimente ce fichier.</p>
+      <div class="rang"><button class="gros or" id="bExcel" type="button">Télécharger le fichier Excel</button></div>
+      <div class="tableau" id="dClients" style="margin-top:12px"></div>
+    </div>
+    <div class="liste" id="dPostes"><h3>Les postes de l'accueil : qui ouvre quoi</h3>
+      <div class="postes-guide">
+        <div><b>Borne d'entrée (visiteurs)</b><span>Tablette ou écran tactile à l'entrée. Le client choisit son motif et prend son numéro.</span><button class="second" data-ouvrir="borne" type="button">Ouvrir en mode borne</button></div>
+        <div><b>Écran de la salle</b><span>Télévision ou ordinateur branché à un grand écran : numéros appelés et file d'attente.</span><button class="second" data-ouvrir="salle" type="button">Ouvrir l'écran de salle</button></div>
+        <div><b>Guichets (agents d'accueil)</b><span>Chaque agent ouvre l'application sur son poste, choisit son profil et son guichet, appelle, scanne la pièce et remplit la fiche.</span></div>
+        <div><b>Direction (PDG, DG)</b><span>Équipe en direct, alertes, journal, fichier Excel. Le poste DG / PDG peut aussi recevoir des visiteurs.</span></div>
+      </div>
+      <p class="mini">Version actuelle (essai) : chaque appareil garde ses propres données. Version connectée (phase 2) : tous les postes partagent la même file, la même salle et le même suivi clients.</p>
+    </div>
     <div class="liste" id="dInstall"><h3>Installer l'application (téléphone, tablette, ordinateur)</h3>
       <p class="mini" id="dInstallEtat">Installez STAR ACCUEIL comme une vraie application : icône sur l'écran d'accueil ou le bureau, ouverture plein écran, utilisable même avec une connexion faible.</p>
       <div class="rang"><button class="gros or" id="bInstaller" type="button">Installer l'application</button><button class="second" id="bKiosque" type="button">Mode borne plein écran</button></div>
@@ -175,6 +144,70 @@
   </div>
 </main>
 
+
+<!-- ===================== FICHE CLIENT (agent : scan de la pièce) ===================== -->
+<div class="modale plein" id="mScan" hidden>
+  <div class="modale-c large" role="dialog" aria-label="Fiche client">
+    <div class="mhaut"><button class="lien" id="mFermer" type="button">✕ Fermer</button><b id="mTitre">Fiche client</b></div>
+  <section class="sous" id="ms-piece">
+        <h2>Quelle pièce d'identité présente le client ?</h2>
+    <p class="aide">Toute pièce de n'importe quel pays est acceptée. Recto puis verso : posez la pièce à plat devant la caméra.</p>
+    <div class="grille">
+      <button class="tuile" data-piece="cni"><b>Carte nationale d'identité</b><span>Recto puis verso</span></button>
+      <button class="tuile" data-piece="residence"><b>Carte de résidence</b><span>Recto puis verso</span></button>
+      <button class="tuile" data-piece="passeport"><b>Passeport</b><span>Page de la photo</span></button>
+      <button class="tuile" data-piece="autre"><b>Autre pièce</b><span>Permis, carte consulaire…</span></button>
+    </div>
+    <div class="pied"><button class="lien" data-retour="fermer">‹ Fermer</button></div>
+  </section>
+
+  <section class="sous" id="ms-scan">
+    <div class="entete-scan"><div class="points" id="points"></div><h2 id="scanTitre">Scannez le recto</h2><p class="aide" id="scanAide">Placez la pièce dans le cadre. La photo se prend toute seule quand elle est nette.</p></div>
+    <div class="camera" id="camera">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas class="surcouche" id="surcouche"></canvas>
+      <div class="cadre"><i></i><i></i><i></i><i></i><div class="ligne"></div></div>
+      <div class="flash" id="flash"></div>
+      <div class="chargeur petit" id="chPetit" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="qualite" id="qualite">Caméra en préparation…</div>
+      <img class="capture" id="capture" alt="">
+    </div>
+    <div class="actions">
+      <button class="gros or" id="bPhoto">Prendre la photo</button>
+      <button class="second" id="bCam">Changer de caméra</button>
+      <button class="second" id="bDemo">Image de démonstration</button>
+      <button class="lien" id="bManuel">Saisir à la main (sans photo)</button>
+    </div>
+    <div class="pied"><button class="lien" data-retour="piece">‹ Changer de pièce</button></div>
+  </section>
+
+  <section class="sous" id="ms-infos">
+        <h2>Informations du client</h2>
+    <p class="aide" id="infosAide">Vérifiez avec le client, puis enregistrez.</p>
+    <div class="champs">
+      <label>Nom<input id="f-nom" autocomplete="off"></label>
+      <label>Prénoms<input id="f-prenom" autocomplete="off"></label>
+      <label>N° de la pièce<input id="f-num" autocomplete="off"></label>
+      <label>Nationalité<input id="f-nat" autocomplete="off" placeholder="Nationalité"></label>
+      <label>Lieu de naissance<input id="f-lieu" autocomplete="off"></label>
+      <label>Adresse<input id="f-adr" autocomplete="off" placeholder="Quartier, ville"></label>
+      <label>Date de naissance<input id="f-nais" type="date"></label>
+      <label>Date d'expiration<input id="f-exp" type="date"></label>
+    </div>
+    <div class="pied"><button class="lien" data-retour="scan">‹ Reprendre la photo</button><button class="gros or" id="bInfosOk">Enregistrer la fiche client</button></div>
+  </section>
+
+  </div>
+</div>
+<div class="modale plein" id="mPiece" hidden>
+  <div class="modale-c large" role="dialog" aria-label="Pièce scannée">
+    <div class="mhaut"><b id="mpTitre">Pièce scannée</b><button class="lien" id="mpFermer" type="button">✕ Fermer</button></div>
+    <div id="mpImgs" class="pieces-vues"></div>
+    <div class="actions-g"><button class="second danger" id="mpSupprimer" type="button">Supprimer ces images</button></div>
+    <p class="mini">Ces images ne sont visibles que sur cet appareil par la direction et l'agent concerné.</p>
+  </div>
+</div>
+
 <div class="occupe" id="occupe" role="status" aria-live="polite" hidden><div class="chargeur" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p id="occupeMsg">Un instant…</p></div>
 <div class="modale" id="connexion" hidden><div class="modale-c" role="dialog" aria-label="Connexion"><h2>Connexion</h2><p class="mini">Démonstration : on choisit un profil. Dans la version connectée, chaque personne a son identifiant et son mot de passe personnels, créés par la direction. Ne tapez jamais un vrai mot de passe ici.</p><label>Profil<select id="cProfil"><option value="pdg">PDG</option><option value="dg">DG</option><option value="agent1">Agent d'accueil — guichet 1</option><option value="agent2">Agent d'accueil — guichet 2</option><option value="agent3">Agent d'accueil — guichet 3</option><option value="agent4">Agent d'accueil — guichet 4</option></select></label><div class="actions-g"><button class="gros or" id="cOk">Se connecter</button><button class="lien" id="cAnnuler">Annuler</button></div></div></div>
 <div class="modale" id="assist" hidden><div class="modale-c" role="dialog" aria-label="Assister un agent"><div id="assistC"></div><div class="actions-g"><button class="lien" id="aFermer">Fermer</button></div></div></div>
@@ -182,5 +215,6 @@
 <script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 <script src="scanner.js"></script>
 <script src="app.js"></script>
+<script src="suivi.js"></script>
 </body>
 </html>
