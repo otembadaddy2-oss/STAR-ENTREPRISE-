@@ -239,3 +239,7 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - Visiteur : motif + prénom + WhatsApp seulement. Agent : scan de la pièce au guichet (overlay fiche client), pièces consultables (IndexedDB), suivi clients, Excel « SUIVI CLIENTS STAR ENTREPRISE » (PDG/DG), bouton retour + touche retour, onglets en bas sur téléphone, plein écran, écran de salle ?ecran=salle, carte « Les postes de l'accueil ».
 - Corrigé : courses de données (S rechargé toutes les 1,5 s) sur Appeler / Recevoir / Prendre en charge ; note du guichet qui s'effaçait.
 - À faire en phase 2 : OCR des champs, base partagée + comptes réels, stockage central des pièces, WhatsApp automatique. Garde-fou netlify.toml : publier seulement avec « [publier] » dans le message de fusion.
+
+## 14/12 — Animations signature STAR (inspirées d'un reel « bouton Buy now animé » ; dessins/code originaux ; NON publié)
+- Guichet : « Appeler le suivant » → le ticket (numéro) s'envole vers la salle ; « Terminer et envoyer l'accusé » → bouton ✓ tracé + avion en papier qui s'envole (traînée or). Borne : ticket qui sort d'une fente, numéro qui défile. Respect de prefers-reduced-motion. Tests STAR ACCUEIL passent.
+- Idées suivantes (au choix de Carry) : transition d'appel sur l'écran de salle, logo étoile animé, compteur d'attente vivant, micro-animations d'équipe.
