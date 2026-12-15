@@ -1,0 +1,26 @@
+/* STAR MOTION — comportements du kit (voir star-motion.css). Aucune dépendance. */
+(function () {
+  'use strict';
+  var reduit = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SM = {};
+  /* lampe : SM.lampe(scene) — le clic sur le cordon (ou après un délai) allume */
+  SM.lampe = function (scene, delai) { var c = scene.querySelector('.cordon'); function on() { scene.classList.add('allume'); } if (c) c.addEventListener('click', on); setTimeout(on, delai || 3800); return { allumer: on }; };
+  /* lucioles : particules dorées sur un canvas */
+  SM.lucioles = function (canvas, n) { if (reduit) return; var x = canvas.getContext('2d'), L = [], i, dpr = devicePixelRatio || 1; function t() { canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr; } t(); addEventListener('resize', t); for (i = 0; i < (n || 40); i++) L.push({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2, v: 0.0004 + Math.random() * 0.001, p: Math.random() * 6.3 }); (function b() { x.clearRect(0, 0, canvas.width, canvas.height); L.forEach(function (l) { l.p += l.v * 16; l.y -= 0.0001 + Math.sin(l.p) * 0.00005; l.x += Math.cos(l.p) * 0.00012; if (l.y < 0) l.y = 1; x.beginPath(); x.arc(l.x * canvas.width, l.y * canvas.height, l.r * dpr * 1.3, 0, 6.3); x.fillStyle = 'rgba(246,210,74,' + (0.25 + 0.75 * Math.abs(Math.sin(l.p * 4))).toFixed(2) + ')'; x.shadowColor = '#f0b40c'; x.shadowBlur = 10; x.fill(); }); requestAnimationFrame(b); }()); };
+  /* menu en verre : SM.verre(element) — poignée = .sm-v-poignee, entrées = .sm-v-t, sous-menus = .sm-v-sous */
+  SM.verre = function (el) {
+    var p = el.querySelector('.sm-v-poignee'); function ouvrir(o) { el.classList.toggle('ouvert', o); if (!o) el.querySelectorAll('.sm-v-sous').forEach(function (s) { s.classList.remove('ouvert'); }); }
+    if (p) p.addEventListener('click', function () { ouvrir(!el.classList.contains('ouvert')); });
+    el.querySelectorAll('.sm-v-t').forEach(function (b) { b.addEventListener('click', function () { var s = b.nextElementSibling; el.querySelectorAll('.sm-v-t').forEach(function (x) { x.classList.toggle('actif', x === b); }); if (s && s.classList.contains('sm-v-sous')) { if (!el.classList.contains('ouvert')) { ouvrir(true); setTimeout(function () { s.classList.add('ouvert'); }, 160); } else { var o = s.classList.contains('ouvert'); el.querySelectorAll('.sm-v-sous').forEach(function (x) { x.classList.remove('ouvert'); }); if (!o) s.classList.add('ouvert'); } } }); });
+    return { ouvrir: ouvrir };
+  };
+  /* compteur qui défile : SM.compter(el, valeur) */
+  SM.compter = function (el, to, d, dec) { var from = parseFloat(el.getAttribute('data-sm-v')); if (isNaN(from)) from = 0; el.setAttribute('data-sm-v', to); dec = dec || 0; if (reduit || from === to) { el.textContent = to.toFixed(dec).replace('.', ','); return; } var t0 = performance.now(); d = d || 900; (function s(t) { var k = Math.min(1, (t - t0) / d), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); el.textContent = v.toFixed(dec).replace('.', ','); if (k < 1) requestAnimationFrame(s); }(t0)); };
+  /* inclinaison 3D : SM.incliner(selecteur) */
+  SM.incliner = function (sel, max) { if (reduit) return; max = max || 9; document.addEventListener('pointermove', function (e) { var c = e.target.closest ? e.target.closest(sel) : null; document.querySelectorAll(sel + '.sm-actif').forEach(function (x) { if (x !== c) { x.classList.remove('sm-actif'); x.style.transform = ''; } }); if (!c || e.pointerType === 'touch') return; var r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5; c.classList.add('sm-actif'); c.style.transform = 'perspective(700px) rotateX(' + (-py * max).toFixed(2) + 'deg) rotateY(' + (px * max).toFixed(2) + 'deg) translateZ(6px)'; }); document.addEventListener('pointerleave', function () { document.querySelectorAll(sel + '.sm-actif').forEach(function (x) { x.classList.remove('sm-actif'); x.style.transform = ''; }); }, true); };
+  /* apparition au défilement : éléments [data-sm-revele] */
+  SM.reveler = function () { var l = document.querySelectorAll('[data-sm-revele]'); l.forEach(function (e, i) { if (!e.style.getPropertyValue('--sm-i')) e.style.setProperty('--sm-i', i % 6); }); if (!('IntersectionObserver' in window) || reduit) { l.forEach(function (e) { e.classList.add('sm-vu'); }); return; } var o = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('sm-vu'); o.unobserve(x.target); } }); }, { threshold: 0.15 }); l.forEach(function (e) { o.observe(e); }); };
+  /* compteurs auto : [data-sm-compte="123"] */
+  SM.compteursAuto = function () { var l = document.querySelectorAll('[data-sm-compte]'); if (!('IntersectionObserver' in window)) { l.forEach(function (e) { e.textContent = e.getAttribute('data-sm-compte'); }); return; } var o = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { SM.compter(x.target, parseFloat(x.target.getAttribute('data-sm-compte')), 1300); o.unobserve(x.target); } }); }, { threshold: 0.4 }); l.forEach(function (e) { o.observe(e); }); };
+  window.StarMotion = SM;
+}());

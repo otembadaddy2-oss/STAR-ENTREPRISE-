@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>STAR ENTREPRISE — aperçu du site officiel</title>
+<link rel="stylesheet" href="../assets/star-motion/star-motion.css">
+<style>
+:root{--marine:#000c24;--marine2:#06193d;--or:#f0b40c;--or2:#f6d24a;--sienne:#b1621c;--brun:#5c270c;--creme:#fff8ec}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:var(--marine);overflow-x:hidden}
+#lu{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.nav{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:6px;padding:8px 10px 8px 16px;border-radius:99px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(240,180,12,.06));border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 14px 40px rgba(0,0,0,.35);max-width:94vw}
+.nav img{width:30px;height:30px;border-radius:8px}.nav b{font-size:14px;letter-spacing:.04em;margin-right:8px;white-space:nowrap}
+.nav a{white-space:nowrap;color:#fff;text-decoration:none;font-size:13px;font-weight:600;padding:8px 12px;border-radius:99px;transition:background .3s}.nav a:hover{background:rgba(255,255,255,.14)}
+.nav a.cta{background:linear-gradient(180deg,var(--or2),var(--or));color:#2b1206;font-weight:800}
+@media (max-width:640px){.nav b,.nav a:not(.cta){display:none}.nav a.cta{padding:8px 14px}}
+main{position:relative;z-index:1}
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:110px 18px 60px;background:radial-gradient(ellipse at 50% 0,#0b2150 0,var(--marine) 62%)}
+.hero img.logo{width:104px;height:104px;border-radius:24px;box-shadow:0 0 60px rgba(240,180,12,.4);margin-bottom:18px;animation:flotte 5s ease-in-out infinite}
+@keyframes flotte{50%{transform:translateY(-8px)}}
+.hero h1{font-size:clamp(34px,8vw,72px);font-weight:900;line-height:1.05;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;background:linear-gradient(180deg,#fff,var(--or2) 55%,var(--sienne));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:640px;margin:18px auto 0;font-size:clamp(15px,2.6vw,19px);color:#d9e1f2;line-height:1.55}
+.boutons{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
+.b{padding:15px 26px;border-radius:16px;font-weight:800;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+.b.or{background:linear-gradient(180deg,var(--or2),var(--or));color:#2b1206;box-shadow:0 10px 30px rgba(240,180,12,.35)}
+.b.v{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(10px)}
+section.s{padding:80px 18px;max-width:1080px;margin:0 auto}
+section.s h2{font-size:clamp(26px,5vw,40px);margin-bottom:8px}
+section.s .sous{color:#cbd6ec;margin-bottom:28px;max-width:640px;line-height:1.55}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.k{padding:22px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18)}
+.k b{display:block;font-size:44px;color:var(--or2);font-variant-numeric:tabular-nums;line-height:1}.k span{font-size:14px;color:#cbd6ec}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.pr{padding:22px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.pr h3{font-size:19px;color:var(--or2);margin-bottom:6px}.pr p{font-size:14px;color:#d9e1f2;line-height:1.55}
+.contact{display:flex;justify-content:center;padding:40px 18px 100px}
+.cc{width:min(560px,94vw);padding:28px;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(16px);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.cc h2{font-size:28px}.cc p{color:#d9e1f2;margin:8px 0 18px;line-height:1.5}
+.cc a.m{display:block;font-size:20px;font-weight:800;color:var(--or2);text-decoration:none;margin:6px 0}
+.cc .b{display:block;margin-top:14px}
+footer{position:relative;z-index:1;text-align:center;padding:30px 18px 50px;font-size:13px;color:#a9b7d3;border-top:1px solid rgba(255,255,255,.1)}
+.apercu{position:fixed;bottom:12px;left:12px;z-index:60;font-size:11.5px;padding:7px 12px;border-radius:99px;background:rgba(240,180,12,.92);color:#2b1206;font-weight:800}
+</style>
+</head>
+<body>
+<canvas id="lu" aria-hidden="true"></canvas>
+<div class="apercu">Aperçu des animations : le site en ligne n'est pas modifié</div>
+<nav class="nav" aria-label="Navigation">
+  <img src="../assets/img/branding/logo-star-transparent.png" alt=""><b>STAR ENTREPRISE</b>
+  <a href="#chiffres">Le groupe</a><a href="#activites">Nos activités</a><a href="#contact">Contact</a><a class="cta" href="#contact">Parlons de votre projet</a>
+</nav>
+<main>
+  <header class="hero">
+    <img class="logo" src="../assets/img/branding/logo-star-transparent.png" alt="STAR ENTREPRISE">
+    <h1>Vos idées. Notre éclat.<br><em>Un diamant.</em></h1>
+    <p>Un seul groupe, toutes les solutions pour votre vie : des applications, des services et des projets pensés pour convaincre, convertir et durer.</p>
+    <div class="boutons"><a class="b or" href="#contact">Parlons de votre projet</a><a class="b v" href="#activites">Découvrir nos activités</a></div>
+  </header>
+
+  <section class="s" id="chiffres">
+    <h2 data-sm-revele>Le groupe en chiffres</h2>
+    <p class="sous" data-sm-revele>Les chiffres défilent quand ils apparaissent à l'écran.</p>
+    <div class="chiffres">
+      <div class="k" data-sm-revele data-sm-tilt><b data-sm-compte="21">0</b><span>filiales et activités</span></div>
+      <div class="k" data-sm-revele data-sm-tilt><b data-sm-compte="20">0</b><span>secteurs de services accompagnés</span></div>
+      <div class="k" data-sm-revele data-sm-tilt><b data-sm-compte="24">0</b><span>h sur 24 : Sarah répond sur WhatsApp</span></div>
+    </div>
+  </section>
+
+  <section class="s" id="activites">
+    <h2 data-sm-revele>Nos activités</h2>
+    <p class="sous" data-sm-revele>Des applications et des services au quotidien. Passez la souris : les cartes s'inclinent légèrement.</p>
+    <div class="cartes">
+      <div class="pr" data-sm-revele data-sm-tilt><h3>KOMYO</h3><p>Vidéos, boutiques, messagerie et Keydou, l'assistant multiservices, au même endroit.</p></div>
+      <div class="pr" data-sm-revele data-sm-tilt><h3>STAR ACCUEIL</h3><p>La file d'attente, le scan des pièces et le suivi clients de nos agences.</p></div>
+      <div class="pr" data-sm-revele data-sm-tilt><h3>ALPHA SCANNE</h3><p>Le relevé des nids-de-poule par caméra et GPS, avec fichier Excel détaillé.</p></div>
+      <div class="pr" data-sm-revele data-sm-tilt><h3>TERRAIN SÛR</h3><p>Lire un terrain, noter les risques et suivre les chantiers.</p></div>
+      <div class="pr" data-sm-revele data-sm-tilt><h3>STAR CASA</h3><p>Coiffure à domicile : choisir ses coiffures et réserver en quelques touches.</p></div>
+      <div class="pr" data-sm-revele data-sm-tilt><h3>Sarah</h3><p>Notre service à la clientèle, joignable à toute heure sur WhatsApp.</p></div>
+    </div>
+  </section>
+
+  <div class="contact" id="contact">
+    <div class="sm-lampe-scene" id="scene">
+      <div class="sm-lampe" aria-hidden="true"><i class="fil"></i><i class="abat"></i><i class="bulbe"></i><i class="cordon"></i></div>
+      <div class="cone" aria-hidden="true"></div>
+      <div class="cc sm-carte-lampe">
+        <h2>Parlons de votre projet</h2>
+        <p>Tirez sur le cordon : la lampe s'allume. Écrivez-nous, nous vous répondons.</p>
+        <a class="m" href="mailto:contact@starentreprise.com">contact@starentreprise.com</a>
+        <a class="b or" href="https://wa.me/242055972427" target="_blank" rel="noopener">Écrire à Sarah sur WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</main>
+<footer>© STAR ENTREPRISE · www.starentreprise.com · contact@starentreprise.com</footer>
+<script src="../assets/star-motion/star-motion.js"></script>
+<script>
+  StarMotion.lucioles(document.getElementById('lu'), 50);
+  StarMotion.lampe(document.getElementById('scene'), 5000);
+  StarMotion.incliner('[data-sm-tilt]', 8); StarMotion.reveler(); StarMotion.compteursAuto();
+</script>
+</body>
+</html>

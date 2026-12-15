@@ -30,6 +30,18 @@
   /* Chargeur : voile avec quatre points orange qui changent de formation, pendant une tâche (cadrage, ticket, appel, accusé…). */
   function occupe(msg, fn, ms) { var o = $('#occupe'); if (!o) { fn && fn(); return; } $('#occupeMsg').textContent = msg; o.hidden = false; requestAnimationFrame(function () { o.classList.add('on'); }); setTimeout(function () { try { fn && fn(); } finally { o.classList.remove('on'); setTimeout(function () { o.hidden = true; }, 300); } }, ms || 700); }
   function libG(g) { return String(g) === 'DG' ? (S.dgVisible ? 'Guichet DG' : 'Accueil prioritaire') : 'Guichet ' + g; }
+  /* Animations signature STAR : un objet (ticket, accusé) s'envole depuis le bouton, puis l'action se termine. */
+  var SVG_AVION = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 11.5 21 3l-5.2 18-4.4-6.6L3 11.5Z" fill="#fff" stroke="#7a3410" stroke-width="1.4" stroke-linejoin="round"/><path d="M11.4 14.4 21 3" stroke="#b1621c" stroke-width="1.4" fill="none"/></svg>';
+  function envol(contenu, classe, depuis, fin, duree) {
+    if (reduit || !depuis || !depuis.getBoundingClientRect || !Element.prototype.animate) { fin(); return; }
+    var r = depuis.getBoundingClientRect(), e = document.createElement('div'); e.className = 'vol ' + classe; e.innerHTML = contenu; document.body.appendChild(e);
+    var w = e.offsetWidth, h = e.offsetHeight, cx = r.left + r.width / 2 - w / 2, cy = r.top + r.height / 2 - h / 2; e.style.left = cx + 'px'; e.style.top = cy + 'px';
+    var dx = Math.min(innerWidth - w - 12, cx + 260) - cx, dy = -(cy - 70);
+    var an = e.animate([{ transform: 'translate(0,6px) scale(.6) rotate(0)', opacity: 0 }, { transform: 'translate(0,-14px) scale(1.08) rotate(-5deg)', opacity: 1, offset: .22 }, { transform: 'translate(' + dx * .55 + 'px,' + dy * .4 + 'px) scale(1) rotate(6deg)', opacity: 1, offset: .62 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.55) rotate(14deg)', opacity: 0 }], { duration: duree || 760, easing: 'cubic-bezier(.45,.05,.25,1)' });
+    an.onfinish = function () { e.remove(); fin(); }; an.oncancel = function () { e.remove(); fin(); };
+  }
+  function coche(btn, texte) { if (!btn) return; btn.classList.add('fait'); btn.innerHTML = '<svg class="trait" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg> ' + texte; }
+  function rouler(el, code) { var m = /^([A-Z]+-)(\d+)$/.exec(code || ''); if (!m || reduit) { el.textContent = code; return; } var n = parseInt(m[2], 10), t0 = performance.now(), L = m[2].length; (function pas(t) { var k = Math.min(1, (t - t0) / 650), v = Math.round(n * (1 - Math.pow(1 - k, 3))); el.textContent = m[1] + String(v).padStart(L, '0'); if (k < 1) requestAnimationFrame(pas); else el.textContent = code; }(t0)); }
   function toast(t) { var e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function () { e.classList.remove('on'); }, 2600); }
 
   /* ---------------- sons (bip de scan fort) ---------------- */
@@ -208,7 +220,7 @@
     S.tickets.push(t); sauver(); images = {}; son.ok(); viderPile();
     $('#tCode').textContent = t.code; $('#tMotif').textContent = (S.site === 'havre' ? 'Accueil – ' : '') + motifDe(t.pref) + (t.urgence ? ' · PRIORITÉ' : '');
     var pos = enAttente().map(function (x) { return x.id; }).indexOf(t.id); $('#tAttente').textContent = pos <= 0 ? 'Vous êtes le prochain.' : pos + ' personne' + (pos > 1 ? 's' : '') + ' avant vous · environ ' + (pos * moyenne()) + ' min';
-    etape('ticket');
+    etape('ticket'); var tk = $('#s-ticket .ticket'); if (tk && !reduit) { tk.classList.remove('imprime'); void tk.offsetWidth; tk.classList.add('imprime'); } rouler($('#tCode'), t.code);
   }
   $('#bNouveau').addEventListener('click', function () { nouvelleVisite(); etape('splash'); });
   function moyenne() { var j = duJour().filter(function (t) { return t.fini && t.appele; }); if (!j.length) return 4; var s = j.reduce(function (a, t) { return a + (t.fini - t.appele); }, 0) / j.length / 60000; return Math.max(1, Math.round(s)); }
@@ -232,7 +244,7 @@
   $('#gAgent').addEventListener('input', function () { S.agent = $('#gAgent').value; poste(S.guichet).agent = S.agent; sauver(); });
   $('#gSuivant').addEventListener('click', function () {
     audio(); if (enCours()) { son.refus(); toast('Terminez d\'abord la visite en cours'); return; } var f = enAttente(); if (!f.length) { toast("Personne en attente"); return; }
-    var t0 = f[0]; occupe('Appel du visiteur ' + t0.code + '…', function () { var t = S.tickets.filter(function (x) { return x.id === t0.id; })[0]; if (!t || t.statut !== 'attente') { toast('Ce numéro vient d\'être pris par un autre poste'); rafraichir(); return; } var po = poste(S.guichet); po.statut = 'dispo'; po.dernier = Date.now(); t.statut = 'appel'; t.guichet = S.guichet; t.agent = po.agent || S.agent || ''; t.appele = Date.now(); jr('a appelé ' + t.code); S.appel = { code: t.code, guichet: S.guichet, ts: Date.now() }; S.recents.unshift({ code: t.code, guichet: S.guichet, ts: Date.now() }); S.recents = S.recents.slice(0, 12); sauver(); son.ok(); rafraichir(); }, 650);
+    var t0 = f[0]; var btnS = $('#gSuivant'); envol('<b>' + E(t0.code) + '</b><span>vers la salle</span>', 'ticket-vol', btnS, function () { var t = S.tickets.filter(function (x) { return x.id === t0.id; })[0]; if (!t || t.statut !== 'attente') { toast('Ce numéro vient d\'être pris par un autre poste'); rafraichir(); return; } var po = poste(S.guichet); po.statut = 'dispo'; po.dernier = Date.now(); t.statut = 'appel'; t.guichet = S.guichet; t.agent = po.agent || S.agent || ''; t.appele = Date.now(); jr('a appelé ' + t.code); S.appel = { code: t.code, guichet: S.guichet, ts: Date.now() }; S.recents.unshift({ code: t.code, guichet: S.guichet, ts: Date.now() }); S.recents = S.recents.slice(0, 12); sauver(); son.ok(); rafraichir(); }, 650);
   });
   $('#gRappel').addEventListener('click', function () { audio(); var t = enCours(); if (!t) { toast('Aucun numéro en cours'); return; } jr('a rappelé ' + t.code); S.appel = { code: t.code, guichet: S.guichet, ts: Date.now() }; sauver(); son.ok(); rafraichir(); toast('Numéro ' + t.code + ' rappelé'); });
   function texteAccuse(t) { var d = new Date(t.fini || Date.now()); return 'Bonjour' + (t.prenom ? ' ' + t.prenom.split(' ')[0] : '') + ', merci de votre visite chez STAR ENTREPRISE. Votre visite n° ' + t.code + ' (' + libelleMotif(t) + ') a été enregistrée le ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' à ' + pad(d.getHours()) + ' h ' + pad(d.getMinutes()) + '. Statut : ' + (STATUTS[t.resultat] || 'traitée') + '. Pour toute question, répondez à ce message : notre service à la clientèle vous répond.'; }
@@ -259,7 +271,7 @@
     $$('#gRes button').forEach(function (b) { b.addEventListener('click', function () { resultatChoisi = b.getAttribute('data-r'); $$('#gRes button').forEach(function (x) { x.classList.toggle('on', x === b); }); }); });
     var fin = $('#gTerminer'); if (fin) fin.addEventListener('click', function () {
       var tt = enCours(); if (!tt) return; if (!tt.client && !confirm('La fiche client n\'est pas remplie. Terminer quand même ?')) return;
-      occupe("Envoi de l'accusé de réception…", function () { var t2 = S.tickets.filter(function (x) { return x.id === tt.id; })[0] || tt; t2.statut = 'fini'; t2.resultat = resultatChoisi; t2.fini = Date.now(); t2.note = ($('#gNote') ? $('#gNote').value : '').slice(0, 300); t2.accuse = { texte: texteAccuse(t2), ts: Date.now(), simule: true }; poste(String(t2.guichet)).dernier = Date.now(); jr('a terminé ' + t2.code + ' (' + (STATUTS[t2.resultat] || 'traitée') + ')'); if (S.appel && S.appel.code === t2.code) S.appel = null; sauver(); son.ok(); resultatChoisi = 'traite'; montrerAccuse(t2); rafraichir(); }, 900);
+      var btnT = $('#gTerminer'); coche(btnT, 'Envoi…'); envol(SVG_AVION, 'avion-vol', btnT, function () { var t2 = S.tickets.filter(function (x) { return x.id === tt.id; })[0] || tt; t2.statut = 'fini'; t2.resultat = resultatChoisi; t2.fini = Date.now(); t2.note = ($('#gNote') ? $('#gNote').value : '').slice(0, 300); t2.accuse = { texte: texteAccuse(t2), ts: Date.now(), simule: true }; poste(String(t2.guichet)).dernier = Date.now(); jr('a terminé ' + t2.code + ' (' + (STATUTS[t2.resultat] || 'traitée') + ')'); if (S.appel && S.appel.code === t2.code) S.appel = null; sauver(); son.ok(); resultatChoisi = 'traite'; montrerAccuse(t2); rafraichir(); }, 900);
     });
   }
   function montrerAccuse(t) {
@@ -277,7 +289,9 @@
   function rendreDirection() {
     var j = duJour(), fin = j.filter(function (t) { return t.statut === 'fini'; }), att = j.filter(function (t) { return t.statut === 'attente'; });
     var attMoy = j.filter(function (t) { return t.appele; }).reduce(function (a, t, _, r) { return a + (t.appele - t.cree) / r.length; }, 0) / 60000;
+    var prevS = ($('#dStats').getAttribute('data-prev') || '').split('|');
     $('#dStats').innerHTML = [['Visites aujourd\'hui', j.length], ['En attente', att.length], ['Terminées', fin.length], ['Attente moyenne', (attMoy ? Math.round(attMoy) : 0) + ' min']].map(function (s) { return '<div class="stat"><b>' + E(s[1]) + '</b><span>' + E(s[0]) + '</span></div>'; }).join('');
+    (function () { var nv = []; $$('#dStats .stat b').forEach(function (b, i) { var t = b.textContent, m = /^(\d+)(.*)$/.exec(t); nv.push(t); if (!m || prevS[i] === t || !window.StarMotion) return; var de = parseInt(prevS[i], 10); b.setAttribute('data-sm-v', isNaN(de) ? 0 : de); StarMotion.compter(b, parseInt(m[1], 10), 700); if (m[2]) setTimeout(function () { b.textContent = t; }, 720); }); $('#dStats').setAttribute('data-prev', nv.join('|')); }());
     var max = 1, cpt = {}; j.forEach(function (t) { cpt[t.pref] = (cpt[t.pref] || 0) + 1; max = Math.max(max, cpt[t.pref]); });
     $('#dMotifs').innerHTML = site().motifs.map(function (m) { var n = cpt[m[0]] || 0; return '<div class="barre-m"><span>' + E(m[1]) + '</span><i style="width:' + Math.round(n / max * 100) + '%;min-width:' + (n ? 6 : 0) + 'px"></i><b>' + n + '</b></div>'; }).join('');
     $('#dTable').innerHTML = j.length ? j.slice().sort(function (a, b) { return b.cree - a.cree; }).slice(0, 12).map(function (t) { return '<div class="ligne-f"><span><b>' + E(t.code) + '</b></span><span>' + E(t.prenom || 'Visiteur') + ' · ' + E(motifDe(t.pref)) + '</span><span class="badge">' + E(t.statut === 'fini' ? STATUTS[t.resultat] || 'terminée' : t.statut === 'attente' ? 'en attente' : 'en cours') + '</span></div>'; }).join('') : '<p class="mini">Aucune visite pour le moment.</p>';
@@ -346,7 +360,7 @@
   }
   $$('#gStatut button[data-s]').forEach(function (b) { b.addEventListener('click', function () { var p = poste(S.guichet), s = b.getAttribute('data-s'); if (p.statut === s) return; p.statut = s; p.depuis = Date.now(); jr('est passé(e) : ' + STAT_P[s].toLowerCase()); sauver(); son.ok(); rafraichir(); }); });
   $('#gAide').addEventListener('click', function () { var p = poste(S.guichet); p.aide = !p.aide; jr(p.aide ? 'demande de l\'aide' : 'n\'a plus besoin d\'aide'); sauver(); son.ok(); rafraichir(); });
-  $('#profil').addEventListener('click', function () { $('#cProfil').value = Object.keys(PROFILS).filter(function (k) { return PROFILS[k] === session; })[0] || 'pdg'; $('#connexion').hidden = false; });
+  $('#profil').addEventListener('click', function () { var sc = $('#lampeConnexion'); sc.classList.remove('allume'); setTimeout(function () { sc.classList.add('allume'); }, 650); $('#cProfil').value = Object.keys(PROFILS).filter(function (k) { return PROFILS[k] === session; })[0] || 'pdg'; $('#connexion').hidden = false; });
   $('#cAnnuler').addEventListener('click', function () { $('#connexion').hidden = true; });
   $('#cOk').addEventListener('click', function () {
     var k = $('#cProfil').value; session = PROFILS[k]; try { sessionStorage.setItem('starAccueil.profil', k); } catch (e) { } $('#connexion').hidden = true;
@@ -419,6 +433,7 @@
   $('#marque').addEventListener('click', function () { var n = Date.now(); nClic = (n - tClic < 1500) ? nClic + 1 : 1; tClic = n; if (kiosque && nClic >= 5) { nClic = 0; sortirKiosque(); } });
   majInstall();
   try { var ls = localStorage.getItem('starAccueil.kiosque'); var q = location.search; if (/[?&]ecran=salle/.test(q)) entrerKiosque('salle'); else if (/[?&]kiosque=1/.test(q)) entrerKiosque('borne'); else if (ls && session.role !== 'agent') entrerKiosque(ls === 'salle' ? 'salle' : 'borne'); } catch (e) { }
+  if (window.StarMotion) { StarMotion.incliner('.motif,.poste,.stat,.tuile', 7); }
   window.addEventListener('beforeunload', arreterCamera);
   window.__starAccueil = { S: function () { return S; }, motifDe: motifDe, STATUTS: STATUTS, jour: jour, pad: pad, toast: toast, site: site, registre: registre, hhmm: hhmm, minutes: minutes, libG: libG, pieceGet: pieceGet, etat: function () { return S; }, son: son };
 }());

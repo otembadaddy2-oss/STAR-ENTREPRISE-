@@ -50,3 +50,4 @@ Disallow: /hotel-reception/
 # STAR ACCUEIL : prototype de démonstration, non référencé
 User-agent: *
 Disallow: /star-accueil/
+Disallow: /alpha-scanne/
