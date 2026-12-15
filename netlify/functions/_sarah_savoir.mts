@@ -558,7 +558,7 @@ Page : www.starentreprise.com/star-beach-village.html · Pointe-Noire, zone de l
 
 ## 10. STAR Beauty Wedding — mariage
 Page : www.starentreprise.com/star-beauty-wedding.html · Couples de Pointe-Noire.
-- **Prestations** : robes de mariée (sélection et retouches sur mesure) ; accessoires (voiles, bijoux, chaussures, parures) ; décoration événementielle (cérémonie et réception, thème choisi) ; coordination complète avec un interlocuteur unique du premier essayage au jour J ; banquet et réception VIP (cadre raffiné, équipement multimédia, service traiteur) cités dans la galerie.
+- **Prestations** : robes de mariée (sélection et retouches sur mesure) ; accessoires (voiles, bijoux, chaussures, parures) avec **location d'accessoires** (précisé par Carry le 15 décembre 2026) ; décoration événementielle (cérémonie et réception, thème choisi) ; coordination complète avec un interlocuteur unique du premier essayage au jour J ; banquet et réception VIP (cadre raffiné, équipement multimédia, service traiteur) cités dans la galerie.
 - **Premier échange sans engagement** : fiche « Rendez-vous mariage » (mariés, date, lieu de la cérémonie et de la réception, nombre d'invités, souhaits, style et thème). Aucun prix publié ; devis après le rendez-vous.
 
 ## 11. STAR CASA — beauté et bien-être à domicile
