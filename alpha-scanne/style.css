@@ -128,3 +128,6 @@ body:not([data-etat="lampe"]) .lampe-ecran{opacity:0;pointer-events:none;transfo
 .derniere{border-color:rgba(74,240,140,.55);box-shadow:0 0 0 1px rgba(47,226,123,.25),0 10px 30px rgba(0,0,0,.4)}
 .derniere b::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:#2fe27b;box-shadow:0 0 10px #2fe27b}
 .rond.grand .radar{background:conic-gradient(from 0deg,rgba(47,226,123,.75),rgba(47,226,123,0) 40%)}
+
+/* la lampe s'efface lentement une fois la page éclairée (durée posée par app.js) */
+.lampe.efface{opacity:0}

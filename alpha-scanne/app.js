@@ -31,8 +31,12 @@
   function initLucioles() { var c = $('#lucioles'); luX = c.getContext('2d'); function taille() { c.width = innerWidth * (devicePixelRatio || 1); c.height = innerHeight * (devicePixelRatio || 1); } taille(); window.addEventListener('resize', taille); for (var i = 0; i < 46; i++) lucioles.push({ x: Math.random(), y: 0.15 + Math.random() * 0.8, r: 1 + Math.random() * 2.2, v: 0.0004 + Math.random() * 0.0012, p: Math.random() * 6.3, dx: (Math.random() - 0.5) * 0.0004 }); boucleLucioles(); }
   function boucleLucioles() { if (document.body.getAttribute('data-etat') !== 'lampe') { rafLu = 0; return; } var c = $('#lucioles'), x = luX, w = c.width, h = c.height, on = $('#lampe').classList.contains('allume'); x.clearRect(0, 0, w, h); lucioles.forEach(function (l) { l.p += l.v * 16; l.y -= 0.0001 + Math.sin(l.p) * 0.00006; l.x += l.dx + Math.cos(l.p) * 0.00015; if (l.y < 0.05) l.y = 0.95; var a = (0.25 + 0.75 * Math.abs(Math.sin(l.p * 4))) * (on ? 1 : 0.25); x.beginPath(); x.arc(l.x * w, l.y * h, l.r * (devicePixelRatio || 1) * 1.4, 0, 6.3); x.fillStyle = 'rgba(246,210,74,' + a.toFixed(2) + ')'; x.shadowColor = '#f0b40c'; x.shadowBlur = 12; x.fill(); }); x.shadowBlur = 0; rafLu = requestAnimationFrame(boucleLucioles); }
   function allumer() { var l = $('#lampe'); if (!l.classList.contains('allume')) { l.classList.add('allume'); $('#astuce').textContent = 'Le scan est prêt. Fixez le téléphone sur le tableau de bord, caméra vers la route.'; bip(520, 0.08, 0.3); setTimeout(function () { bip(780, 0.1, 0.3); }, 90); } }
-  $('#cordon').addEventListener('click', function () { allumer(); });
-  setTimeout(allumer, 3600);
+  /* la lampe s'efface doucement (1 min allumée, puis 2 min de fondu) : le haut de la page est libre */
+  var EFFACE_ATTENTE = 60000, EFFACE_DUREE = 120000, tEff = 0;
+  function programmerEffacement() { clearTimeout(tEff); var lp = $('#lampe').querySelector('.lampe'); if (!lp) return; lp.style.transition = ''; lp.style.visibility = ''; lp.classList.remove('efface'); tEff = setTimeout(function () { lp.style.transition = 'opacity ' + EFFACE_DUREE + 'ms linear'; lp.classList.add('efface'); setTimeout(function () { lp.style.visibility = 'hidden'; }, EFFACE_DUREE + 200); }, EFFACE_ATTENTE); }
+  window.__effacerLampe = function (attente, duree) { EFFACE_ATTENTE = attente; EFFACE_DUREE = duree; programmerEffacement(); };
+  $('#cordon').addEventListener('click', function () { allumer(); programmerEffacement(); });
+  setTimeout(function () { allumer(); programmerEffacement(); }, 3600);
 
   /* ---------------- compteur (odomètre) ---------------- */
   function valides() { return ST.trous.filter(function (t) { return !t.rejete; }); }
