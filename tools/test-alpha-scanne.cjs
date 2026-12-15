@@ -26,6 +26,14 @@ let ko = 0; const ok = (c, m) => { console.log((c ? 'OK  ' : 'KO  ') + m); if (!
   await p.click('.rub[data-r="carte"] .rub-t'); await p.waitForTimeout(900); await shot('7-carte'); ok(await p.locator('.rub[data-r="carte"].ouverte').count() === 1 && await p.locator('.rub[data-r="det"].ouverte').count() === 0, 'un seul sous-menu ouvert à la fois (carte)');
   await p.click('.rub[data-r="reg"] .rub-t'); await p.waitForTimeout(800); await shot('8-reglages');
   await p.click('.rub[data-r="det"] .rub-t'); await p.waitForTimeout(700); await p.click('.det >> nth=0'); await p.waitForTimeout(500); await shot('9-detail'); ok(await p.locator('#detail').isVisible(), 'fiche détaillée d\'un trou'); await p.click('#dFermer');
+  /* sélection multiple + corbeille dans Détections */
+  p.on('dialog', d => d.accept());
+  if (!(await p.locator('.rub[data-r="det"].ouverte').count())) { await p.click('.rub[data-r="det"] .rub-t'); } await p.waitForTimeout(600);
+  const nAvant = await p.evaluate(() => window.__alpha.ST.trous.filter(t => !t.rejete).length);
+  await p.click('#dSel'); await p.waitForTimeout(300); ok(await p.locator('#barreSel').isVisible() && await p.locator('.det .case').count() >= 3, 'bouton Sélectionner : cases à cocher et barre Corbeille visibles');
+  const idsCoches = [+(await p.getAttribute('.det >> nth=0', 'data-id')), +(await p.getAttribute('.det >> nth=1', 'data-id'))]; await p.click('.det >> nth=0'); await p.click('.det >> nth=1'); await p.waitForTimeout(300); ok(/\(2\)/.test(await p.textContent('#dCorbTxt')) && !(await p.locator('#dCorb').isDisabled()), 'deux trous cochés : Corbeille (2)'); await shot('10-selection');
+  await p.click('#dCorb'); await p.waitForTimeout(500); const nApres = await p.evaluate(() => window.__alpha.ST.trous.filter(t => !t.rejete).length); const restes = await p.evaluate((ids) => window.__alpha.ST.trous.filter(t => ids.indexOf(t.id) >= 0).length, idsCoches); ok(restes === 0, 'Corbeille : les 2 trous cochés (n° ' + idsCoches.join(', ') + ') sont supprimés');
+  await p.click('#dTout'); await p.waitForTimeout(300); ok(new RegExp('\\(' + nApres + '\\)').test(await p.textContent('#dCorbTxt')), 'Tout sélectionner : ' + nApres + ' cochés'); await p.click('#dTout'); await p.click('#dSel'); await p.waitForTimeout(300); ok(!(await p.locator('#barreSel').isVisible()), 'Terminer la sélection');
   await p.click('.rub[data-r="excel"] .rub-t'); await p.waitForTimeout(700);
   const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 40000 }), p.click('#sExcel')]); const dest = path.join(OUT, 'alpha-releve.xlsx'); await dl.saveAs(dest); ok(/ALPHA-SCANNE-RELEVE-NIDS-DE-POULE-\d{4}-\d{2}-\d{2}\.xlsx$/.test(dl.suggestedFilename()) && fs.statSync(dest).size > 20000, 'fichier Excel téléchargé : ' + dl.suggestedFilename() + ' (' + fs.statSync(dest).size + ' octets)');
   await p.click('#poignee'); await p.waitForTimeout(500);

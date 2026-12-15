@@ -53,10 +53,10 @@ Un rail d'icônes se déploie quand on touche la poignée ou une icône. Les sou
 | Rubrique | Contenu |
 |---|---|
 | **Trajet** | Durée, distance, nombre de trous, trous par kilomètre, **images analysées**, **photos prises** ; Pause, Terminer le trajet, Nouveau trajet |
-| **Détections** | La liste de tous les trous (photo, numéro, gravité, rue, quartier, taille, source) ; un toucher ouvre la **fiche détaillée** |
+| **Détections** | La liste de tous les trous (photo, numéro, gravité, rue, quartier, taille, source) ; un toucher ouvre la **fiche détaillée**. Bouton **Sélectionner** : cases à cocher, **Tout sélectionner**, **Ce n'est pas un trou** et **Corbeille** pour supprimer plusieurs trous d'un coup. Les numéros ne sont jamais réutilisés. |
 | **Carte** | Une carte simple des trous et du trajet, avec des couleurs par gravité (sans fond de carte, sans connexion) |
 | **Fichier Excel** | Télécharger le relevé ; vider les données |
-| **Réglages** | Sensibilité, hauteur de la caméra, ligne d'horizon, son, vibration, chocs sans image, zone d'analyse, changer de caméra, installer l'application |
+| **Réglages** | Sensibilité, hauteur de la caméra, ligne d'horizon, son, vibration, chocs sans image, zone d'analyse, **mode essai**, changer de caméra, installer l'application |
 | **Aide** | Pose du téléphone, limites, installation, sécurité |
 
 ![Le menu ouvert sur la liste des détections](img/alpha-6-detections.png)
@@ -122,6 +122,8 @@ Le guide complet est fourni avec le paquet.
 ## 9. Ce qu'ALPHA SCANNE sait faire, et ce qu'elle ne sait pas faire (en toute honnêteté)
 
 **Ce qui est solide** : le suivi de plusieurs trous à la fois, les mesures en direct, le comptage numéroté, la géolocalisation, la confirmation par choc, l'enregistrement, l'Excel avec totaux. Sur une **route simulée de test** contenant 8 trous et des pièges (plaque d'égout, ombre, fissure, flaque), le moteur retrouve **6 trous sur 8** avec 2 fausses alertes (la plaque d'égout et l'ombre), en moins de 5 millisecondes par image.
+
+**Garde-fous contre les faux trous** : l'application ne scanne que lorsque le **véhicule roule** (GPS, au moins 2 km/h) et que l'image ressemble à une **chaussée** (asphalte gris ou noir, terre ocre). À l'intérieur d'une maison, sur des draps, des habits ou une moquette, elle ne marque rien. Pour tester à l'arrêt ou sans GPS, activer **Réglages → Mode essai** (des faux trous sont alors possibles). Une piste en terre très claire ou une route mouillée très sombre peuvent ne pas être reconnues : le mode essai permet de passer outre.
 
 **Ce qui n'est pas promis** :
 

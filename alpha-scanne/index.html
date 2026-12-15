@@ -75,7 +75,14 @@
       </section>
       <section class="rub" data-r="det">
         <button class="rub-t" type="button" data-tip="Détections"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Détections</span><em class="badge" id="bgDet">0</em><b class="fl"></b></button>
-        <div class="rub-c"><div class="rub-i"><div class="liste-det" id="listeDet"><p class="mini">Aucune détection pour le moment.</p></div></div></div>
+        <div class="rub-c"><div class="rub-i"><div class="barre-det" id="barreDet">
+            <button class="sm clair" id="dSel" type="button">Sélectionner</button>
+            <div class="barre-sel" id="barreSel" hidden>
+              <button class="sm clair" id="dTout" type="button">Tout sélectionner</button>
+              <button class="sm clair" id="dPas" type="button" disabled>Ce n'est pas un trou</button>
+              <button class="sm corbeille" id="dCorb" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="dCorbTxt">Corbeille</span></button>
+            </div>
+          </div><div class="liste-det" id="listeDet"><p class="mini">Aucune détection pour le moment.</p></div></div></div>
       </section>
       <section class="rub" data-r="carte">
         <button class="rub-t" type="button" data-tip="Carte"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9.5" r="2.4" fill="currentColor"/></svg><span>Carte</span><b class="fl"></b></button>
@@ -99,6 +106,7 @@
           <label class="coche"><input id="cVib" type="checkbox" checked><span>Vibration</span></label>
           <label class="coche"><input id="cChoc" type="checkbox"><span>Noter aussi les chocs sans image</span></label>
           <label class="coche"><input id="cZone" type="checkbox"><span>Afficher la zone d'analyse</span></label>
+          <label class="coche"><input id="cEssai" type="checkbox"><span>Mode essai : scanner à l'arrêt ou sans GPS, sans contrôle « route » (des faux trous sont possibles hors route)</span></label>
           <button class="sm clair" id="sCam" type="button">Changer de caméra</button>
           <button class="sm or" id="sInstaller" type="button" hidden>Installer l'application</button>
         </div></div>

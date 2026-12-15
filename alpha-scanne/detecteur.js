@@ -6,7 +6,8 @@
   'use strict';
   function creer(opt) {
     opt = opt || {}; var W = opt.W || 256, H = opt.H || 192, N = W * H;
-    var P = { sens: 0.55, hc: 1.2, hor: 0.40, minHits: 3, immobile: false };
+    var P = { sens: 0.55, hc: 1.2, hor: 0.40, minHits: 3, immobile: false, route: true };
+    var routeRatio = 1, routeSerie = 0;
     var gray = new Float32Array(N), gm = new Float32Array(N), ii = new Float64Array((W + 1) * (H + 1)), ii2 = new Float64Array((W + 1) * (H + 1));
     var mask = new Uint8Array(N), mask2 = new Uint8Array(N), lab = new Int32Array(N), pile = new Int32Array(N), roi = new Uint8Array(N);
     var pistes = [], idSuivant = 1, imageNo = 0, deja = [];
@@ -20,6 +21,18 @@
       var y0 = Math.round(H * (P.hor + 0.03)), y1 = H - 3, cx = W / 2, hist = new Uint16Array(256), nroi = 0; roi.fill(0);
       for (y = y0; y < y1; y++) { var hw = W * (0.2 + 0.8 * (y - y0) / (y1 - y0)) / 2, xa = Math.max(3, Math.round(cx - hw)), xb = Math.min(W - 4, Math.round(cx + hw)); for (x = xa; x < xb; x++) { roi[y * W + x] = 1; hist[gray[y * W + x] | 0]++; nroi++; } }
       var acc = 0, med = 100; for (i = 0; i < 256; i++) { acc += hist[i]; if (acc >= nroi / 2) { med = i; break; } }
+      /* La zone ressemble-t-elle à une chaussée ? gris/noir d'asphalte, ou teinte chaude (latérite, sable). Draps, habits, moquette, murs : non. */
+      var rn = 0, rbad = 0, rwarm = 0, rneu = 0, rfort = 0;
+      for (y = y0; y < y1; y += 2) for (x = 3; x < W - 3; x += 2) {
+        var pr = y * W + x; if (!roi[pr]) continue; rn++; var lr = gray[pr], R0 = d[pr * 4], G0 = d[pr * 4 + 1], B0 = d[pr * 4 + 2], mx = Math.max(R0, G0, B0), mn = Math.min(R0, G0, B0), ch = mx - mn;
+        if (Math.abs(lr - med) > 42) rfort++;
+        if (lr > 188 || lr < 18) { rbad++; continue; }
+        if (ch < 28) { rneu++; continue; }
+        var hu = mx === R0 ? ((G0 - B0) / ch) * 60 : mx === G0 ? (2 + (B0 - R0) / ch) * 60 : (4 + (R0 - G0) / ch) * 60; if (hu < 0) hu += 360;
+        if (hu <= 70 || hu >= 345) rwarm++;
+      }
+      routeRatio = rn ? (rneu + rwarm) / rn : 0; var fort = rn ? rfort / rn : 0;
+      if (P.route) { if (routeRatio < 0.62 || fort > 0.2) routeSerie = 0; else routeSerie++; if (routeSerie < 8) { pistes = []; deja = []; return { boites: [], events: [], brut: [], route: false, routeRatio: routeRatio }; } }
       var thrA = 11 + (1 - P.sens) * 22, thrG = 9 + (1 - P.sens) * 16; mask.fill(0);
       for (y = y0; y < y1; y++) for (x = 3; x < W - 3; x++) {
         var p = y * W + x; if (!roi[p]) continue; var g2 = gray[p], dg = med - g2; if (dg < thrG) continue;
@@ -42,8 +55,10 @@
         var sc = 0.36 * cN + 0.30 * eN + 0.19 * fN + 0.15 * sN, sMin = 0.40 - (P.sens - 0.5) * 0.3; if (sc < sMin) continue;
         det.push({ x: mnx / W, y: mny / H, w: bw / W, h: bh / H, cx: (mnx + mxx) / 2 / W, cy: (mny + mxy) / 2 / H, score: sc, aire: n2, contr: Math.min(1, contr / 60), edge: edge, fill: fill, asp: asp });
       }
+      /* trop de taches sombres en même temps : c'est un décor chargé (tissu, motifs), pas une chaussée */
+      if (P.route && det.length > 6) { pistes = []; deja = []; return { boites: [], events: [], brut: [], route: false, routeRatio: routeRatio, encombre: true }; }
       det.sort(function (a, b) { return b.score - a.score; }); if (det.length > 8) det.length = 8;
-      return suivre(det, tms);
+      var out = suivre(det, tms); out.route = true; out.routeRatio = routeRatio; return out;
     }
     function suivre(det, tms) {
       var ev = [], k, j; pistes.forEach(function (p) { p.vu = false; });
@@ -70,7 +85,7 @@
       var dist = P.hc * f / db, lat = (b.cx - 0.5) * W * P.hc / db; return { larg: Math.round(larg * 100), long: Math.round(Math.max(lon, 0.05) * 100), diam: Math.round((larg + Math.max(lon, 0.05)) / 2 * 100), dist: Math.round(dist * 10) / 10, lat: Math.round(lat * 100) / 100 };
     }
     function gravite(diamCm) { return diamCm >= 70 ? 'Dangereux' : diamCm >= 40 ? 'Grand' : diamCm >= 20 ? 'Moyen' : 'Petit'; }
-    function reinit() { pistes = []; deja = []; }
+    function reinit() { pistes = []; deja = []; routeSerie = 0; }
     return { analyser: analyser, regler: regler, reinit: reinit, gravite: gravite, W: W, H: H, params: P };
   }
   window.AlphaDetect = { creer: creer };

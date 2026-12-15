@@ -6,7 +6,7 @@
   var E = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var pad = function (n, l) { n = String(n); while (n.length < (l || 2)) n = '0' + n; return n; };
   var reduit = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var ST = { mode: 'camera', actif: false, pause: false, trajet: null, trous: [], trajets: [], gps: null, face: 'environment', etiq: {}, recents: [], dernierChoc: 0, trace: [], images: 0, reg: { sens: 55, hc: 120, hor: 40, son: true, vib: true, choc: false, zone: false } };
+  var ST = { mode: 'camera', actif: false, pause: false, trajet: null, trous: [], trajets: [], gps: null, face: 'environment', etiq: {}, recents: [], dernierChoc: 0, trace: [], images: 0, reg: { sens: 55, hc: 120, hor: 40, son: true, vib: true, choc: false, zone: false, essai: false } };
   var det = null, boites = [], tAnalyse = null, tDemo = null, flux = null, sim = null, simCv = null, simT0 = 0, watch = null, tGps = null, tUI = null, verrou = null, toastT = null, aud = null, dejaChoc = {};
   var NOMS_DEMO = [['Avenue Exemple', 'Quartier Exemple A', 'Ville Exemple'], ['Boulevard Exemple', 'Quartier Exemple B', 'Ville Exemple'], ['Rue Exemple 12', 'Quartier Exemple A', 'Ville Exemple'], ['Avenue Exemple Nord', 'Quartier Exemple C', 'Ville Exemple']];
 
@@ -31,8 +31,12 @@
   function initLucioles() { var c = $('#lucioles'); luX = c.getContext('2d'); function taille() { c.width = innerWidth * (devicePixelRatio || 1); c.height = innerHeight * (devicePixelRatio || 1); } taille(); window.addEventListener('resize', taille); for (var i = 0; i < 46; i++) lucioles.push({ x: Math.random(), y: 0.15 + Math.random() * 0.8, r: 1 + Math.random() * 2.2, v: 0.0004 + Math.random() * 0.0012, p: Math.random() * 6.3, dx: (Math.random() - 0.5) * 0.0004 }); boucleLucioles(); }
   function boucleLucioles() { if (document.body.getAttribute('data-etat') !== 'lampe') { rafLu = 0; return; } var c = $('#lucioles'), x = luX, w = c.width, h = c.height, on = $('#lampe').classList.contains('allume'); x.clearRect(0, 0, w, h); lucioles.forEach(function (l) { l.p += l.v * 16; l.y -= 0.0001 + Math.sin(l.p) * 0.00006; l.x += l.dx + Math.cos(l.p) * 0.00015; if (l.y < 0.05) l.y = 0.95; var a = (0.25 + 0.75 * Math.abs(Math.sin(l.p * 4))) * (on ? 1 : 0.25); x.beginPath(); x.arc(l.x * w, l.y * h, l.r * (devicePixelRatio || 1) * 1.4, 0, 6.3); x.fillStyle = 'rgba(246,210,74,' + a.toFixed(2) + ')'; x.shadowColor = '#f0b40c'; x.shadowBlur = 12; x.fill(); }); x.shadowBlur = 0; rafLu = requestAnimationFrame(boucleLucioles); }
   function allumer() { var l = $('#lampe'); if (!l.classList.contains('allume')) { l.classList.add('allume'); $('#astuce').textContent = 'Le scan est prêt. Fixez le téléphone sur le tableau de bord, caméra vers la route.'; bip(520, 0.08, 0.3); setTimeout(function () { bip(780, 0.1, 0.3); }, 90); } }
-  $('#cordon').addEventListener('click', function () { allumer(); });
-  setTimeout(allumer, 3600);
+  /* la lampe s'efface doucement (20 s allumée, puis 40 s de fondu) : le haut de la page est libre */
+  var EFFACE_ATTENTE = 20000, EFFACE_DUREE = 40000, tEff = 0;
+  function programmerEffacement() { clearTimeout(tEff); var lp = $('#lampe').querySelector('.lampe'); if (!lp) return; lp.style.transition = ''; lp.style.visibility = ''; lp.classList.remove('efface'); tEff = setTimeout(function () { lp.style.transition = 'opacity ' + EFFACE_DUREE + 'ms linear'; lp.classList.add('efface'); setTimeout(function () { lp.style.visibility = 'hidden'; }, EFFACE_DUREE + 200); }, EFFACE_ATTENTE); }
+  window.__effacerLampe = function (attente, duree) { EFFACE_ATTENTE = attente; EFFACE_DUREE = duree; programmerEffacement(); };
+  $('#cordon').addEventListener('click', function () { allumer(); programmerEffacement(); });
+  setTimeout(function () { allumer(); programmerEffacement(); }, 3600);
 
   /* ---------------- compteur (odomètre) ---------------- */
   function valides() { return ST.trous.filter(function (t) { return !t.rejete; }); }
@@ -91,8 +95,10 @@
     return { type: type, forme: forme, position: pos };
   }
   function profondeur(contr, chocMax) { if (chocMax >= 9) return 'Profonde'; if (chocMax >= 5.5) return 'Moyenne'; if (chocMax > 0) return 'Faible'; return contr > 0.8 ? 'Profonde (à confirmer)' : contr > 0.55 ? 'Moyenne (à confirmer)' : 'Faible (à confirmer)'; }
+  /* numéros jamais réutilisés, même si on supprime les derniers trous */
+  function prochainId() { var m = ST.trous.reduce(function (a, t) { return Math.max(a, t.id); }, 0), d = 0; try { d = +localStorage.getItem('alpha.dernierId') || 0; } catch (e) { } var n = Math.max(m, d) + 1; try { localStorage.setItem('alpha.dernierId', String(n)); } catch (e) { } return n; }
   function nouveauTrou(ev, source) {
-    var g = ST.gps, m = ev && ev.mesure ? ev.mesure : { larg: 0, long: 0, diam: 0 }, id = ST.trous.reduce(function (a, t) { return Math.max(a, t.id); }, 0) + 1;
+    var g = ST.gps, m = ev && ev.mesure ? ev.mesure : { larg: 0, long: 0, diam: 0 }, id = prochainId();
     var r = { id: id, ts: Date.now(), trajet: ST.trajet ? ST.trajet.id : 0, lat: g ? g.lat : null, lon: g ? g.lon : null, prec: g ? g.prec : null, vit: g ? Math.round(g.vit) : null, rue: '', quartier: '', ville: '', larg: m.larg, long: m.long, diam: m.diam, grav: m.diam ? det.gravite(m.diam) : 'À évaluer', score: ev ? Math.round(ev.score * 100) : 0, source: source || 'Caméra', choc: false, thumb: vignette(ev ? ev.box : null), note: '', geo: false, demo: ST.mode === 'demo', chocMax: 0, contraste: ev && ev.feat ? +(ev.feat.contr || 0).toFixed(2) : 0, distCam: m.dist || 0, vues: ev ? ev.hits || 0 : 0, cap: g && g.cap != null ? Math.round(g.cap) : null, lateral: m.lat || 0 };
     var cl = classer(ev ? ev.feat : null, m); r.type = ev ? cl.type : 'Marqué à la main / choc'; r.forme = ev ? cl.forme : ''; r.position = ev ? cl.position : ''; r.profondeur = ev ? profondeur(r.contraste, 0) : '';
     var prev = ST.trous.length ? ST.trous[ST.trous.length - 1] : null; if (ev && prev && r.ts - prev.ts < 2200 && prev.trajet === r.trajet && !prev.rejete) { r.type = 'Nid-de-poule (groupe)'; prev.type = 'Nid-de-poule (groupe)'; mettre('trous', prev); }
@@ -112,7 +118,7 @@
 
   /* ---------------- caméra / démonstration ---------------- */
   function creerDetecteur() { var v = $('#video'), vw = v.videoWidth || 640, vh = v.videoHeight || 480, W = 256, H = Math.max(120, Math.round(W * vh / vw)); det = AlphaDetect.creer({ W: W, H: H }); appliquerReg(); }
-  function appliquerReg() { if (!det) return; det.regler({ sens: ST.reg.sens / 100, hc: ST.reg.hc / 100, hor: ST.reg.hor / 100 }); }
+  function appliquerReg() { if (!det) return; det.regler({ sens: ST.reg.sens / 100, hc: ST.reg.hc / 100, hor: ST.reg.hor / 100, route: !(ST.reg.essai && ST.mode === 'camera') }); }
   function demarrerSource() {
     var v = $('#video'); if (ST.mode === 'demo') {
       simCv = document.createElement('canvas'); simCv.width = 640; simCv.height = 480; sim = AlphaSimu.creer(simCv, { vitesse: 9 }); simT0 = performance.now(); var s = simCv.captureStream ? simCv.captureStream(30) : null; $('#bandeauDemo').hidden = false;
@@ -127,9 +133,9 @@
   function boucleAnalyse() {
     clearInterval(tAnalyse); var pc = document.createElement('canvas'), px = null;
     tAnalyse = setInterval(function () {
-      var v = $('#video'); if (!ST.actif || ST.pause || !v.videoWidth) return; if (ST.mode === 'camera' && ST.gps && ST.gps.vit != null && ST.gps.vit < 2 && Date.now() - ST.gps.ts < 4000) { $('#etatSous').textContent = 'Véhicule à l\'arrêt : scan suspendu'; return; } if (!det || Math.abs(det.H / det.W - v.videoHeight / v.videoWidth) > 0.08) creerDetecteur();
+      var v = $('#video'); if (!ST.actif || ST.pause || !v.videoWidth) return; if (ST.mode === 'camera' && !ST.reg.essai) { var fr = ST.gps && Date.now() - ST.gps.ts < 8000; if (!fr) { $('#etatSous').textContent = 'En attente du GPS : le scan démarre dès que le véhicule roule'; boites = []; return; } if (ST.gps.vit < 2) { $('#etatSous').textContent = 'Véhicule à l\'arrêt : scan suspendu'; boites = []; return; } } if (!det || Math.abs(det.H / det.W - v.videoHeight / v.videoWidth) > 0.08) creerDetecteur();
       if (pc.width !== det.W || pc.height !== det.H) { pc.width = det.W; pc.height = det.H; px = pc.getContext('2d', { willReadFrequently: true }); }
-      px.drawImage(v, 0, 0, det.W, det.H); ST.images++; if (ST.trajet) { ST.trajet.images = (ST.trajet.images || 0) + 1; if (ST.trajet.images % 25 === 0) mettre('trajets', ST.trajet); } var res = det.analyser(px.getImageData(0, 0, det.W, det.H).data, performance.now()); boites = res.boites; res.events.forEach(function (e) { nouveauTrou(e, 'Caméra'); flashFx(e); });
+      px.drawImage(v, 0, 0, det.W, det.H); ST.images++; if (ST.trajet) { ST.trajet.images = (ST.trajet.images || 0) + 1; if (ST.trajet.images % 25 === 0) mettre('trajets', ST.trajet); } var res = det.analyser(px.getImageData(0, 0, det.W, det.H).data, performance.now()); boites = res.boites; if (res.route === false && ST.mode === 'camera') { var rt = $('#etatSous'); if (rt) rt.textContent = 'Route non reconnue : visez la chaussée'; } res.events.forEach(function (e) { nouveauTrou(e, 'Caméra'); flashFx(e); });
     }, 100);
   }
   /* ---------------- dessin par-dessus la vidéo ---------------- */
@@ -167,12 +173,21 @@
   }
   /* ---------------- listes, détail, carte ---------------- */
   function libLoc(r) { var p = [r.rue, r.quartier].filter(Boolean).join(' · '); return p || (r.lat != null ? (r.geo ? 'Position enregistrée' : 'Localisation en cours…') : 'Sans position GPS'); }
+  var selection = null;
   function majListes() {
-    var l = $('#listeDet'), a = valides().slice().sort(function (x, y) { return y.id - x.id; }).slice(0, 60);
-    l.innerHTML = a.length ? a.map(function (r) { return '<button class="det" data-id="' + r.id + '" type="button">' + (r.thumb ? '<img alt="" src="' + r.thumb + '">' : '<img alt="">') + '<div><b><span class="num">N° ' + r.id + '</span> <span class="grav g-' + E(r.grav) + '">' + E(r.grav) + '</span></b><span>' + E(libLoc(r)) + '</span><span>' + (r.diam ? '≈ ' + r.diam + ' cm · ' : '') + E(r.source) + '</span></div></button>'; }).join('') : '<p class="mini">Aucune détection pour le moment.</p>';
+    var l = $('#listeDet'), a = valides().slice().sort(function (x, y) { return y.id - x.id; }).slice(0, 300);
+    l.innerHTML = a.length ? a.map(function (r) { return '<button class="det' + (selection && selection[r.id] ? ' sel-on' : '') + '" data-id="' + r.id + '" type="button">' + (selection ? '<span class="case">' + (selection[r.id] ? '✓' : '') + '</span>' : '') + (r.thumb ? '<img alt="" src="' + r.thumb + '">' : '<img alt="">') + '<div><b><span class="num">N° ' + r.id + '</span> <span class="grav g-' + E(r.grav) + '">' + E(r.grav) + '</span></b><span>' + E(libLoc(r)) + '</span><span>' + (r.diam ? '≈ ' + r.diam + ' cm · ' : '') + E(r.source) + '</span></div></button>'; }).join('') : '<p class="mini">Aucune détection pour le moment.</p>';
     $('#bgDet').textContent = valides().length; if ($('.rub[data-r="carte"]').classList.contains('ouverte')) dessinerCarte();
   }
-  $('#listeDet').addEventListener('click', function (e) { var b = e.target.closest('.det'); if (b) ouvrirDetail(+b.getAttribute('data-id')); });
+  function nbSel() { var n = 0; if (selection) for (var k in selection) if (selection[k]) n++; return n; }
+  function majBarreSel() { var n = nbSel(); $('#barreSel').hidden = !selection; $('#dSel').textContent = selection ? 'Terminer la sélection' : 'Sélectionner'; $('#dCorb').disabled = !n; $('#dPas').disabled = !n; $('#dCorbTxt').textContent = n ? 'Corbeille (' + n + ')' : 'Corbeille'; $('#dTout').textContent = n && n === valides().length ? 'Tout désélectionner' : 'Tout sélectionner'; }
+  $('#dSel').addEventListener('click', function () { selection = selection ? null : {}; majListes(); majBarreSel(); });
+  $('#dTout').addEventListener('click', function () { if (!selection) return; var tout = nbSel() === valides().length; selection = {}; if (!tout) valides().forEach(function (t) { selection[t.id] = true; }); majListes(); majBarreSel(); });
+  function idsSel() { var a = []; for (var k in selection) if (selection[k]) a.push(+k); return a; }
+  function recompterTrajet() { if (ST.trajet) { ST.trajet.nb = ST.trous.filter(function (t) { return t.trajet === ST.trajet.id && !t.rejete; }).length; mettre('trajets', ST.trajet); } }
+  $('#dCorb').addEventListener('click', function () { var ids = idsSel(); if (!ids.length) return; if (!confirm('Mettre à la corbeille (supprimer pour de bon) ' + ids.length + ' trou' + (ids.length > 1 ? 's' : '') + ' ?')) return; ST.trous = ST.trous.filter(function (t) { return ids.indexOf(t.id) < 0; }); ids.forEach(function (i) { suppr('trous', i); }); selection = {}; recompterTrajet(); majOdo(valides().length); majListes(); majBarreSel(); majUI(); toast(ids.length + ' supprimé' + (ids.length > 1 ? 's' : '')); });
+  $('#dPas').addEventListener('click', function () { var ids = idsSel(); if (!ids.length) return; ST.trous.forEach(function (t) { if (ids.indexOf(t.id) >= 0) { t.rejete = true; mettre('trous', t); } }); selection = {}; recompterTrajet(); majOdo(valides().length); majListes(); majBarreSel(); majUI(); toast(ids.length + ' marqué' + (ids.length > 1 ? 's' : '') + ' « pas un trou » : retiré' + (ids.length > 1 ? 's' : '') + ' du compte et du fichier'); });
+  $('#listeDet').addEventListener('click', function (e) { var b = e.target.closest('.det'); if (!b) return; var id = +b.getAttribute('data-id'); if (selection) { selection[id] = !selection[id]; majListes(); majBarreSel(); return; } ouvrirDetail(id); });
   function ouvrirDetail(id) {
     var r = ST.trous.filter(function (t) { return t.id === id; })[0]; if (!r) return; var d = new Date(r.ts);
     $('#detailC').innerHTML = '<h3>Trou n° ' + r.id + ' <span class="grav g-' + E(r.grav) + '">' + E(r.grav) + '</span></h3>' + (r.thumb ? '<img class="gde" alt="" src="' + r.thumb + '">' : '') + '<dl><dt>Date</dt><dd>' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '</dd><dt>Rue</dt><dd>' + E(r.rue || '—') + '</dd><dt>Quartier</dt><dd>' + E(r.quartier || '—') + '</dd><dt>Ville</dt><dd>' + E(r.ville || '—') + '</dd><dt>GPS</dt><dd>' + (r.lat != null ? r.lat.toFixed(5) + ', ' + r.lon.toFixed(5) + ' (± ' + r.prec + ' m)' : '—') + '</dd><dt>Taille</dt><dd>' + (r.diam ? '≈ ' + r.larg + ' × ' + r.long + ' cm (diamètre ≈ ' + r.diam + ' cm)' : 'à évaluer') + '</dd><dt>Type</dt><dd>' + E(r.type || '—') + (r.forme ? ' · forme ' + E(r.forme) : '') + '</dd><dt>Position</dt><dd>' + E(r.position || '—') + (r.lateral ? ' (' + Math.round(r.lateral * 100) + ' cm de l\'axe)' : '') + '</dd><dt>Profondeur</dt><dd>' + E(r.profondeur || '—') + (r.chocMax ? ' · choc ' + r.chocMax + ' m/s²' : '') + ' <small>(indicatif)</small></dd><dt>Vu sur</dt><dd>' + (r.vues || 0) + ' images · à ' + (r.distCam || '—') + ' m de la caméra</dd><dt>Source</dt><dd>' + E(r.source) + (r.score ? ' · confiance ' + r.score + ' %' : '') + '</dd></dl>' + (r.lat != null ? '<button class="sm clair" id="dMaps" type="button">Voir sur la carte (OpenStreetMap)</button>' : '') + '<textarea id="dNote" placeholder="Observation (facultatif)">' + E(r.note || '') + '</textarea><div class="rang"><button class="sm" id="dEnr" type="button">Enregistrer la note</button><button class="sm clair" id="dRej" type="button">Ce n\'est pas un trou</button><button class="sm clair" id="dSup" type="button">Supprimer</button></div>';
@@ -209,11 +224,11 @@
   $('#sNouveau').addEventListener('click', function () { if (ST.trajet) terminerTrajet(); nouveauTrajet(); ST.pause = false; det && det.reinit(); majPause(); toast('Nouveau trajet démarré'); });
   $('#bMarquer').addEventListener('click', function () { audio(); if (!ST.actif) return; if (!ST.trajet) nouveauTrajet(); var r = nouveauTrou(null, 'Manuel'); toast('Trou n° ' + r.id + ' marqué à la main'); });
   var rSens = $('#rSens'), rHc = $('#rHc'), rHor = $('#rHor');
-  function lierReg() { rSens.value = ST.reg.sens; rHc.value = ST.reg.hc; rHor.value = ST.reg.hor; $('#cSon').checked = ST.reg.son; $('#cVib').checked = ST.reg.vib; $('#cChoc').checked = ST.reg.choc; $('#cZone').checked = ST.reg.zone; $('#oSens').textContent = ST.reg.sens + ' %'; $('#oHc').textContent = (ST.reg.hc / 100).toFixed(2).replace('.', ',') + ' m'; $('#oHor').textContent = ST.reg.hor + ' %'; }
+  function lierReg() { rSens.value = ST.reg.sens; rHc.value = ST.reg.hc; rHor.value = ST.reg.hor; $('#cSon').checked = ST.reg.son; $('#cVib').checked = ST.reg.vib; $('#cChoc').checked = ST.reg.choc; $('#cZone').checked = ST.reg.zone; $('#cEssai').checked = !!ST.reg.essai; $('#oSens').textContent = ST.reg.sens + ' %'; $('#oHc').textContent = (ST.reg.hc / 100).toFixed(2).replace('.', ',') + ' m'; $('#oHor').textContent = ST.reg.hor + ' %'; }
   [[rSens, 'sens'], [rHc, 'hc'], [rHor, 'hor']].forEach(function (a) { a[0].addEventListener('input', function () { ST.reg[a[1]] = +a[0].value; lierReg(); appliquerReg(); sauverReg(); }); });
-  [['#cSon', 'son'], ['#cVib', 'vib'], ['#cChoc', 'choc'], ['#cZone', 'zone']].forEach(function (a) { $(a[0]).addEventListener('change', function () { ST.reg[a[1]] = $(a[0]).checked; sauverReg(); }); });
+  [['#cSon', 'son'], ['#cVib', 'vib'], ['#cChoc', 'choc'], ['#cZone', 'zone'], ['#cEssai', 'essai']].forEach(function (a) { $(a[0]).addEventListener('change', function () { ST.reg[a[1]] = $(a[0]).checked; sauverReg(); appliquerReg(); }); });
   $('#sCam').addEventListener('click', function () { if (ST.mode === 'demo') { toast('Caméra non utilisée en démonstration'); return; } ST.face = ST.face === 'environment' ? 'user' : 'environment'; arreterSource(); demarrerSource().catch(function (e) { toast(e.message); }); });
-  $('#sVider').addEventListener('click', function () { if (!confirm('Supprimer TOUS les trous et trajets enregistrés sur cet appareil ?')) return; ST.trous = []; ST.trajets = []; ST.trajet = null; ST.trace = []; viderBase().then(function () { majOdo(0); majListes(); majUI(); toast('Données supprimées'); }); });
+  $('#sVider').addEventListener('click', function () { if (!confirm('Supprimer TOUS les trous et trajets enregistrés sur cet appareil ?')) return; ST.trous = []; ST.trajets = []; ST.trajet = null; ST.trace = []; try { localStorage.removeItem('alpha.dernierId'); } catch (e) { } viderBase().then(function () { majOdo(0); majListes(); majUI(); toast('Données supprimées'); }); });
   $('#sExcel').addEventListener('click', function () {
     if (!valides().length) { toast('Aucun trou enregistré pour le moment'); return; } audio();
     occupe('Préparation du fichier Excel…', function () { return window.AlphaExcel ? window.AlphaExcel.telecharger({ trous: valides(), trajets: ST.trajets }) : chargerExcel().then(function () { return window.AlphaExcel.telecharger({ trous: valides(), trajets: ST.trajets }); }); }).then(function (nom) { toast('Fichier téléchargé : ' + nom); }).catch(function (e) { toast('Fichier non généré : ' + (e && e.message ? e.message : 'erreur')); });

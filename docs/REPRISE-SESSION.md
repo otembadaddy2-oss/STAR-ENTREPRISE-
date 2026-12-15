@@ -252,3 +252,5 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - **Kit `assets/star-motion/`** (lampe, verre, compteurs, inclinaison 3D…) utilisé par STAR ACCUEIL et ALPHA SCANNE.
 - **Consigne de Carry (15/12)** : NE PAS changer le design, les couleurs ni les photos du site officiel STAR ENTREPRISE, de KOMYO ni des autres sites ; s'inspirer seulement des animations envoyées, en restant dans la vision d'origine. Les pages `apercus-animations/` (recréations d'essai) sont gardées dans le dépôt mais NON publiées (404 dans `_redirects`) ; le site officiel et KOMYO réels n'ont pas été modifiés.
 - Déploiement : un seul, avec `[publier]` dans le titre du commit de fusion (garde `netlify.toml`).
+
+- **Consigne de Carry (15/12)** : Pili-Pili Events est mis de côté : ne rien modifier ni publier dessus tant qu'il ne le redemande pas.

@@ -1,0 +1,37 @@
+/* STAR ENTREPRISE — couche « waouh » additive. Mêmes couleurs que le site (violet, cyan, or) : aucun changement de design, de photo ni de texte.
+   Ajoute : lumière qui suit le doigt/la souris sur les cartes, rail de navigation en verre à droite avec sous-menus. */
+.wow-card{position:relative;isolation:isolate}
+.wow-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:0;transition:opacity .35s;
+  background:radial-gradient(360px circle at var(--wx,50%) var(--wy,50%),rgba(139,107,255,.20),rgba(47,224,224,.10) 40%,transparent 65%)}
+.wow-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:0;transition:opacity .35s;padding:1px;
+  background:radial-gradient(260px circle at var(--wx,50%) var(--wy,50%),rgba(232,195,104,.85),rgba(47,224,224,.45) 45%,transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.wow-card:hover::after,.wow-card:hover::before,.wow-card.wow-on::after,.wow-card.wow-on::before{opacity:1}
+/* rail en verre */
+.wow-rail{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:60;width:54px;padding:8px;border-radius:30px;display:flex;flex-direction:column;gap:4px;
+  background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 20px 60px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.18);
+  transition:width .45s cubic-bezier(.2,.8,.2,1),border-radius .45s;overflow:hidden;font-family:var(--ff-body,Inter,sans-serif)}
+.wow-rail.ouvert{width:min(250px,76vw);border-radius:26px}
+.wow-rail button,.wow-rail a{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:40px;padding:0 11px;border-radius:20px;color:var(--text-dim,#aab0d4);cursor:pointer;white-space:nowrap;font-size:14px;font-weight:600;transition:background .25s,color .25s}
+.wow-rail button:hover,.wow-rail a:hover,.wow-rail .actif{background:rgba(139,107,255,.18);color:#fff}
+.wow-rail .actif .wow-ico{color:var(--gold,#e8c368)}
+.wow-rail :focus-visible{outline:2px solid var(--cyan,#2fe0e0);outline-offset:1px}
+.wow-ico{flex:none;width:20px;height:20px;display:grid;place-items:center;font-size:16px;line-height:1}
+.wow-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wow-lib{opacity:0;transition:opacity .25s .05s;flex:1}.wow-rail.ouvert .wow-lib{opacity:1}
+.wow-poignee{justify-content:center;margin-bottom:2px;border-bottom:1px solid rgba(255,255,255,.10);border-radius:20px 20px 8px 8px!important}
+.wow-poignee .wow-ico{transition:transform .45s}.wow-rail.ouvert .wow-poignee .wow-ico{transform:rotate(180deg)}
+.wow-chev{margin-left:auto;transition:transform .3s;font-size:11px;opacity:.7}.wow-g.ouvert .wow-chev{transform:rotate(90deg)}
+.wow-sous{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}.wow-g.ouvert .wow-sous{grid-template-rows:1fr}
+.wow-sous>div{overflow:hidden;display:flex;flex-direction:column;gap:2px;padding-left:20px}
+.wow-sous a{min-height:34px;font-weight:500;font-size:13px}
+.wow-rail:not(.ouvert) .wow-sous{display:none}
+@media (max-width:640px){
+  .wow-rail{right:10px;top:auto;bottom:96px;transform:none;width:46px;height:46px;padding:5px;border-radius:23px}
+  .wow-rail>:not(.wow-poignee){display:none}
+  .wow-rail.ouvert{width:min(236px,78vw);height:auto;padding:8px;border-radius:24px}
+  .wow-rail.ouvert>*{display:flex}.wow-rail.ouvert>.wow-g{display:block}
+  .wow-rail .wow-poignee{margin:0;border:0}.wow-rail.ouvert .wow-poignee{margin-bottom:2px;border-bottom:1px solid rgba(255,255,255,.10)}
+}
+@media (prefers-reduced-motion:reduce){.wow-rail,.wow-sous,.wow-card::after,.wow-card::before{transition:none}}
