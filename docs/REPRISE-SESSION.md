@@ -243,3 +243,12 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 ## 14/12 — Animations signature STAR (inspirées d'un reel « bouton Buy now animé » ; dessins/code originaux ; NON publié)
 - Guichet : « Appeler le suivant » → le ticket (numéro) s'envole vers la salle ; « Terminer et envoyer l'accusé » → bouton ✓ tracé + avion en papier qui s'envole (traînée or). Borne : ticket qui sort d'une fente, numéro qui défile. Respect de prefers-reduced-motion. Tests STAR ACCUEIL passent.
 - Idées suivantes (au choix de Carry) : transition d'appel sur l'écran de salle, logo étoile animé, compteur d'attente vivant, micro-animations d'équipe.
+
+## 15 décembre 2026 : ALPHA SCANNE, kit d'animations STAR MOTION, STAR ACCUEIL animé
+
+- **ALPHA SCANNE** (`alpha-scanne/`) : détecteur de nids-de-poule (caméra plein écran, suivi multi-trous, mesures, choc, GPS, rue/quartier via OpenStreetMap, Excel ExcelJS avec totaux/graphiques, menu en verre à droite). Installable (Android, iPhone, ordinateur), sans serveur, hébergeable chez Hostinger (`docs/alpha-scanne/GUIDE-INSTALLATION-ET-HOSTINGER.md`, paquet zip). **Exception demandée par Carry : la sélection/le scan est en VERT** (seul endroit où le vert est permis, malgré la règle « pas de couleurs du drapeau »).
+- Honnêteté : v1 = vision classique, pas « niveau aéroport » ; un vrai modèle demande des images de routes réelles (phase 2). Profondeur indicative.
+- Dossier PDF : `tools/fabrique-dossier-alpha-scanne.js` (pied de page sur chaque page : logo officiel, « Créé par STAR ENTREPRISE », slogan, liens cliquables). Sortie : `docs/alpha-scanne/ALPHA-SCANNE-DOSSIER-COMPLET.pdf` (jamais public : `_redirects`).
+- **Kit `assets/star-motion/`** (lampe, verre, compteurs, inclinaison 3D…) utilisé par STAR ACCUEIL et ALPHA SCANNE.
+- **Consigne de Carry (15/12)** : NE PAS changer le design, les couleurs ni les photos du site officiel STAR ENTREPRISE, de KOMYO ni des autres sites ; s'inspirer seulement des animations envoyées, en restant dans la vision d'origine. Les pages `apercus-animations/` (recréations d'essai) sont gardées dans le dépôt mais NON publiées (404 dans `_redirects`) ; le site officiel et KOMYO réels n'ont pas été modifiés.
+- Déploiement : un seul, avec `[publier]` dans le titre du commit de fusion (garde `netlify.toml`).

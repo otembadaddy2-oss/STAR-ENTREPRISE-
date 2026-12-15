@@ -289,7 +289,9 @@
   function rendreDirection() {
     var j = duJour(), fin = j.filter(function (t) { return t.statut === 'fini'; }), att = j.filter(function (t) { return t.statut === 'attente'; });
     var attMoy = j.filter(function (t) { return t.appele; }).reduce(function (a, t, _, r) { return a + (t.appele - t.cree) / r.length; }, 0) / 60000;
+    var prevS = ($('#dStats').getAttribute('data-prev') || '').split('|');
     $('#dStats').innerHTML = [['Visites aujourd\'hui', j.length], ['En attente', att.length], ['Terminées', fin.length], ['Attente moyenne', (attMoy ? Math.round(attMoy) : 0) + ' min']].map(function (s) { return '<div class="stat"><b>' + E(s[1]) + '</b><span>' + E(s[0]) + '</span></div>'; }).join('');
+    (function () { var nv = []; $$('#dStats .stat b').forEach(function (b, i) { var t = b.textContent, m = /^(\d+)(.*)$/.exec(t); nv.push(t); if (!m || prevS[i] === t || !window.StarMotion) return; var de = parseInt(prevS[i], 10); b.setAttribute('data-sm-v', isNaN(de) ? 0 : de); StarMotion.compter(b, parseInt(m[1], 10), 700); if (m[2]) setTimeout(function () { b.textContent = t; }, 720); }); $('#dStats').setAttribute('data-prev', nv.join('|')); }());
     var max = 1, cpt = {}; j.forEach(function (t) { cpt[t.pref] = (cpt[t.pref] || 0) + 1; max = Math.max(max, cpt[t.pref]); });
     $('#dMotifs').innerHTML = site().motifs.map(function (m) { var n = cpt[m[0]] || 0; return '<div class="barre-m"><span>' + E(m[1]) + '</span><i style="width:' + Math.round(n / max * 100) + '%;min-width:' + (n ? 6 : 0) + 'px"></i><b>' + n + '</b></div>'; }).join('');
     $('#dTable').innerHTML = j.length ? j.slice().sort(function (a, b) { return b.cree - a.cree; }).slice(0, 12).map(function (t) { return '<div class="ligne-f"><span><b>' + E(t.code) + '</b></span><span>' + E(t.prenom || 'Visiteur') + ' · ' + E(motifDe(t.pref)) + '</span><span class="badge">' + E(t.statut === 'fini' ? STATUTS[t.resultat] || 'terminée' : t.statut === 'attente' ? 'en attente' : 'en cours') + '</span></div>'; }).join('') : '<p class="mini">Aucune visite pour le moment.</p>';
@@ -358,7 +360,7 @@
   }
   $$('#gStatut button[data-s]').forEach(function (b) { b.addEventListener('click', function () { var p = poste(S.guichet), s = b.getAttribute('data-s'); if (p.statut === s) return; p.statut = s; p.depuis = Date.now(); jr('est passé(e) : ' + STAT_P[s].toLowerCase()); sauver(); son.ok(); rafraichir(); }); });
   $('#gAide').addEventListener('click', function () { var p = poste(S.guichet); p.aide = !p.aide; jr(p.aide ? 'demande de l\'aide' : 'n\'a plus besoin d\'aide'); sauver(); son.ok(); rafraichir(); });
-  $('#profil').addEventListener('click', function () { $('#cProfil').value = Object.keys(PROFILS).filter(function (k) { return PROFILS[k] === session; })[0] || 'pdg'; $('#connexion').hidden = false; });
+  $('#profil').addEventListener('click', function () { var sc = $('#lampeConnexion'); sc.classList.remove('allume'); setTimeout(function () { sc.classList.add('allume'); }, 650); $('#cProfil').value = Object.keys(PROFILS).filter(function (k) { return PROFILS[k] === session; })[0] || 'pdg'; $('#connexion').hidden = false; });
   $('#cAnnuler').addEventListener('click', function () { $('#connexion').hidden = true; });
   $('#cOk').addEventListener('click', function () {
     var k = $('#cProfil').value; session = PROFILS[k]; try { sessionStorage.setItem('starAccueil.profil', k); } catch (e) { } $('#connexion').hidden = true;
@@ -431,6 +433,7 @@
   $('#marque').addEventListener('click', function () { var n = Date.now(); nClic = (n - tClic < 1500) ? nClic + 1 : 1; tClic = n; if (kiosque && nClic >= 5) { nClic = 0; sortirKiosque(); } });
   majInstall();
   try { var ls = localStorage.getItem('starAccueil.kiosque'); var q = location.search; if (/[?&]ecran=salle/.test(q)) entrerKiosque('salle'); else if (/[?&]kiosque=1/.test(q)) entrerKiosque('borne'); else if (ls && session.role !== 'agent') entrerKiosque(ls === 'salle' ? 'salle' : 'borne'); } catch (e) { }
+  if (window.StarMotion) { StarMotion.incliner('.motif,.poste,.stat,.tuile', 7); }
   window.addEventListener('beforeunload', arreterCamera);
   window.__starAccueil = { S: function () { return S; }, motifDe: motifDe, STATUTS: STATUTS, jour: jour, pad: pad, toast: toast, site: site, registre: registre, hhmm: hhmm, minutes: minutes, libG: libG, pieceGet: pieceGet, etat: function () { return S; }, son: son };
 }());

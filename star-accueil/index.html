@@ -10,6 +10,7 @@
 <link rel="icon" href="img/icone-192.png">
 <link rel="apple-touch-icon" href="img/icone-192.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../assets/star-motion/star-motion.css">
 </head>
 <body class="clair" data-etape="splash" data-vue="borne">
 <div class="decor" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></div>
@@ -20,7 +21,7 @@
   <button class="profil" id="bPleinEcran" type="button" aria-label="Plein écran" title="Plein écran">⛶</button>
   <button class="profil" id="profil" type="button" aria-label="Changer de profil"><i></i><span id="profilTxt">PDG</span></button>
   <nav class="onglets" id="onglets" aria-label="Écrans">
-    <button data-v="borne" class="on">Borne</button><button data-v="salle">Salle</button><button data-v="guichet">Guichet</button><button data-v="direction">Direction</button>
+    <button data-v="borne" class="on"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5h14v10H5zM9 19h6M12 15v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Borne</span></button><button data-v="salle"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Salle</span></button><button data-v="guichet"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 10h16v9H4zM7 10V6h10v4M9 14h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Guichet</span></button><button data-v="direction"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Direction</span></button>
   </nav>
 </header>
 
@@ -210,10 +211,11 @@
 </div>
 
 <div class="occupe" id="occupe" role="status" aria-live="polite" hidden><div class="chargeur" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p id="occupeMsg">Un instant…</p></div>
-<div class="modale" id="connexion" hidden><div class="modale-c" role="dialog" aria-label="Connexion"><h2>Connexion</h2><p class="mini">Démonstration : on choisit un profil. Dans la version connectée, chaque personne a son identifiant et son mot de passe personnels, créés par la direction. Ne tapez jamais un vrai mot de passe ici.</p><label>Profil<select id="cProfil"><option value="pdg">PDG</option><option value="dg">DG</option><option value="agent1">Agent d'accueil — guichet 1</option><option value="agent2">Agent d'accueil — guichet 2</option><option value="agent3">Agent d'accueil — guichet 3</option><option value="agent4">Agent d'accueil — guichet 4</option></select></label><div class="actions-g"><button class="gros or" id="cOk">Se connecter</button><button class="lien" id="cAnnuler">Annuler</button></div></div></div>
+<div class="modale" id="connexion" hidden><div class="sm-lampe-scene" id="lampeConnexion"><div class="sm-lampe" aria-hidden="true"><i class="fil"></i><i class="abat"></i><i class="bulbe"></i><i class="cordon"></i></div><div class="cone" aria-hidden="true"></div><div class="modale-c sm-carte-lampe" role="dialog" aria-label="Connexion"><h2>Connexion</h2><p class="mini">Démonstration : on choisit un profil. Dans la version connectée, chaque personne a son identifiant et son mot de passe personnels, créés par la direction. Ne tapez jamais un vrai mot de passe ici.</p><label>Profil<select id="cProfil"><option value="pdg">PDG</option><option value="dg">DG</option><option value="agent1">Agent d'accueil — guichet 1</option><option value="agent2">Agent d'accueil — guichet 2</option><option value="agent3">Agent d'accueil — guichet 3</option><option value="agent4">Agent d'accueil — guichet 4</option></select></label><div class="actions-g"><button class="gros or" id="cOk">Se connecter</button><button class="lien" id="cAnnuler">Annuler</button></div></div></div></div>
 <div class="modale" id="assist" hidden><div class="modale-c" role="dialog" aria-label="Assister un agent"><div id="assistC"></div><div class="actions-g"><button class="lien" id="aFermer">Fermer</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+<script src="../assets/star-motion/star-motion.js"></script>
 <script src="scanner.js"></script>
 <script src="app.js"></script>
 <script src="suivi.js"></script>

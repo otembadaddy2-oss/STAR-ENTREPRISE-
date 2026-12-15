@@ -367,3 +367,22 @@ button.fait .trait path{stroke-dasharray:28;stroke-dashoffset:28;animation:trace
 @keyframes sortie{0%{transform:translateY(-70%) scaleY(.2);opacity:.2;clip-path:inset(0 0 92% 0)}55%{transform:translateY(0) scaleY(1);opacity:1;clip-path:inset(0 0 0 0)}75%{transform:translateY(8px)}100%{transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){.vol,.ticket.imprime,button.fait .trait path{animation:none!important}.fente{display:none}}
 body.kiosque .fente{display:block}
+
+/* ===== ONGLETS : icônes ; sur ordinateur, menu en verre à gauche qui s'étire au survol (inspiré du kit STAR MOTION) ===== */
+.onglets button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.onglets button svg{flex:0 0 22px}
+@media (max-width:700px){.onglets button{flex-direction:column;gap:2px;font-size:12px;padding:8px 2px;min-height:54px}.onglets button svg{width:22px;height:22px}}
+@media (min-width:900px){
+  .barre{justify-content:flex-start;gap:16px}.barre .marque{margin-right:auto}
+  .onglets{position:fixed;left:12px;top:92px;bottom:auto;z-index:40;flex-direction:column;gap:6px;padding:10px 8px;width:68px;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(240,180,12,.12) 55%,rgba(177,98,28,.16));border:1px solid rgba(177,98,28,.28);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 18px 44px rgba(92,39,12,.2),inset 1px 1px 0 rgba(255,255,255,.6);transition:width .55s cubic-bezier(.2,.9,.3,1)}
+  .onglets:hover,.onglets:focus-within{width:210px}
+  .onglets button{justify-content:flex-start;padding:12px 14px;border-radius:14px;white-space:nowrap;position:relative;color:#5c270c}
+  .onglets button span{opacity:0;transform:translateX(-8px);transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.3,1)}
+  .onglets:hover button span,.onglets:focus-within button span{opacity:1;transform:none;transition-delay:.08s}
+  .onglets button.on{background:linear-gradient(90deg,#f6d24a,#f0b40c);color:#2b1206}
+  .vue{padding-left:100px}
+  body.kiosque .vue{padding-left:16px}
+}
+body.kiosque .onglets{display:none}
+#lampeConnexion{width:min(520px,100%)}#lampeConnexion .modale-c{width:100%}
+body:not(.clair) .onglets{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(240,180,12,.08))}
+.onglets button[hidden]{display:none!important}

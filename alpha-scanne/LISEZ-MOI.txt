@@ -1,0 +1,19 @@
+ALPHA SCANNE — relevé des nids-de-poule (STAR ENTREPRISE). Application gratuite, installable (téléphone Android, iPhone/iPad, ordinateur), sans compte, sans serveur.
+
+CE QU'ELLE FAIT
+- Caméra arrière : détection des nids-de-poule sur l'appareil (aucune image envoyée), plusieurs trous à la fois, suivi image par image, taille estimée, gravité (Petit < 20 cm, Moyen 20-40, Grand 40-70, Dangereux ≥ 70).
+- GPS : position, vitesse, distance du trajet ; rue / avenue / boulevard, quartier et ville via OpenStreetMap (connexion nécessaire pour les noms ; sinon rattrapage plus tard).
+- Capteurs de mouvement : un choc juste après la détection « confirme » le trou.
+- Enregistrement local (IndexedDB) : numéro, date, heure, position, taille, gravité, photo, note.
+- Excel : TROUS DÉTECTÉS (numérotés, filtres, TOTAUX qui suivent les filtres : nombre, diamètre moyen, surface totale), TABLEAU DE BORD (formules, images analysées, photos, surface, classements, graphiques), TRAJETS, LISEZ-MOI.
+- Mode démonstration (route simulée) pour tester sans rouler.
+
+LIMITES (à dire clairement)
+- La détection est une version 1 par vision par ordinateur classique : à calibrer sur route avec l'équipe (sensibilité, hauteur de la caméra, horizon). Plaques d'égout, ombres, flaques peuvent être signalées à tort ; « Ce n'est pas un trou » retire un faux positif du compte et du fichier. Un trou confirmé par un choc est plus sûr.
+- Aucune reconnaissance « de niveau aéroport » n'est possible sans un modèle entraîné sur de vraies images de routes : les photos des détections, les confirmations par choc et les rejets servent à constituer ce jeu d'entraînement (phase 2).
+- Les tailles sont des estimations (caméra à hauteur connue, sol plat).
+
+FICHIERS : index.html, style.css, app.js (interface, trajets, GPS, chocs, base locale), detecteur.js (moteur de vision), simulateur.js (route simulée), excel.js + lib/exceljs.min.js (ExcelJS, MIT), sw.js (installation, hors connexion), manifest.webmanifest, img/.
+HÉBERGEMENT : application 100 % statique (HTML/CSS/JS). Netlify ou Hostinger (public_html/alpha-scanne/), en HTTPS obligatoire (caméra et GPS). Voir docs/alpha-scanne/GUIDE-INSTALLATION-ET-HOSTINGER.md.
+TESTS : python3 -m http.server 8769 puis  node tools/test-alpha-scanne.cjs  et  node tools/test-alpha-detecteur.cjs.
+Le logo « STAR ENTREPRISE » du fichier Excel est le logo officiel (img/logo-star.png).

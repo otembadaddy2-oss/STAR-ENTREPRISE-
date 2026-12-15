@@ -81,3 +81,6 @@ http://komyo.starentreprise.com/   /starvibe/  301!
 /steel-pursuit-proto/*  /404.html  404!
 # Documents « Passeport Sûr » (PDF, vidéo) : remis à Carry directement, jamais publics.
 /docs/passeport-sur/*  /404.html  404!
+/docs/alpha-scanne/*  /404.html  404!
+/apercus-animations/*  /404.html  404!
+/apercus-animations  /404.html  404!
