@@ -373,6 +373,7 @@ globalThis.fetch = vraiFetch;
   ok(/énergie solaire \(STAR ÉNERGIE\), sur sa propre ligne/.test(S.CONSIGNE_CANAL) && /et bien plus encore/.test(S.CONSIGNE_CANAL), "présentation du groupe : énergie solaire sur sa propre ligne, « et bien plus encore »");
   ok(/COMBIEN de filiales[\s\S]*SEULEMENT leurs noms[\s\S]*LIBOKÉ Épargne Santé[\s\S]*STAR MBOTÉ/.test(S.CONSIGNE_CANAL), "nombre de filiales : « 21 » puis seulement les 21 noms");
   ok(/une seule fois dans la conversation/.test(S.CONSIGNE_CANAL), "salutation : une seule fois par conversation");
+  ok(/NOTRE STANDARD DE SERVICE CLIENT : L'EXCELLENCE/.test(S.CONSIGNE_CANAL) && /parmi les meilleurs au monde et, avant tout, en Afrique/.test(S.CONSIGNE_CANAL) && /TOUJOURS courtoise/.test(S.CONSIGNE_CANAL) && /Sept ou huit lignes au maximum/.test(S.CONSIGNE_CANAL), "standard de service client d'excellence, courtoisie constante, présentation en 8 lignes maximum");
   const tel = "attente-test-" + Date.now();
   await sql`INSERT INTO starvibe_sarah_contacts (tel_hash, tel_chiffre, nom, nb_messages, dernier_message) VALUES (${tel}, ${(await import("../netlify/functions/_entreprise.mts")).chiffrer("242040000000")}, 'Test', 1, now())`;
   const id = Number((((await sql`INSERT INTO starvibe_sarah_attente (tel_hash, produit) VALUES (${tel}, 'sac en cuir') RETURNING id`) as { id: number }[])[0]).id);
