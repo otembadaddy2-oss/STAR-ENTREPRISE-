@@ -17,3 +17,10 @@ FICHIERS : index.html, style.css, app.js (interface, trajets, GPS, chocs, base l
 HÉBERGEMENT : application 100 % statique (HTML/CSS/JS). Netlify ou Hostinger (public_html/alpha-scanne/), en HTTPS obligatoire (caméra et GPS). Voir docs/alpha-scanne/GUIDE-INSTALLATION-ET-HOSTINGER.md.
 TESTS : python3 -m http.server 8769 puis  node tools/test-alpha-scanne.cjs  et  node tools/test-alpha-detecteur.cjs.
 Le logo « STAR ENTREPRISE » du fichier Excel est le logo officiel (img/logo-star.png).
+
+
+Garde-fous (15/12/2026)
+- Le scan ne marque rien si le véhicule est à l'arrêt, si le GPS manque, ou si l'image ne ressemble pas à une chaussée (draps, habits, moquette, murs).
+- Réglages > Mode essai : lève ces gardes pour tester à l'arrêt (des faux trous sont alors possibles).
+- Détections > Sélectionner : cases à cocher, Tout sélectionner, Ce n'est pas un trou, Corbeille.
+- La lampe d'entrée s'efface seule (20 s allumée, puis 40 s de fondu).

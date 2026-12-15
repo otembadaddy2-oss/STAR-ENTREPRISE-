@@ -131,3 +131,11 @@ body:not([data-etat="lampe"]) .lampe-ecran{opacity:0;pointer-events:none;transfo
 
 /* la lampe s'efface lentement une fois la page éclairée (durée posée par app.js) */
 .lampe.efface{opacity:0}
+
+/* sélection multiple et corbeille dans la liste des détections */
+.barre-det{margin-bottom:8px}.barre-sel{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.barre-sel .corbeille{grid-column:1/-1}
+.sm.corbeille{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(160,40,20,.28);border-color:rgba(255,120,90,.55)}
+.sm.corbeille svg{width:20px;height:20px;flex:none}.sm:disabled{opacity:.4}
+.det{position:relative}.det.sel-on{outline:2px solid #4af08c;background:rgba(74,240,140,.14)}
+.det .case{flex:0 0 22px;width:22px;height:22px;border-radius:7px;border:2px solid rgba(255,255,255,.6);display:grid;place-items:center;font-size:15px;font-weight:900;color:#06210f}
+.det.sel-on .case{background:#4af08c;border-color:#4af08c}
