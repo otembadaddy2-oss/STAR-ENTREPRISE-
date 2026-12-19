@@ -254,3 +254,5 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - Déploiement : un seul, avec `[publier]` dans le titre du commit de fusion (garde `netlify.toml`).
 
 - **Consigne de Carry (15/12)** : Pili-Pili Events est mis de côté : ne rien modifier ni publier dessus tant qu'il ne le redemande pas.
+
+- **Décision de Carry (15/12)** : Sarah reste sur Netlify pour le moment ; il y réfléchira plus tard (options étudiées : rester sur Netlify avec recharge automatique plafonnée, déplacer seulement Sarah sur un VPS, ou tout chez Hostinger). Ne rien migrer sans son accord. Si les crédits Netlify tombent à zéro, TOUS les projets sont en pause, Sarah comprise.

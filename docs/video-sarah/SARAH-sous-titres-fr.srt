@@ -1,0 +1,23 @@
+1
+00:00:00,400 --> 00:00:04,600
+Voici SARAH, l'assistante virtuelle de STAR ENTREPRISE.
+
+2
+00:00:05,000 --> 00:00:11,400
+Elle répond à vos questions sur WhatsApp, avec courtoisie.
+
+3
+00:00:11,800 --> 00:00:18,400
+Elle connaît les 21 filiales du groupe : un seul compte pour tout.
+
+4
+00:00:18,800 --> 00:00:26,000
+Un site web, une application, une boutique ? Elle comprend votre besoin.
+
+5
+00:00:26,400 --> 00:00:33,000
+Elle prépare votre demande de devis, validée par l'équipe.
+
+6
+00:00:33,400 --> 00:00:39,600
+Écrivez-lui dès maintenant sur WhatsApp.
