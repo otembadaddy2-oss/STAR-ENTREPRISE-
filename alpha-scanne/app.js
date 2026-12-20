@@ -238,6 +238,12 @@
   var inv = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); inv = e; $('#sInstaller').hidden = false; });
   $('#sInstaller').addEventListener('click', function () { if (inv) { inv.prompt(); inv.userChoice.then(function () { inv = null; $('#sInstaller').hidden = true; }); } });
   window.addEventListener('appinstalled', function () { $('#sInstaller').hidden = true; toast('Application installée ✓'); });
+  /* bouton « Installer » toujours visible tant que l'application n'est pas installée : installation directe, sinon marche à suivre selon l'appareil */
+  function dejaInstalle() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function installerTout() { if (inv) { inv.prompt(); inv.userChoice.then(function () { inv = null; }); } else if (window.StarInstaller) window.StarInstaller.aide(); else toast('Menu du navigateur, puis « Installer l\'application »'); }
+  $('#bInstallerEntree').addEventListener('click', installerTout); $('#bInstallerEntree').hidden = dejaInstalle();
+  $('#sInstaller').hidden = dejaInstalle(); $('#sInstaller').addEventListener('click', function () { if (!inv && window.StarInstaller) window.StarInstaller.aide(); });
+  window.addEventListener('appinstalled', function () { $('#bInstallerEntree').hidden = true; });
   /* ---------------- démarrage ---------------- */
   function demarrer(mode) {
     audio(); ST.mode = mode; document.body.setAttribute('data-etat', 'scan'); $('#scan').hidden = false; $('#lampe').classList.add('allume');

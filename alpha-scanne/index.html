@@ -33,6 +33,7 @@
     <div class="actions-lampe">
       <button class="gros or" id="bDemarrer" type="button">Démarrer le scan</button>
       <button class="second" id="bDemo" type="button">Mode démonstration</button>
+      <button class="second" id="bInstallerEntree" type="button">Installer l'application</button>
     </div>
     <p class="mini" id="astuce">Tirez sur le cordon pour allumer.</p>
   </div>
@@ -133,5 +134,6 @@
 <script src="simulateur.js"></script>
 <script src="app.js"></script>
 <script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+<script src="/assets/installer/star-installer.js" defer data-mode="inline" data-nom="ALPHA SCANNE"></script>
 </body>
 </html>

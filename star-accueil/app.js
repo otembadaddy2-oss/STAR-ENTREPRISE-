@@ -414,14 +414,14 @@
   var inviteInstall = null, enApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var estIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   function majInstall() {
-    var peut = !!inviteInstall && !enApp; $('#bInstallerBarre').hidden = !peut; var b = $('#bInstaller'), e = $('#dInstallEtat');
+    var peut = !!inviteInstall && !enApp; $('#bInstallerBarre').hidden = enApp; var b = $('#bInstaller'), e = $('#dInstallEtat');
     if (enApp) { b.hidden = true; e.textContent = 'L\'application est installée et ouverte en plein écran.'; }
     else if (peut) { b.hidden = false; }
     else { b.hidden = false; b.textContent = estIOS ? 'Installer (voir la marche à suivre)' : 'Installer l\'application'; }
   }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); inviteInstall = e; majInstall(); });
   window.addEventListener('appinstalled', function () { inviteInstall = null; enApp = true; majInstall(); toast('Application installée ✓'); });
-  function installer() { if (inviteInstall) { inviteInstall.prompt(); inviteInstall.userChoice.then(function () { inviteInstall = null; majInstall(); }); } else { var d = $('#dInstall details'); if (d) d.open = true; toast(estIOS ? 'Sur iPhone : Partager → Sur l\'écran d\'accueil' : 'Utilisez le menu du navigateur → Installer l\'application'); } }
+  function installer() { if (inviteInstall) { inviteInstall.prompt(); inviteInstall.userChoice.then(function () { inviteInstall = null; majInstall(); }); } else if (window.StarInstaller) { window.StarInstaller.aide(); } else { var d = $('#dInstall details'); if (d) d.open = true; toast(estIOS ? 'Sur iPhone : Partager → Sur l\'écran d\'accueil' : 'Utilisez le menu du navigateur → Installer l\'application'); } }
   $('#bInstaller').addEventListener('click', installer); $('#bInstallerBarre').addEventListener('click', installer);
   var kiosque = false, modeK = 'borne', tClic = 0, nClic = 0, tInact = null;
   function inactivite() { clearTimeout(tInact); if (!kiosque || modeK !== 'borne') return; tInact = setTimeout(function () { if (!kiosque) return; if (!$('#mScan').hidden) { inactivite(); return; } sansPile(function () { if (vueCourante !== 'borne') vue('borne'); }); var cur = document.body.getAttribute('data-etape'); if (cur && cur !== 'splash') { nouvelleVisite(); etape('splash'); } inactivite(); }, 90000); }
