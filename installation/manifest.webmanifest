@@ -1,0 +1,19 @@
+{
+  "name": "STAR ENTREPRISE — Test d'installation",
+  "short_name": "Test installation",
+  "description": "Petite application de test : vérifie que votre téléphone ou ordinateur peut installer les applications STAR ENTREPRISE.",
+  "id": "installation",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090a1c",
+  "theme_color": "#090a1c",
+  "lang": "fr",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "related_applications": [{ "platform": "webapp", "url": "https://star-entreprise.netlify.app/installation/manifest.webmanifest" }],
+  "prefer_related_applications": false
+}
