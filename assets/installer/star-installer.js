@@ -36,6 +36,7 @@
   function etapes() {
     var P = { titre: 'Installer ' + nomApp, sub: '', li: [], note: '' };
     if (installe()) { P.titre = nomApp + ' est déjà installée ✓'; P.sub = 'Vous l\'utilisez déjà comme une vraie application.'; return P; }
+    if (dejaSurAppareil) { P.titre = nomApp + ' est déjà installée sur cet appareil ✓'; P.sub = 'C\'est pour cela que Chrome ne propose plus « Installer ». Cherchez son icône sur votre écran d\'accueil ou dans la liste de vos applications, et ouvrez-la depuis là.'; return P; }
     if (integre) {
       P.sub = 'Ce lien est ouvert dans la fenêtre intégrée d\'une autre application (Facebook, Instagram, TikTok, WhatsApp…), qui ne sait pas installer.';
       P.li = ['Touchez les trois points <b>⋮</b> (ou <b>⋯</b>) en haut ou en bas de l\'écran.', 'Choisissez <b>« Ouvrir dans le navigateur »</b> (Chrome sur Android, Safari sur iPhone).', 'Une fois la page ouverte dans le navigateur, touchez de nouveau <b>« Installer »</b>.'];
@@ -50,8 +51,9 @@
     if (android) {
       if (samsung) { P.li = ['Touchez le menu <b>≡</b> en bas à droite.', 'Touchez <b>« Ajouter la page à »</b>, puis <b>« Écran d\'accueil »</b>.', 'Confirmez avec <b>« Ajouter »</b>.']; }
       else if (firefox) { P.li = ['Touchez le menu <b>⋮</b>.', 'Touchez <b>« Installer »</b>.', 'Confirmez.']; }
-      else { P.li = ['Touchez le menu <b>⋮</b> en haut à droite de Chrome.', 'Touchez <b>« Installer l\'application »</b> (ou <b>« Ajouter à l\'écran d\'accueil »</b>).', 'Confirmez avec <b>« Installer »</b>.']; }
-      P.sub = 'Sur Android, l\'icône s\'ajoutera à votre écran d\'accueil.'; P.note = 'Si vous ne voyez pas « Installer l\'application », ouvrez ce lien dans <b>Chrome</b>.'; return P;
+      else { P.li = ['Touchez le menu <b>⋮</b> de Chrome, puis <b>faites défiler vers le bas</b> : cherchez <b>« Installer l\'application »</b>, <b>« Installer et créer un raccourci »</b> ou <b>« Ajouter à l\'écran d\'accueil »</b>. Le nom change selon la version de Chrome.', 'Touchez cette ligne, puis confirmez avec <b>« Installer »</b> ou <b>« Ajouter »</b>.', 'L\'icône apparaît sur votre écran d\'accueil ou dans la liste de vos applications.']; }
+      P.sub = 'Sur Android, l\'installation se fait depuis le menu du navigateur.';
+      P.note = '<b>Vous ne voyez aucune de ces lignes ?</b><br>1) L\'application est peut-être <b>déjà installée</b> : cherchez son icône sur l\'écran d\'accueil ou dans la liste des applications.<br>2) Si la page s\'est ouverte depuis WhatsApp ou Messenger avec une croix ✕ en haut à gauche, touchez <b>⋮ puis « Ouvrir dans Chrome »</b>, et recommencez.<br>3) Essayez aussi <b>« Partager… »</b> puis <b>« Ajouter à l\'écran d\'accueil »</b>, ou <b>« Commandes du site »</b>.'; return P;
     }
     if (firefox) { P.sub = 'Firefox sur ordinateur ne sait pas installer les applications web.'; P.li = ['Ouvrez ce lien dans <b>Chrome</b> ou <b>Edge</b> (copiez le lien ci-dessous).', 'Cliquez sur l\'icône <b>Installer</b> à droite de la barre d\'adresse.']; return P; }
     if (safari) { P.sub = 'Sur Mac, avec Safari 17 ou plus récent :'; P.li = ['Ouvrez le menu <b>Fichier</b>.', 'Cliquez sur <b>« Ajouter au Dock »</b>.']; P.note = 'Avec Chrome ou Edge, vous trouverez l\'icône « Installer » dans la barre d\'adresse.'; return P; }
@@ -66,7 +68,7 @@
     document.body.appendChild(f);
   }
   function installer() {
-    if (installe()) { aide(); return; }
+    if (installe() || dejaSurAppareil) { aide(); return; }
     if (inv) { var e = inv; inv = null; e.prompt(); if (e.userChoice) e.userChoice.then(function () { majBouton(); }); majBouton(); return; }
     aide();
   }
@@ -75,17 +77,20 @@
   function autreBoutonVisible() {
     var els = Array.prototype.slice.call(document.querySelectorAll('button,a,[role=button]'));
     return els.some(function (e) { if (e === bt || (bt && bt.contains(e))) return false; if (e.closest && e.closest('.stin-f')) return false; var t = (e.textContent || '') + ' ' + (e.id || '') + ' ' + (e.className && e.className.baseVal === undefined ? e.className : '');
-      if (!/install/i.test(t) || /d[ée]sinstall|install[ée]e? ✓/i.test(t)) return false; var r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !e.hidden && s.opacity !== '0'; });
+      if (!/install/i.test(t) || /d[ée]sinstall|install[ée]e? ✓/i.test(t)) return false; var r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < (window.innerHeight || 800) && s.visibility !== 'hidden' && s.display !== 'none' && !e.hidden && s.opacity !== '0'; });
   }
-  function majBouton() { if (!bt) return; bt.hidden = installe() || ferme || autreBoutonVisible(); }
+  function majBouton() { if (!bt) return; bt.hidden = installe() || ferme || autreBoutonVisible(); if (dejaSurAppareil) { var sp = bt.querySelector('span'); if (sp) sp.textContent = 'Déjà installée : où la trouver ?'; } }
   function creer() {
     if (bt || mode === 'inline' || installe() || /[?&](kiosque|ecran)=/.test(location.search) || window.STAR_INSTALLER_OFF) return;
     bt = document.createElement('button'); bt.type = 'button'; bt.className = 'stin-b'; bt.setAttribute('aria-label', 'Installer l\'application'); bt.innerHTML = ICO + '<span>Installer l\'application</span><span class="stin-x" role="button" aria-label="Masquer" data-x="1">×</span>';
     bt.addEventListener('click', function (e) { if (e.target.getAttribute && e.target.getAttribute('data-x')) { ferme = true; majBouton(); return; } installer(); });
-    document.body.appendChild(bt); majBouton(); var n = 0, iv = setInterval(function () { majBouton(); if (++n > 20) clearInterval(iv); }, 1000);
+    document.body.appendChild(bt); majBouton(); var n = 0, iv = setInterval(function () { majBouton(); if (++n > 40) clearInterval(iv); }, 1000);
   }
   var swUrl = me && me.getAttribute('data-sw');
   if (swUrl && 'serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(function (r) { if (!r.length) navigator.serviceWorker.register(swUrl).catch(function () { }); }).catch(function () { }); }
+  var dejaSurAppareil = false;
+  function sonderInstallation() { try { if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(function (l) { dejaSurAppareil = !!(l && l.length); majBouton(); }).catch(function () { }); } catch (e) { } }
+  sonderInstallation();
   window.StarInstaller = { installer: installer, aide: aide, installe: installe, pret: function () { return !!inv; } };
   function debut() { setTimeout(creer, 1800); }
   if (document.readyState === 'complete') debut(); else window.addEventListener('load', debut);
