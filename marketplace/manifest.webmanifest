@@ -1,0 +1,18 @@
+{
+  "name": "STAR Marketplace — acheter et vendre au Congo",
+  "short_name": "STAR Marketplace",
+  "description": "STAR Marketplace — acheter et vendre au Congo",
+  "id": "marketplace",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B132A",
+  "theme_color": "#0B132A",
+  "lang": "fr",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

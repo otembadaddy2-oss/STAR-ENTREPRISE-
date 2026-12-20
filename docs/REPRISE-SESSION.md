@@ -256,3 +256,5 @@ Détail : `docs/communication/STAR-CASA-COMMANDE.md`. À la reprise (site rétab
 - **Consigne de Carry (15/12)** : Pili-Pili Events est mis de côté : ne rien modifier ni publier dessus tant qu'il ne le redemande pas.
 
 - **Décision de Carry (15/12)** : Sarah reste sur Netlify pour le moment ; il y réfléchira plus tard (options étudiées : rester sur Netlify avec recharge automatique plafonnée, déplacer seulement Sarah sur un VPS, ou tout chez Hostinger). Ne rien migrer sans son accord. Si les crédits Netlify tombent à zéro, TOUS les projets sont en pause, Sarah comprise.
+
+- **Installation (20/12)** : module universel `assets/installer/star-installer.js` (bouton « Installer l'application » + marche à suivre iPhone/Android/ordinateur/navigateurs intégrés) sur toutes les applications ; manifestes et service workers ajoutés à ALPHA, Marketplace, STAR CRÉAT, STAR GPU. Contrôle : `node tools/audit-installation.cjs` et `tools/test-installation.cjs`.

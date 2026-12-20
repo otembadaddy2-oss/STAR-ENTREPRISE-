@@ -1,5 +1,11 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="fr"><head>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="STAR GPU">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>STAR GPU et UC STAR — démonstration</title>
 <style>
 :root{color-scheme:dark;--fond:#070b1a;--carte:#10172e;--bord:#24305a;--texte:#eaf0ff;--doux:#8fa0cc;--or:#ffc94a;--bleu:#4aa8ff}
@@ -217,4 +223,6 @@ code,.m{font-family:ui-monospace,monospace;font-size:13px;color:var(--or)}.m{whi
   $('iaComp').onclick = comparer;
   $('iaNouv').onclick = function(){ if (!modele || occupe) return; modele.nouvelleConversation(); msgs = []; $('iaFil').textContent = ''; $('iaStats').textContent = ''; };
 })();
-</script></body></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+<script src="/assets/installer/star-installer.js" defer data-nom="STAR GPU"></script>
+</body></html>

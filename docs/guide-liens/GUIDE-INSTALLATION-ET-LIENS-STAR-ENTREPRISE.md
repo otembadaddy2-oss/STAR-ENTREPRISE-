@@ -1,10 +1,12 @@
 # Guide d'installation et liens : STAR ENTREPRISE
 
-*Préparé pour Carry OTEMBA, le 20 décembre 2026. Tous les liens ont été vérifiés en ligne le jour de la préparation. Document privé, sans mots de passe.*
+*Préparé pour Carry OTEMBA, le 20 décembre 2026 (mis à jour avec le bouton « Installer »). Tous les liens ont été vérifiés. Document privé, sans mots de passe.*
 
 ## 1. Les applications récentes, à installer
 
 Ce sont des **applications web installables** : aucun fichier à télécharger, aucun magasin d'applications. On ouvre le lien, puis on installe. L'application s'ajoute à l'écran d'accueil avec son icône.
+
+**Nouveau : chaque application et chaque site de cette liste a maintenant un bouton « Installer l'application »** (en bas à gauche, ou sur l'écran d'entrée pour ALPHA SCANNE et dans la barre pour STAR GUICHET). Sur Android et sur ordinateur, un toucher suffit. Sur **iPhone et iPad**, Apple interdit l'installation automatique : le bouton affiche alors la marche à suivre, étape par étape. Si le lien est ouvert depuis **Facebook, Instagram, TikTok ou WhatsApp**, le bouton explique comment l'ouvrir dans le navigateur avant d'installer.
 
 | Application | À quoi elle sert | Lien |
 |---|---|---|
@@ -29,6 +31,8 @@ Ce sont des **applications web installables** : aucun fichier à télécharger, 
 Après l'installation, l'application s'ouvre comme une vraie application, en plein écran. Fermez-la complètement puis rouvrez-la après une mise à jour.
 
 ## 2. Les sites : ALPHA, STAR CRÉAT, Diamant, Marketplace
+
+Ces sites sont eux aussi **installables** (bouton « Installer l'application » ajouté).
 
 | Site | Lien |
 |---|---|
