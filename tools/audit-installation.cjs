@@ -1,6 +1,6 @@
 // Audit d'installation (PWA) : manifeste valide, service worker actif, bouton « Installer » visible, explication iPhone.
 // Lancer : python3 -m http.server 8769 &  puis  node tools/audit-installation.cjs [chemin ...]
-const { chromium } = require('playwright'); const BASE = 'http://localhost:8769/';
+const { chromium } = require('playwright'); const BASE = process.env.BASE || 'http://localhost:8769/';
 const PAGES = process.argv.slice(2).length ? process.argv.slice(2) : ['alpha-scanne/', 'star-accueil/', 'terrain-sur/', 'hotel-reception/', 'star-alerte/', 'guichet-unique/', 'starvibe/', 'star-gpu/', 'passeport-demo/', 'alpha/', 'marketplace/', 'star-creat/', 'diamant.html', 'index.html'];
 (async () => {
   const b = await chromium.launch(); const rows = [];
