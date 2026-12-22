@@ -982,7 +982,7 @@
 
 
   /* ---------- téléphone : notifications + SMS ---------- */
-  var RES = { valide_auto:'✅ Validé automatiquement', valide_auto_montant:'✅ Validé (autre numéro, seule demande)', a_confirmer:'Notification Oui/Non envoyée', non_rapproche:'Non rapproché', numero_different:'Montant trouvé, numéro différent', plusieurs_correspondances:'Plusieurs demandes possibles', deja_traite:'Déjà traité', ignore:'Ignoré (pas un dépôt)' };
+  var RES = { valide_auto:'✅ Validé automatiquement', valide_auto_montant:'✅ Validé (autre numéro, seule demande)', a_confirmer:'Notification Oui/Non envoyée', non_rapproche:'Non rapproché', numero_different:'Montant trouvé, numéro différent', plusieurs_correspondances:'Plusieurs demandes possibles', deja_traite:'Déjà traité', ignore:'Ignoré (pas un dépôt)', commande_sarah_valide_auto:'✅ Commande de Sarah payée automatiquement', commande_sarah_a_valider:'Commande de Sarah : à valider (PAYE n)', commande_sarah_plusieurs_commandes:'Commandes de Sarah : plusieurs possibles', commande_sarah_doublon:'SMS déjà reçu (doublon ignoré)' };
   function pmsg(t, bad){ var m = $('pushMsg'); m.hidden = false; m.style.color = bad ? '#ff8a80' : ''; m.textContent = t; }
   function b64ToU8(b){ var p = '='.repeat((4 - b.length % 4) % 4), s = (b + p).replace(/-/g,'+').replace(/_/g,'/'), r = atob(s), o = new Uint8Array(r.length); for (var i=0;i<r.length;i++) o[i] = r.charCodeAt(i); return o; }
   function loadPhone(){

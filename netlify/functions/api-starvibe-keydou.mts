@@ -641,9 +641,10 @@ export default async (req: Request, _context: Context) => {
         try { await pushAll(sql, { title: `Dépôt de ${p.montant} FCFA non rapproché`, body: `De ${p.numero || "numéro inconnu"}. ${cands.length ? cands.length + " demande(s) du même montant en attente : choisissez." : "Aucune demande en attente de ce montant."}`, tag: "sms-non-rapproche", url: "/starvibe/paiements.html" }); } catch { /* ignore */ }
       }
     }
-    // Paiement d'une commande STAR CASA / Sarah : si le dépôt n'est pas celui d'une demande Keydou, on cherche une commande de Sarah au même montant exact ; la direction valide par « PAYE n » sur WhatsApp.
+    // Paiement d'une commande de Sarah (livre, robes, consultation, STAR CASA…) : si le dépôt n'est pas celui d'une demande Keydou/KOMYO, on cherche une commande de Sarah au montant exact.
+    // Numéro payeur = numéro du client et montant sous le plafond : la commande est validée toute seule (carte « Paiement effectué », PDF du livre) ; sinon la direction valide par « PAYE n » sur WhatsApp.
     if (p.depot && p.montant && (resultat === "non_rapproche" || resultat === "numero_different" || resultat === "plusieurs_correspondances")) {
-      try { const { rapprocherPaiementCommande, configSarah } = await import("./_sarah.mts"); const sr = await rapprocherPaiementCommande(sql as never, await configSarah(sql as never), p.montant, p.numero); if (sr.resultat === "a_valider" || sr.resultat === "plusieurs_commandes") resultat = `commande_sarah_${sr.resultat}`; } catch { /* sans effet sur Keydou */ }
+      try { const { rapprocherPaiementCommande, configSarah } = await import("./_sarah.mts"); const sr = await rapprocherPaiementCommande(sql as never, await configSarah(sql as never), p.montant, p.numero, message); if (["a_valider", "plusieurs_commandes", "valide_auto", "doublon"].includes(sr.resultat)) resultat = `commande_sarah_${sr.resultat}`; } catch { /* sans effet sur Keydou */ }
     }
     await sql`INSERT INTO starvibe_sms_log (expediteur, message, montant, numero, resultat) VALUES (${from.slice(0, 40)}, ${message.slice(0, 600)}, ${p.montant}, ${p.numero}, ${resultat})`;
     return json({ ok: true, resultat });
