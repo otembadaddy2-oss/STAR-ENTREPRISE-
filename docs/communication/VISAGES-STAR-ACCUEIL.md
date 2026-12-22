@@ -1,6 +1,6 @@
 # STAR ACCUEIL · Visages — reconnaissance du personnel (privé, décembre 2026)
 
-Document privé (le dossier `docs/communication/` est bloqué sur le site : 404). Créé avec Carry OTEMBA le 22/12/2026. **Construit et testé, pas encore publié.**
+Document privé (le dossier `docs/communication/` est bloqué sur le site : 404). Créé avec Carry OTEMBA le 22/12/2026. **Construit, testé et publié (22/12/2026).**
 
 ## En une phrase
 Un écran dédié (`star-accueil/visages.html`) avec un petit cercle de caméra discret reconnaît le personnel de STAR ENTREPRISE à l'accueil (entrées/sorties), travaille en arrière-plan en même temps que STAR ACCUEIL sans le déranger, signale les visages non enregistrés et les « correspondances possibles » avec une liste de personnes interdites, et **Sarah** gère tout par WhatsApp (inscriptions par photo, liste des présents).
@@ -42,4 +42,4 @@ Option **désactivée par défaut** (Réglages → « Exiger un clignement des y
 `tools/test-visages-coeur.cjs` (algorithmes), `tools/test-visages-api.mts` (serveur : chiffrement, appareils, alertes, Sarah, purge), `tools/test-visages-navigateur.mts` (vrai Chromium, vrais modèles, caméra HD fictive : liaison de l'écran, inscription, reconnaissance, inconnus, profil/tête baissée, anti-photo sans clignement, interdits + alerte), `tools/evaluer-visages.mts` (précision). Lancer : `service postgresql start ; NETLIFY_DB_URL=postgres://postgres:kt@localhost:5432/kt npx tsx tools/<test>.mts`.
 
 ## Publication
-Pas encore publié. À grouper avec la correction Airtel/MTN et les prochains prix (un seul déploiement ≈ 15 crédits). Ajoute au site ~14 Mo (modèles + bibliothèque), chargés seulement par l'écran Visages.
+Publié le 22/12/2026 avec l'accord de Carry, en un seul déploiement groupé avec la correction Airtel/MTN (≈ 15 crédits). Guide PDF détaillé : `GUIDE-COMPLET-VISAGES-STAR-ACCUEIL.pdf` (fabriqué par `tools/fabrique-guide-visages.js`). Ajoute au site ~14 Mo (modèles + bibliothèque), chargés seulement par l'écran Visages.

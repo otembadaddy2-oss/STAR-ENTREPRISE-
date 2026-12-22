@@ -38,6 +38,7 @@ main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;p
 .rond{position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:radial-gradient(circle,#10244b,#050c1c);border:3px solid rgba(240,196,24,.45);box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 0 6px rgba(0,12,36,.55);transition:border-color .3s,box-shadow .3s;cursor:pointer}
 .rond video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);image-rendering:auto}
 .rond .vide-cam{position:absolute;inset:0;display:grid;place-items:center;padding:18px;font-size:12px;font-weight:700;color:var(--doux)}
+[hidden]{display:none!important}
 .cercle[data-e=reconnu] .rond{border-color:var(--or2);box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 0 6px rgba(240,192,24,.35),0 0 28px rgba(240,180,12,.55)}
 .cercle[data-e=clignez] .rond{border-color:var(--or2);border-style:dashed;animation:pouls 1.1s ease-in-out infinite}
 .cercle[data-e=analyse] .rond,.cercle[data-e=qualite] .rond{border-color:#fff;animation:pouls 1.4s ease-in-out infinite}
