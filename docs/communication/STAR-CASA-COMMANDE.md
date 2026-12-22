@@ -9,7 +9,7 @@
    - `PRIX n montant` : montant confirmé (nécessaire pour reconnaître le paiement) ;
    - `PAYE n` : paiement vérifié → carte « Paiement effectué ».
    Les mêmes actions existent dans la console (Demandes : « Désigner l'agent », « Fixer le montant », « Paiement vérifié »).
-4. **Paiement** après la coiffure, Mobile Money au 06 656 50 50. Le SMS de dépôt (même transfert de SMS que KOMYO/Keydou) est rapproché d'une commande au **montant exact** ; la direction reçoit « PAYE n » à répondre. Rien n'est validé tout seul.
+4. **Paiement** après la coiffure, Mobile Money au 06 656 50 50. Le SMS de dépôt (même transfert de SMS que KOMYO/Keydou) est rapproché d'une commande au **montant exact** ; depuis le 22/12 la commande est validée **toute seule** si le numéro payeur est celui du client et le montant sous le plafond (voir `PAIEMENT-AUTOMATIQUE-SARAH.md`) ; sinon la direction reçoit « PAYE n » à répondre.
 5. **Carte « Paiement effectué »** (`accuse-paiement-effectue.jpg`) : « Merci pour votre confiance, paiement effectué. STAR ENTREPRISE, un seul groupe. Toutes les solutions pour votre vie. » (montant ajouté s'il est connu).
 
 ## Limite WhatsApp (fenêtre de 24 h)

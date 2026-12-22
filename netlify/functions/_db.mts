@@ -13,7 +13,7 @@ export function db() {
 // Version du schéma = empreinte du texte de ensureSchema() ci-dessous (vérifiée par tools/test-schema.mts).
 // Quand tu modifies une instruction du schéma : lance « node --experimental-strip-types tools/test-schema.mts --ecrire »
 // pour mettre à jour cette ligne. Sans cela, la base ne serait pas mise à jour (le test échoue pour te le rappeler).
-const SCHEMA_VERSION = "e8e33b6725573fdc";
+const SCHEMA_VERSION = "f3e56f5aa91a15a3";
 
 // Idempotent schema setup — safe to call on every cold start.
 // Rapide : les ~80 instructions ne sont rejouées que si SCHEMA_VERSION a changé depuis la dernière fois
@@ -910,6 +910,15 @@ export async function ensureSchema() {
   // STAR CASA : agent désigné et montant confirmé (statuts : recue → agent → surplace → payee ; le SMS de dépôt est rapproché par le montant exact).
   await sql`ALTER TABLE starvibe_sarah_commandes ADD COLUMN IF NOT EXISTS agent TEXT NOT NULL DEFAULT ''`;
   await sql`ALTER TABLE starvibe_sarah_commandes ADD COLUMN IF NOT EXISTS montant INTEGER NOT NULL DEFAULT 0`;
+  // Paiement automatique par lecture du SMS de dépôt : numéro d'où le client dit avoir payé, moment où il l'a déclaré, commande payée sans intervention humaine.
+  await sql`ALTER TABLE starvibe_sarah_commandes ADD COLUMN IF NOT EXISTS payeur_num TEXT NOT NULL DEFAULT ''`;
+  await sql`ALTER TABLE starvibe_sarah_commandes ADD COLUMN IF NOT EXISTS paiement_declare_at TIMESTAMPTZ`;
+  await sql`ALTER TABLE starvibe_sarah_commandes ADD COLUMN IF NOT EXISTS paye_auto BOOLEAN NOT NULL DEFAULT false`;
+  await sql`ALTER TABLE starvibe_sarah_commandes ADD COLUMN IF NOT EXISTS montant_source TEXT NOT NULL DEFAULT ''`;
+  // Dépôts Mobile Money lus dans les SMS du téléphone de réception (gardés 30 jours) : sert à ne jamais traiter deux fois le même SMS et à rapprocher un dépôt arrivé AVANT que le client déclare avoir payé.
+  await sql`CREATE TABLE IF NOT EXISTS starvibe_sarah_depots (id SERIAL PRIMARY KEY, empreinte TEXT NOT NULL, montant INTEGER NOT NULL, numero TEXT NOT NULL DEFAULT '', message TEXT NOT NULL DEFAULT '', statut TEXT NOT NULL DEFAULT 'attente', commande_id INTEGER, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`CREATE INDEX IF NOT EXISTS starvibe_sarah_depots_idx ON starvibe_sarah_depots (statut, id)`;
+  await sql`CREATE INDEX IF NOT EXISTS starvibe_sarah_depots_emp_idx ON starvibe_sarah_depots (empreinte, created_at)`;
   // Publications du groupe (WhatsApp, TikTok, Facebook…) connues de Sarah, et catalogues/documents ajoutés par l'équipe depuis la console (avec ou sans prix).
   await sql`CREATE TABLE IF NOT EXISTS starvibe_sarah_publications (id SERIAL PRIMARY KEY, plateforme TEXT NOT NULL DEFAULT '', publie_le DATE NOT NULL DEFAULT CURRENT_DATE, titre TEXT NOT NULL DEFAULT '', texte TEXT NOT NULL DEFAULT '', lien TEXT NOT NULL DEFAULT '', avec_prix BOOLEAN NOT NULL DEFAULT false, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
   await sql`CREATE TABLE IF NOT EXISTS starvibe_sarah_docs (cle TEXT PRIMARY KEY, titre TEXT NOT NULL DEFAULT '', fichier TEXT NOT NULL DEFAULT '', avec_prix BOOLEAN NOT NULL DEFAULT false, token TEXT NOT NULL, octets BYTEA NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;

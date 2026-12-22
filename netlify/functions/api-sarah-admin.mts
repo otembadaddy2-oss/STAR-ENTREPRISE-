@@ -6,14 +6,14 @@
 //   GET  ?publications=1 | ?documents=1  → publications connues de Sarah / catalogues ajoutés
 //   GET  ?envois=1                      → documents et devis proposés par Sarah, à valider
 //   GET  ?notes=1                      → consignes et prix confirmés + numéro d'alerte
-//   POST { action: configurer | urgence | tester | diagnostic | notes | photo_profil | commande_statut | envoi_decision | attente_prevenir | attente_retirer | attente_modele | publication_ajouter | publication_supprimer | document_ajouter | document_supprimer | repondre | pause | reprendre | traite | effacer }
+//   POST { action: configurer | urgence | paiement_auto | tester | diagnostic | notes | photo_profil | commande_statut | envoi_decision | attente_prevenir | attente_retirer | attente_modele | publication_ajouter | publication_supprimer | document_ajouter | document_supprimer | repondre | pause | reprendre | traite | effacer }
 import type { Context, Config } from "@netlify/functions";
 import { ensureSchema, db, json } from "./_db.mts";
 import { requireAuth } from "./_auth.mts";
 import { randomBytes } from "node:crypto";
 import { chiffrer, dechiffrer, nettoyer } from "./_entreprise.mts";
 import { SAVOIR_SARAH } from "./_sarah_savoir.mts";
-import { lireFiches, oublierCacheFiches, ALERTE_TEL_DEFAUT, CLES, bibliotheque, changerStatutCommande, deciderEnvoi, prevenirAttente, MODELE_DISPO_DEFAUT, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, definirProfilWhatsApp, ecrireReglage, envoyerWhatsApp, etatEnvironnement } from "./_sarah.mts";
+import { lireFiches, oublierCacheFiches, ALERTE_TEL_DEFAUT, CLES, bibliotheque, changerStatutCommande, deciderEnvoi, prevenirAttente, MODELE_DISPO_DEFAUT, NUMERO_SERVICE, NUMERO_SERVICE_LISIBLE, configSarah, definirProfilWhatsApp, ecrireReglage, envoyerWhatsApp, etatEnvironnement, reglagesPaiementAuto } from "./_sarah.mts";
 
 const ORG_STAFF = "star_entreprise";
 const PAUSE_HEURES = () => Number(process.env.SARAH_PAUSE_HEURES) > 0 ? Number(process.env.SARAH_PAUSE_HEURES) : 2;
@@ -57,7 +57,7 @@ export default async (req: Request, _context: Context) => {
       const l = (ouv
         ? await sql`SELECT o.*, c.nom, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash WHERE o.statut IN ('recue', 'agent', 'surplace', 'payee', 'confirmee') ORDER BY o.id DESC LIMIT 100`
         : await sql`SELECT o.*, c.nom, c.tel_chiffre FROM starvibe_sarah_commandes o LEFT JOIN starvibe_sarah_contacts c ON c.tel_hash = o.tel_hash ORDER BY o.id DESC LIMIT 100`) as Record<string, unknown>[];
-      return json({ commandes: l.map((o) => ({ id: o.id, genre: o.genre || "commande", ref: `CMD-${o.id}`, filiale: o.filiale, resume: o.resume, statut: o.statut, agent: o.agent || "", montant: Number(o.montant) || 0, nom: o.nom || "", tel: dechiffrer(String(o.tel_chiffre || "")), date: o.created_at })) });
+      return json({ commandes: l.map((o) => ({ id: o.id, genre: o.genre || "commande", ref: `CMD-${o.id}`, filiale: o.filiale, resume: o.resume, statut: o.statut, agent: o.agent || "", montant: Number(o.montant) || 0, payeAuto: !!o.paye_auto, nom: o.nom || "", tel: dechiffrer(String(o.tel_chiffre || "")), date: o.created_at })) });
     }
     if (url.searchParams.get("publications") === "1") {
       const l = (await sql`SELECT id, plateforme, publie_le, titre, texte, lien, avec_prix FROM starvibe_sarah_publications ORDER BY publie_le DESC, id DESC LIMIT 60`) as Record<string, unknown>[];
@@ -79,7 +79,8 @@ export default async (req: Request, _context: Context) => {
     }
     if (url.searchParams.get("notes") === "1") {
       const lire = async (k: string) => (((await sql`SELECT value FROM starvibe_settings WHERE key = ${k}`) as { value: string }[])[0]?.value) || "";
-      return json({ notes: await lire(CLES.notes), alerteTel: (await lire(CLES.alerte)) || ALERTE_TEL_DEFAUT });
+      const pa = await reglagesPaiementAuto(sql as never);
+      return json({ notes: await lire(CLES.notes), alerteTel: (await lire(CLES.alerte)) || ALERTE_TEL_DEFAUT, paiementAuto: pa.auto, plafond: pa.plafond });
     }
     if (url.searchParams.get("fiches") === "1") {
       const f = await lireFiches(sql as never, true);
@@ -107,6 +108,13 @@ export default async (req: Request, _context: Context) => {
     if (token) await ecrireReglage(sql as never, CLES.token, chiffrer(token));
     await ecrireReglage(sql as never, CLES.actif, "on");
     return json({ ok: true, actif: true });
+  }
+  if (action === "paiement_auto") {   // interrupteur du paiement automatique (SMS de dépôt) et plafond au-dessus duquel la direction valide à la main
+    const plafond = Math.round(Number(b.plafond));
+    if (b.plafond !== undefined && b.plafond !== "" && !(plafond >= 10000 && plafond <= 2000000)) return json({ error: "Plafond invalide : entre 10 000 et 2 000 000 FCFA" }, 400);
+    await ecrireReglage(sql as never, CLES.paiementAuto, b.on === false ? "off" : "on");
+    if (plafond >= 10000) await ecrireReglage(sql as never, CLES.plafondAuto, String(plafond));
+    const pa = await reglagesPaiementAuto(sql as never); return json({ ok: true, paiementAuto: pa.auto, plafond: pa.plafond });
   }
   if (action === "urgence") { await ecrireReglage(sql as never, CLES.urgence, b.on ? "on" : "off"); return json({ ok: true, urgence: !!b.on }); }
   if (action === "tester") {   // interroge Meta : le numéro branché est-il bien celui du service à la clientèle ?

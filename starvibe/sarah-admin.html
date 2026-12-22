@@ -186,6 +186,15 @@
   </div>
 
   <div class="card">
+    <h2>Paiement automatique des commandes de Sarah</h2>
+    <p class="hint" style="margin:0 0 10px">Quand un client paie par Mobile Money au numéro de paiement, le SMS de dépôt est lu sur le téléphone de réception : si le montant est exact et le numéro est celui du client, la commande est validée toute seule (carte « Paiement effectué », PDF du livre). Sinon vous recevez l'alerte « PAYE n » et validez à la main.</p>
+    <div class="field"><label><input type="checkbox" id="fPayAuto" checked> Paiement automatique activé</label></div>
+    <div class="field"><label for="fPlafond">Plafond automatique (FCFA) : au-dessus, vous validez à la main</label><input type="text" id="fPlafond" inputmode="numeric" autocomplete="off" placeholder="250000"></div>
+    <div class="row"><button class="btn" id="btnPayAuto">Enregistrer</button></div>
+    <div class="msg" id="payAutoMsg"></div>
+  </div>
+
+  <div class="card">
     <h2>Fiches et connaissances de Sarah</h2>
     <p class="hint" style="margin:0 0 10px">Sarah lit ses fiches ici, sans qu'il faille republier le site : ce que vous enregistrez est pris en compte dès son prochain message.</p>
     <div class="field"><label for="fAjouts">Fiches ajoutées (nouveaux produits, nouvelles filiales, horaires, nouveautés…)</label><textarea id="fAjouts" maxlength="60000" style="min-height:160px" placeholder="Écrivez une fiche par bloc, par exemple :&#10;## Nouveau produit : …&#10;Description, prix confirmé, comment commander…"></textarea><p class="hint">Ces fiches s'ajoutent à celles d'origine et priment en cas de contradiction.</p></div>
@@ -437,7 +446,7 @@
         var b=el('div','conv'+(o.statut==='recue'?' todo':''));
         var l1=el('div','l1');l1.appendChild(el('span','',(o.genre==='rdv'?'Rendez-vous ':'')+o.ref+' · '+(o.filiale||'STAR ENTREPRISE')));l1.appendChild(el('span','',LIB[o.statut]||o.statut));
         var rs=el('div','l2',o.resume);rs.style.whiteSpace='normal';b.appendChild(l1);b.appendChild(rs);
-        b.appendChild(el('div','l3',(o.nom||'Client')+' · '+(o.tel||'numéro inconnu')+' · '+quand(o.date)));
+        b.appendChild(el('div','l3',(o.nom||'Client')+' · '+(o.tel||'numéro inconnu')+' · '+quand(o.date)+(o.payeAuto?' · ✅ payé automatiquement':'')));
         if(o.agent||o.montant)b.appendChild(el('div','l3',(o.agent?'Agent : '+o.agent:'')+(o.agent&&o.montant?' · ':'')+(o.montant?'Montant : '+o.montant+' FCFA':'')));
         var r=el('div','row');r.style.marginTop='8px';
         function bt(t,cl,st){var k=el('button','btn '+cl,t);k.type='button';k.onclick=function(){majCmd(o,st);};r.appendChild(k);}
@@ -475,10 +484,11 @@
   }
   $('tabCmdOpen').onclick=function(){filtreCmd='ouvertes';$('tabCmdOpen').className='btn act';$('tabCmdAll').className='btn sec';chargerCmd();};
   $('tabCmdAll').onclick=function(){filtreCmd='toutes';$('tabCmdAll').className='btn act';$('tabCmdOpen').className='btn sec';chargerCmd();};
-  function chargerNotes(){api('?notes=1').then(function(x){if(x.ok){$('fNotes').value=x.d.notes||'';$('fAlerte').value=x.d.alerteTel||'';}}).catch(function(){});}
+  function chargerNotes(){api('?notes=1').then(function(x){if(x.ok){$('fNotes').value=x.d.notes||'';$('fAlerte').value=x.d.alerteTel||'';$('fPayAuto').checked=x.d.paiementAuto!==false;$('fPlafond').value=x.d.plafond||'';}}).catch(function(){});}
   $('btnNotes').onclick=function(){
     api('',{action:'notes',notes:$('fNotes').value,alerte_tel:$('fAlerte').value.replace(/\D/g,'')}).then(function(x){note('notesMsg',x.ok?'Enregistré. Sarah l\'utilise dès le prochain message.':x.d.error,x.ok);}).catch(function(e){note('notesMsg',e.message);});
   };
+  $('btnPayAuto').onclick=function(){api('',{action:'paiement_auto',on:$('fPayAuto').checked,plafond:$('fPlafond').value.replace(/\D/g,'')}).then(function(x){note('payAutoMsg',x.ok&&x.d.ok?'Enregistré : paiement automatique '+(x.d.paiementAuto?'activé':'désactivé')+', plafond '+x.d.plafond+' FCFA.':(x.d.error||'Échec'),x.ok&&x.d.ok);}).catch(function(e){note('payAutoMsg',e.message);});};
   function chargerFiches(){api('?fiches=1').then(function(x){if(x.ok){$('fAjouts').value=x.d.ajouts||'';$('fSource').textContent=x.d.source==='base'?'fiches modifiées (base de données)':'fiches d\'origine';}}).catch(function(){});}
   $('btnAjouts').onclick=function(){api('',{action:'fiches_ajouts',ajouts:$('fAjouts').value}).then(function(x){note('ajoutsMsg',x.ok&&x.d.ok?'Enregistré. Sarah l\'utilise dès le prochain message.':(x.d.error||'Échec'),x.ok&&x.d.ok);}).catch(function(e){note('ajoutsMsg',e.message);});};
   $('btnChargerComplet').onclick=function(){api('?fiches=1&complet=1').then(function(x){if(x.ok){$('fComplet').value=x.d.texteComplet||'';$('fComplet').style.display='block';$('btnEnrComplet').style.display='inline-block';note('completMsg','Texte chargé : modifiez puis enregistrez.',true);}}).catch(function(e){note('completMsg',e.message);});};

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Test d'installation — STAR ENTREPRISE</title><meta name="theme-color" content="#090a1c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#090a1c;--s:#10132b;--t:#f2f4fc;--d:#aab0d4;--or:#e8c368;--ok:#2fe08a;--ko:#ff7a7a;--vi:#8b6bff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px 16px calc(30px + env(safe-area-inset-bottom,0px))}
+main{max-width:560px;margin:0 auto}h1{font-size:24px;margin:6px 0 4px}p.sub{color:var(--d);margin:0 0 16px}
+.l{display:flex;gap:12px;align-items:flex-start;background:var(--s);border:1.5px solid rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;margin:9px 0}
+.l b{display:block}.l small{color:var(--d)}.p{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#06110b;background:#555}
+.p.ok{background:var(--ok)}.p.ko{background:var(--ko)}.p.at{background:var(--or)}
+#verdict{border:2px solid var(--or);border-radius:18px;padding:16px;margin:16px 0;background:rgba(232,195,104,.08)}#verdict h2{margin:0 0 6px;font-size:19px}
+button[hidden]{display:none}button{display:block;width:100%;margin-top:10px;padding:14px;border-radius:14px;border:0;font:700 16px system-ui,sans-serif;cursor:pointer}
+.or{background:linear-gradient(180deg,#fff0c2,#e8c368);color:#1b1204}.gr{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.25)}
+ol{padding-left:20px}
+</style></head><body><main>
+<h1>Test d'installation</h1><p class="sub">Cette petite page vérifie, sur votre appareil, ce que votre navigateur accepte d'installer. Patientez 8 secondes.</p>
+<div id="liste"></div><div id="verdict"><h2>Analyse en cours…</h2><div id="vt">Ne fermez pas la page.</div></div>
+<button class="or" id="bInst" hidden>Installer cette application de test</button>
+<button class="gr" id="bCopie">Copier le rapport (à m'envoyer)</button>
+</main>
+<script>
+(function(){
+  var R = [], inv = null, rapport = [];
+  function ligne(etat, titre, detail){ R.push({etat:etat,titre:titre,detail:detail}); rapport.push((etat==='ok'?'[OK] ':etat==='ko'?'[NON] ':'[?] ')+titre+' : '+detail); var d=document.createElement('div'); d.className='l'; d.innerHTML='<span class="p '+etat+'">'+(etat==='ok'?'✓':etat==='ko'?'✕':'?')+'</span><div><b>'+titre+'</b><small>'+detail+'</small></div>'; document.getElementById('liste').appendChild(d); }
+  var ua = navigator.userAgent, m = ua.match(/(Chrome|CriOS|Edg|SamsungBrowser|Firefox|FxiOS)\/([\d.]+)/), and = ua.match(/Android ([\d.]+)/), ios = /iphone|ipad|ipod/i.test(ua);
+  var standalone = (matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  ligne('ok','Votre appareil', (ios?'iPhone/iPad':and?'Android '+and[1]:'Ordinateur')+' · navigateur '+(m?m[1]+' '+m[2].split('.')[0]:'inconnu')+' · version complète : '+(m?m[2]:'?'));
+  var sur=window.isSecureContext; ligne(sur?'ok':'ko','Connexion sécurisée (https)', sur?'oui':'non : l\'installation est impossible sans connexion sécurisée');
+  ligne(standalone?'at':'ok','Où vous êtes', standalone?'dans l\'application installée (plein écran)':'dans le navigateur (onglet normal)');
+  var ref=document.referrer||''; var integre=/FBAN|FBAV|Instagram|musical_ly|TikTok|; wv\)/i.test(ua)||/^android-app:/.test(ref);
+  ligne(integre?'ko':'ok','Fenêtre ouverte depuis une autre application', integre?('oui ('+(ref||'navigateur intégré')+') : cette fenêtre ne peut pas installer. Ouvrez la page dans Chrome (⋮ puis « Ouvrir dans Chrome »).'):'non, c\'est bien le navigateur');
+  var mOK=false,swOK=false;
+  fetch('manifest.webmanifest').then(function(r){return r.json();}).then(function(j){mOK=!!(j.name&&j.icons&&j.icons.length>=2&&j.start_url); ligne(mOK?'ok':'ko','Fiche de l\'application (manifeste)', mOK?'valide, avec icônes':'incomplète');}).catch(function(){ligne('ko','Fiche de l\'application (manifeste)','illisible');});
+  navigator.serviceWorker?navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready;}).then(function(){swOK=true;ligne('ok','Mode hors connexion (service worker)','actif');}).catch(function(e){ligne('ko','Mode hors connexion (service worker)','impossible : '+e.message);}):ligne('ko','Mode hors connexion (service worker)','non pris en charge par ce navigateur');
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();inv=e;document.getElementById('bInst').hidden=false;});
+  var deja=null;
+  if(navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(function(l){deja=(l&&l.length)>0;}).catch(function(){deja=null;});}
+  document.getElementById('bInst').onclick=function(){if(inv){inv.prompt();}};
+  document.getElementById('bCopie').onclick=function(){var t='TEST INSTALLATION STAR — '+new Date().toISOString().slice(0,16)+'\n'+rapport.join('\n'); var b=this; if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent='Rapport copié ✓ : collez-le dans la conversation';},function(){prompt('Copiez ce rapport :',t);});else prompt('Copiez ce rapport :',t);};
+  setTimeout(function(){
+    ligne(inv?'ok':'ko','Chrome propose l\'installation à cette page', inv?'oui : le bouton « Installer cette application de test » ci-dessous fonctionne':'non : Chrome n\'a pas envoyé l\'invitation d\'installation');
+    ligne(deja===null?'at':deja?'ko':'ok','Déjà installée sur cet appareil ?', deja===null?'impossible à savoir avec ce navigateur':deja?'OUI : cherchez l\'icône « Test installation » dans vos applications':'non');
+    var v=document.getElementById('verdict'),h='',t='';
+    if(standalone){h='Vous êtes dans l\'application installée ✓';t='Tout fonctionne : l\'installation a réussi.';}
+    else if(deja){h='Cette application est déjà installée ✓';t='Chrome ne propose plus « Installer » parce que c\'est déjà fait. Cherchez l\'icône dans la liste de vos applications (balayez vers le haut sur l\'écran d\'accueil) et ouvrez-la depuis là.';}
+    else if(integre){h='Vous êtes dans une fenêtre intégrée';t='Ouvrez cette page dans Chrome : touchez ⋮ puis « Ouvrir dans Chrome », puis refaites ce test.';}
+    else if(inv){h='Votre téléphone peut installer ✓';t='Touchez le bouton « Installer cette application de test » : si l\'installation se fait, toutes les applications STAR s\'installeront de la même façon avec leur bouton « Installer ».';}
+    else if(ios){h='iPhone : installation manuelle';t='Safari : touchez Partager (⬆︎) puis « Sur l\'écran d\'accueil ». Il n\'y a pas de bouton automatique sur iPhone.';}
+    else{h='Chrome ne propose pas l\'installation sur cet appareil';t='Le site est correct, mais votre Chrome ne déclenche pas l\'invitation. Causes fréquentes : application déjà installée sous un autre nom, Chrome pas à jour (Play Store → Chrome → Mettre à jour), mode économie de données, ou restrictions du téléphone (Play Protect, contrôle parental). Essayez : ⋮ puis faites défiler le menu, ou « Partager… » puis « Ajouter à l\'écran d\'accueil ». Copiez le rapport ci-dessous et envoyez-le moi.';}
+    v.innerHTML='<h2>'+h+'</h2><div>'+t+'</div>'; rapport.push('VERDICT : '+h);
+  },8000);
+})();
+</script></body></html>
