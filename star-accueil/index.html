@@ -106,6 +106,11 @@
     <div class="liste" id="dVerrou" hidden><h3>Accès réservé à la direction</h3><p class="mini">Connectez-vous avec le profil DG ou PDG (bouton en haut à droite).</p></div>
     <div id="dContenu">
     <div class="liste"><h3>Équipe en direct</h3><div class="equipe" id="dEquipe"></div></div>
+    <div class="liste" id="dVisages"><h3>Reconnaissance du personnel</h3>
+      <p class="mini" id="dVisagesEtat">Non activée sur cet écran. Ouvrez le poste de contrôle pour relier cet écran, inscrire le personnel et voir la présence en direct.</p>
+      <div class="mini" id="dVisagesPresents"></div>
+      <div class="rang"><a class="second or" href="visages.html" id="bVisagesOuvrir">Ouvrir le poste de contrôle des visages</a></div>
+    </div>
     <div class="liste"><h3>À surveiller</h3><div id="dAlertes"></div></div>
     <div class="stats" id="dStats"></div>
     <div class="liste"><h3>Visites par motif (aujourd'hui)</h3><div id="dMotifs"></div></div>
@@ -219,6 +224,9 @@
 <script src="scanner.js"></script>
 <script src="app.js"></script>
 <script src="suivi.js"></script>
+<script src="visages-coeur.js"></script>
+<script src="visages-moteur.js" defer></script>
+<script src="visages-carte.js" defer></script>
 <script src="/assets/installer/star-installer.js" defer data-mode="inline" data-nom="STAR ACCUEIL"></script>
 </body>
 </html>

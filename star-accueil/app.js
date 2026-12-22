@@ -131,10 +131,11 @@
     $('#bPhoto').textContent = 'Prendre la photo'; lancerCamera();
   }
   var flux = null, minuteur = null, stables = 0, face = 'environment', verrou = false;
-  function arreterCamera() { clearInterval(minuteur); minuteur = null; if (flux) { flux.getTracks().forEach(function (t) { t.stop(); }); flux = null; } var v = $('#video'); if (v) v.srcObject = null; }
+  function arreterCamera() { try { if (window.StarVisages) StarVisages.reprendre('scan'); } catch (e) { } clearInterval(minuteur); minuteur = null; if (flux) { flux.getTracks().forEach(function (t) { t.stop(); }); flux = null; } var v = $('#video'); if (v) v.srcObject = null; }
   function msgQ(t, bon) { var q = $('#qualite'); q.textContent = t; q.className = 'qualite ' + (bon === true ? 'bon' : bon === false ? 'mauvais' : ''); }
   function lancerCamera() {
     arreterCamera(); stables = 0; verrou = false; quadL = null; stablesQ = 0; ratesQ = 0;
+    try { if (window.StarVisages) StarVisages.pause('scan'); } catch (e) { }   // la caméra est partagée : la reconnaissance du personnel s'arrête pendant le scan et reprend toute seule
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msgQ("Caméra non disponible ici : utilisez « Image de démonstration » ou la saisie à la main.", false); return; }
     navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: face }, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false }).then(function (s) {
       flux = s; var v = $('#video'); v.srcObject = s; v.play && v.play().catch(function () { }); msgQ('Cherche la pièce…');
