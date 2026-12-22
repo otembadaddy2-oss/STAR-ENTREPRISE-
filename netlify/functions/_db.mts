@@ -13,7 +13,7 @@ export function db() {
 // Version du schéma = empreinte du texte de ensureSchema() ci-dessous (vérifiée par tools/test-schema.mts).
 // Quand tu modifies une instruction du schéma : lance « node --experimental-strip-types tools/test-schema.mts --ecrire »
 // pour mettre à jour cette ligne. Sans cela, la base ne serait pas mise à jour (le test échoue pour te le rappeler).
-const SCHEMA_VERSION = "f3e56f5aa91a15a3";
+const SCHEMA_VERSION = "1eb11d42de06a274";
 
 // Idempotent schema setup — safe to call on every cold start.
 // Rapide : les ~80 instructions ne sont rejouées que si SCHEMA_VERSION a changé depuis la dernière fois
@@ -919,6 +919,22 @@ export async function ensureSchema() {
   await sql`CREATE TABLE IF NOT EXISTS starvibe_sarah_depots (id SERIAL PRIMARY KEY, empreinte TEXT NOT NULL, montant INTEGER NOT NULL, numero TEXT NOT NULL DEFAULT '', message TEXT NOT NULL DEFAULT '', statut TEXT NOT NULL DEFAULT 'attente', commande_id INTEGER, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
   await sql`CREATE INDEX IF NOT EXISTS starvibe_sarah_depots_idx ON starvibe_sarah_depots (statut, id)`;
   await sql`CREATE INDEX IF NOT EXISTS starvibe_sarah_depots_emp_idx ON starvibe_sarah_depots (empreinte, created_at)`;
+  // STAR ACCUEIL · Visages (reconnaissance du personnel, liste des personnes interdites d'accès) : seuls des descripteurs (128 nombres) CHIFFRÉS sont gardés, jamais les photos du personnel ;
+  // les vignettes de contrôle (visage non enregistré, correspondance possible) sont chiffrées et effacées après 7 jours ; les appareils (tablette d'accueil) ont un jeton propre, révocable.
+  await sql`CREATE TABLE IF NOT EXISTS starvibe_visages_personnes (id SERIAL PRIMARY KEY, nom TEXT NOT NULL, poste TEXT NOT NULL DEFAULT '', actif BOOLEAN NOT NULL DEFAULT true, informe_le DATE, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`CREATE TABLE IF NOT EXISTS starvibe_visages_desc (id SERIAL PRIMARY KEY, personne_id INTEGER NOT NULL, desc_chiffre TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`CREATE INDEX IF NOT EXISTS starvibe_visages_desc_idx ON starvibe_visages_desc (personne_id)`;
+  await sql`CREATE TABLE IF NOT EXISTS starvibe_visages_interdits (id SERIAL PRIMARY KEY, libelle TEXT NOT NULL, motif TEXT NOT NULL, decide_par TEXT NOT NULL DEFAULT '', actif BOOLEAN NOT NULL DEFAULT true, vignette_chiffre TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`CREATE TABLE IF NOT EXISTS starvibe_visages_interdits_desc (id SERIAL PRIMARY KEY, interdit_id INTEGER NOT NULL, desc_chiffre TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`CREATE INDEX IF NOT EXISTS starvibe_visages_interdits_desc_idx ON starvibe_visages_interdits_desc (interdit_id)`;
+  await sql`CREATE TABLE IF NOT EXISTS starvibe_visages_appareils (id SERIAL PRIMARY KEY, nom TEXT NOT NULL, jeton_hash TEXT NOT NULL UNIQUE, sens TEXT NOT NULL DEFAULT 'entree', zone TEXT NOT NULL DEFAULT 'accueil', actif BOOLEAN NOT NULL DEFAULT true, derniere_vue TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`CREATE TABLE IF NOT EXISTS starvibe_visages_journal (id SERIAL PRIMARY KEY, type TEXT NOT NULL, personne_id INTEGER, interdit_id INTEGER, appareil_id INTEGER, score REAL, statut TEXT NOT NULL DEFAULT 'ok', note TEXT NOT NULL DEFAULT '', vignette_chiffre TEXT NOT NULL DEFAULT '', par TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`CREATE INDEX IF NOT EXISTS starvibe_visages_journal_idx ON starvibe_visages_journal (created_at)`;
+  await sql`CREATE INDEX IF NOT EXISTS starvibe_visages_journal_statut_idx ON starvibe_visages_journal (statut, id)`;
+  await sql`CREATE INDEX IF NOT EXISTS starvibe_visages_journal_pers_idx ON starvibe_visages_journal (personne_id, id)`;
+  // Photos envoyées à Sarah par la direction pour inscrire une personne : gardées chiffrées le temps que l'écran d'accueil les lise, puis EFFACÉES (3 jours au plus).
+  await sql`CREATE TABLE IF NOT EXISTS starvibe_visages_file (id SERIAL PRIMARY KEY, genre TEXT NOT NULL DEFAULT 'personne', nom TEXT NOT NULL, poste TEXT NOT NULL DEFAULT '', motif TEXT NOT NULL DEFAULT '', force BOOLEAN NOT NULL DEFAULT false, empreinte TEXT NOT NULL DEFAULT '', image_chiffre TEXT NOT NULL DEFAULT '', statut TEXT NOT NULL DEFAULT 'attente', resultat TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`CREATE INDEX IF NOT EXISTS starvibe_visages_file_idx ON starvibe_visages_file (statut, id)`;
   // Publications du groupe (WhatsApp, TikTok, Facebook…) connues de Sarah, et catalogues/documents ajoutés par l'équipe depuis la console (avec ou sans prix).
   await sql`CREATE TABLE IF NOT EXISTS starvibe_sarah_publications (id SERIAL PRIMARY KEY, plateforme TEXT NOT NULL DEFAULT '', publie_le DATE NOT NULL DEFAULT CURRENT_DATE, titre TEXT NOT NULL DEFAULT '', texte TEXT NOT NULL DEFAULT '', lien TEXT NOT NULL DEFAULT '', avec_prix BOOLEAN NOT NULL DEFAULT false, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
   await sql`CREATE TABLE IF NOT EXISTS starvibe_sarah_docs (cle TEXT PRIMARY KEY, titre TEXT NOT NULL DEFAULT '', fichier TEXT NOT NULL DEFAULT '', avec_prix BOOLEAN NOT NULL DEFAULT false, token TEXT NOT NULL, octets BYTEA NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;

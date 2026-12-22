@@ -120,10 +120,10 @@ try {
   // ================= 2. Sarah fixe le montant : le SYSTÈME ajoute le bloc de paiement =================
   const tR = tel(80); await texte(tR, "PAIETEST-robe-120 bonjour"); await pause();
   const cR = await commande(tR); const repR = dernierEnvoi(tR)?.texte || "";
-  ok(!!cR && cR.montant === 120000 && cR.statut === "recue" && /Mobile Money au \+242 06 656 50 50/.test(repR) && /Montant exact : 120 000 FCFA/.test(repR) && new RegExp(`Référence : CMD-${cR.id}\\b`).test(repR) && !/\[\[/.test(repR), "robe à 120 000 : la commande porte le montant et le client reçoit le bloc (numéro de paiement, montant exact, référence)");
+  ok(!!cR && cR.montant === 120000 && cR.statut === "recue" && /MTN Mobile Money ou Airtel Money, au \+242 06 656 50 50/.test(repR) && /Montant exact : 120 000 FCFA/.test(repR) && new RegExp(`Référence : CMD-${cR.id}\\b`).test(repR) && !/\[\[/.test(repR), "robe à 120 000 : la commande porte le montant et le client reçoit le bloc (numéro de paiement, montant exact, référence)");
   ok(((await sql`SELECT montant_source FROM starvibe_sarah_commandes WHERE id = ${cR.id}`) as any[])[0].montant_source === "sarah" && /ne partagez jamais votre code secret/i.test(repR), "le montant est noté « fixé par Sarah » ; le bloc rappelle de ne jamais partager son code secret");
   let n0 = envoisWa.length; const tR2 = tel(81); await texte(tR2, "PAIETEST-robe-90"); await pause();
-  const cR2 = await commande(tR2); ok(!!cR2 && cR2.montant === 0 && !/Montant exact|Mobile Money au/.test(dernierEnvoi(tR2)?.texte || "") && /100 000 à 150 000/.test(alertesDir(n0)) && /NON enregistré/.test(alertesDir(n0)), "robe à 90 000 (hors tarif) : montant NON enregistré, aucun bloc de paiement, la direction est alertée");
+  const cR2 = await commande(tR2); ok(!!cR2 && cR2.montant === 0 && !/Montant exact|656 50 50/.test(dernierEnvoi(tR2)?.texte || "") && /100 000 à 150 000/.test(alertesDir(n0)) && /NON enregistré/.test(alertesDir(n0)), "robe à 90 000 (hors tarif) : montant NON enregistré, aucun bloc de paiement, la direction est alertée");
   n0 = envoisWa.length; const tK = tel(89); await texte(tK, "PAIETEST-casa"); await pause();
   const cK = await commande(tK); ok(!!cK && cK.montant === 0 && !/Montant exact/.test(dernierEnvoi(tK)?.texte || "") && /STAR CASA ne sont pas encore confirmés/.test(alertesDir(n0)), "STAR CASA : aucun prix confirmé, donc aucun montant fixé par Sarah (la direction le fixe avec PRIX n)");
   n0 = envoisWa.length; const tKb = tel(92); await texte(tKb, "PAIETEST-livre-faux"); await pause();
@@ -193,7 +193,7 @@ try {
   // ================= 8. La consigne de Sarah =================
   const C = S.CONSIGNE_CANAL;
   ok(/PAIEMENT AUTOMATIQUE/.test(C) && /Manuscrite 12 550 FCFA, BD 10 550 FCFA, les deux versions 23 100 FCFA/.test(C) && /de 100 000 à 150 000 FCFA/.test(C) && /10 500 FCFA, prix fixe/.test(C) && /\[\[MONTANT: 150000\]\]/.test(C) && /\[\[PAIEMENT_FAIT/.test(C), "consigne : tarifs confirmés (livre, robes, consultation) et marqueurs MONTANT / PAIEMENT_FAIT");
-  ok(/tu n'écris donc jamais le numéro de paiement ni la référence/.test(C) && /sans jamais affirmer que le paiement est reçu/.test(C) && /Airtel Money : tu ne promets pas/.test(C) && /AUCUN montant/.test(C), "consigne : Sarah n'écrit pas elle-même le numéro, n'affirme jamais qu'un paiement est reçu, ne promet rien pour Airtel Money, ne fixe aucun prix non confirmé");
+  ok(/tu n'écris donc jamais le numéro de paiement ni la référence/.test(C) && /sans jamais affirmer que le paiement est reçu/.test(C) && /RÉSEAUX : un client MTN Mobile Money comme un client Airtel Money peut payer ce numéro/.test(C) && !/Airtel Money : tu ne promets pas/.test(C) && /AUCUN montant/.test(C), "consigne : Sarah n'écrit pas elle-même le numéro, n'affirme jamais qu'un paiement est reçu, ne promet rien pour Airtel Money, ne fixe aucun prix non confirmé");
   ok(!/l'équipe vérifie le paiement, puis le PDF part après validation/.test(C) && /le système le reconnaît, envoie la carte « Paiement effectué » puis le PDF/.test(C), "consigne : l'ancienne règle « l'équipe valide le PDF » est remplacée pour le livre");
   ok(!/sk-ant|password\s*[:=]|JWT_SECRET/i.test(C + (await import("../netlify/functions/_sarah_savoir.mts")).SAVOIR_SARAH), "aucun secret dans la consigne ni dans le savoir");
 } finally {

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000c24">
+<title>STAR ACCUEIL · Visages</title>
+<link rel="icon" href="img/icone-192.png">
+<link rel="stylesheet" href="visages.css">
+</head>
+<body>
+<header class="haut">
+  <div class="marque"><img src="img/logo-star.webp" alt="" width="34" height="34"><div>STAR ACCUEIL<small>Poste de contrôle des visages</small></div></div>
+  <div class="puces" aria-live="polite">
+    <span class="puce" id="pCamera"><i></i><span>Caméra</span></span>
+    <span class="puce" id="pServeur"><i></i><span>Serveur</span></span>
+    <span class="puce" id="pAppareil"><i></i><span>Écran non relié</span></span>
+    <button class="bouton" id="bReglages" type="button">⚙ Réglages et inscriptions</button>
+    <a class="bouton" href="index.html">‹ Retour à l'accueil</a>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="carte" id="cPresence">
+      <h2>Personnel <span class="mini" id="presenceHeure"></span></h2>
+      <div class="compteurs">
+        <div class="compteur"><b id="nPresents">–</b><span>présents</span></div>
+        <div class="compteur"><b id="nPartis">–</b><span>repartis</span></div>
+        <div class="compteur"><b id="nAbsents">–</b><span>pas encore vus</span></div>
+        <div class="compteur"><b id="nInconnus">–</b><span>visages non enregistrés aujourd'hui</span></div>
+      </div>
+      <div class="personnes" id="listePersonnes"></div>
+    </div>
+    <div class="carte" id="cFlux"><h2>Dernières détections</h2><ul class="flux" id="flux"><li class="vide">Rien pour le moment : la caméra se met à jour toute seule.</li></ul></div>
+  </section>
+  <aside>
+    <div class="carte" id="cAlertes"><h2>À vérifier <span class="puce" id="nAlertes">0</span></h2><div id="listeAlertes"><p class="vide">Aucune alerte.</p></div></div>
+    <div class="carte" id="cFile"><h2>Photos envoyées à Sarah</h2>
+      <p class="mini" id="etatFile">Envoyez à Sarah (WhatsApp, depuis le numéro de la direction) la photo de la personne avec en légende <b>INSCRIRE Prénom Nom, poste</b>. Cet écran la lit tout seul, inscrit la personne, puis la photo est effacée.</p>
+    </div>
+    <div class="carte"><h2>Comment ça marche</h2><p class="mini">La reconnaissance se fait <b>sur cet appareil</b> : seuls des vecteurs de 128 nombres (jamais la vidéo ni les photos) vont au serveur. Un visage n'est reconnu qu'après plusieurs images concordantes, et, si l'option est activée dans les Réglages, un clignement des yeux évite qu'une photo présentée à la caméra soit prise pour une personne. Une alerte veut toujours dire « à vérifier par une personne », jamais « intrus ».</p></div>
+  </aside>
+</main>
+
+<!-- Cercle caméra : discret, haute définition ; un toucher l'agrandit -->
+<div class="cercle" id="cercle" data-e="aucun">
+  <div class="rond" id="rond" role="button" tabindex="0" aria-label="Agrandir ou réduire l'image de la caméra"><video id="vue" autoplay muted playsinline></video><div class="vide-cam" id="videCam">Caméra arrêtée</div></div>
+  <div class="etiq" id="etiq"><small id="etiqDetail">Aucun visage</small></div>
+</div>
+
+<!-- Première utilisation : relier cet écran -->
+<div class="lier" id="lier" hidden>
+  <div role="dialog" aria-modal="true" aria-labelledby="lierT">
+    <h2 id="lierT">Relier cet écran à STAR ACCUEIL</h2>
+    <p class="mini" style="margin-bottom:14px">À faire une seule fois par écran, par la direction. Le mot de passe n'est jamais gardé : l'écran reçoit seulement un jeton, que la direction peut révoquer.</p>
+    <div class="deux"><div class="champ"><label for="lUser">Identifiant</label><input id="lUser" autocomplete="username" autocapitalize="none"></div><div class="champ"><label for="lPass">Mot de passe</label><input id="lPass" type="password" autocomplete="current-password"></div></div>
+    <div class="champ"><label for="lNom">Nom de cet écran</label><input id="lNom" value="Accueil principal" maxlength="60"></div>
+    <div class="deux"><div class="champ"><label for="lSens">Cette caméra surveille</label><select id="lSens"><option value="entree">Les entrées</option><option value="sortie">Les sorties</option><option value="auto">Entrées et sorties (une seule porte)</option></select></div><div class="champ"><label for="lZone">Zone</label><select id="lZone"><option value="accueil">Accueil (les visiteurs sont normaux)</option><option value="reservee">Zone réservée (tout visage non enregistré est signalé)</option></select></div></div>
+    <div class="erreur" id="lErr" role="alert"></div>
+    <div class="actions"><button class="bouton or" id="bLier" type="button">Relier et démarrer la caméra</button><a class="bouton" href="index.html">Annuler</a></div>
+  </div>
+</div>
+
+<!-- Réglages, inscriptions, personnes interdites -->
+<dialog id="dReglages" aria-labelledby="dlgT">
+  <div class="dlg-t"><h2 id="dlgT">Réglages et inscriptions</h2><button class="bouton" id="bFermer" type="button">Fermer</button></div>
+  <div class="onglets" role="tablist" id="onglets"><button class="on" data-o="personnel" type="button">Personnel</button><button data-o="interdits" type="button">Personnes interdites</button><button data-o="ecran" type="button">Cet écran</button><button data-o="reglages" type="button">Réglages</button></div>
+  <div class="dlg-c">
+    <div id="staffVerrou">
+      <p class="mini" style="margin-bottom:12px">Pour inscrire du personnel ou changer les réglages, connectez-vous avec votre compte de la direction (la connexion n'est gardée que dans cet onglet).</p>
+      <div class="deux"><div class="champ"><label for="sUser">Identifiant</label><input id="sUser" autocomplete="username" autocapitalize="none"></div><div class="champ"><label for="sPass">Mot de passe</label><input id="sPass" type="password" autocomplete="current-password"></div></div>
+      <div class="erreur" id="sErr" role="alert"></div><button class="bouton or" id="bStaff" type="button">Se connecter</button>
+    </div>
+    <div id="staffOk" hidden>
+      <section data-p="personnel">
+        <div class="note">Inscrivez le personnel avec <b>2 ou 3 photos de face</b> par personne, bien éclairées, un seul visage. Le nom se lit dans le nom du fichier (<i>Marie_Ngoma.jpg</i>) et peut être corrigé. Plusieurs photos au même nom = même personne. Les photos ne sont <b>pas gardées</b> : seuls des vecteurs chiffrés le sont. Vous pouvez aussi simplement les envoyer à Sarah sur WhatsApp.</div>
+        <label class="coche"><input type="checkbox" id="fInforme"> Le personnel a été informé de la reconnaissance faciale à l'accueil (recommandé, mais pas obligatoire pour l'utiliser)</label>
+        <div class="actions"><label class="bouton or" for="fPhotos">Choisir des photos…</label><input id="fPhotos" type="file" accept="image/*" multiple hidden><button class="bouton" id="bInscrire" type="button" disabled>Analyser et inscrire</button></div>
+        <div class="lignes-photo" id="lignesPhotos"></div>
+        <h2 style="font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:var(--lueur);margin:18px 0 8px">Personnel inscrit</h2>
+        <div class="defil"><table><thead><tr><th>Nom</th><th>Poste</th><th>Photos</th><th>Informé(e) le</th><th></th></tr></thead><tbody id="tabPersonnes"></tbody></table></div>
+      </section>
+      <section data-p="interdits" hidden>
+        <div class="note">Réservé à une <b>décision écrite de la direction</b>. Quand la caméra croit reconnaître une de ces personnes, la direction reçoit « correspondance POSSIBLE » avec les deux photos à comparer : jamais une accusation.</div>
+        <div class="deux"><div class="champ"><label for="iNom">Nom ou description</label><input id="iNom" maxlength="80" placeholder="Ex. Homme à la casquette bleue"></div><div class="champ"><label for="iPar">Décidé par</label><input id="iPar" maxlength="80" placeholder="Nom de la personne qui décide"></div></div>
+        <div class="champ"><label for="iMotif">Motif écrit (obligatoire)</label><input id="iMotif" maxlength="300" placeholder="Ex. Interdit d'accès par décision écrite de la direction du …"></div>
+        <div class="actions"><label class="bouton or" for="iPhoto">Choisir la photo…</label><input id="iPhoto" type="file" accept="image/*" hidden><button class="bouton" id="bInterdit" type="button">Analyser et ajouter</button></div>
+        <div class="erreur" id="iErr" role="alert"></div>
+        <div class="defil"><table><thead><tr><th>Photo</th><th>Personne</th><th>Motif et décision</th><th></th></tr></thead><tbody id="tabInterdits"></tbody></table></div>
+      </section>
+      <section data-p="ecran" hidden>
+        <div id="infoEcran"></div>
+        <div class="champ"><label for="eCam">Caméra utilisée (haute définition recommandée)</label><select id="eCam"></select></div>
+        <div class="deux"><div class="champ"><label for="eSens">Cette caméra surveille</label><select id="eSens"><option value="entree">Les entrées</option><option value="sortie">Les sorties</option><option value="auto">Entrées et sorties (une seule porte)</option></select></div><div class="champ"><label for="eZone">Zone</label><select id="eZone"><option value="accueil">Accueil</option><option value="reservee">Zone réservée</option></select></div></div>
+        <div class="actions"><button class="bouton or" id="bEcran" type="button">Enregistrer</button><button class="bouton" id="bArret" type="button">Arrêter / reprendre la caméra</button><button class="bouton danger" id="bDelier" type="button">Délier cet écran</button></div>
+        <h2 style="font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:var(--lueur);margin:18px 0 8px">Tous les écrans reliés</h2>
+        <div class="defil"><table><thead><tr><th>Écran</th><th>Rôle</th><th>État</th><th></th></tr></thead><tbody id="tabAppareils"></tbody></table></div>
+      </section>
+      <section data-p="reglages" hidden>
+        <div class="deux"><div class="champ"><label for="rSeuil">Exigence de reconnaissance du personnel : <b id="vSeuil"></b> (plus bas = plus strict)</label><input id="rSeuil" type="range" min="0.35" max="0.6" step="0.01"></div><div class="champ"><label for="rInterdit">Exigence pour les personnes interdites : <b id="vInterdit"></b></label><input id="rInterdit" type="range" min="0.3" max="0.5" step="0.01"></div></div>
+        <div class="deux"><div class="champ"><label for="rMarge">Écart minimal avec la personne la plus proche : <b id="vMarge"></b></label><input id="rMarge" type="range" min="0.02" max="0.2" step="0.01"></div><div class="champ"><label for="rHoraires">Horaires d'ouverture (hors horaires = visage non enregistré signalé)</label><input id="rHoraires" placeholder="07:00-19:00"></div></div>
+        <label class="coche"><input type="checkbox" id="rPhoto"> Exiger un clignement des yeux (empêche qu'une photo montrée à la caméra soit reconnue ; à activer seulement après un essai réussi avec la vraie caméra de cet écran)</label>
+        <label class="coche"><input type="checkbox" id="rHors"> Signaler un visage non enregistré hors des horaires d'ouverture</label>
+        <div id="fiab" class="mini" style="margin:14px 0"></div>
+        <div class="actions"><button class="bouton or" id="bReglagesEnr" type="button">Enregistrer les réglages</button></div>
+      </section>
+      <div class="erreur" id="gErr" role="alert"></div>
+    </div>
+  </div>
+</dialog>
+<script src="visages-coeur.js"></script>
+<script src="visages-moteur.js" data-mode="poste"></script>
+<script src="visages-poste.js"></script>
+</body>
+</html>
