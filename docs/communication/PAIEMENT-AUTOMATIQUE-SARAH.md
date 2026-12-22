@@ -29,7 +29,7 @@ Console Sarah (`starvibe/sarah-admin.html`), carte « Paiement automatique des c
 ## Limites honnêtes
 - Le téléphone de réception doit rester allumé, connecté, avec l'application de transfert de SMS active.
 - Les formats de SMS de MTN/Airtel ne sont pas garantis : la lecture est tolérante et testée sur des modèles ; vérifier avec un petit vrai paiement.
-- Airtel Money vers un numéro MTN : à confirmer auprès des opérateurs ; Sarah ne le promet pas.
+- Paiement d'un réseau à l'autre (Airtel Money vers MTN) : possible, confirmé par Carry (le menu de l'opérateur demande le réseau du destinataire). Le SMS reçu peut avoir une forme différente (numéro de l'expéditeur parfois absent) : dans ce cas Sarah demande le numéro payeur et rapproche par la déclaration du client ; à vérifier au premier vrai paiement Airtel.
 - Un SMS falsifié reçu sur le téléphone de réception pourrait tromper la lecture : d'où le plafond, l'alerte à chaque vente automatique et le rapprochement par numéro.
 
 ## Fichiers
