@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KOMYO — Mon rapport du jour</title>
+<title>KOMYO Daily — Mon rapport du jour</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#FFFBF3">
 <link rel="icon" href="assets/img/icons/komyo-192-v2.png" type="image/png">
@@ -52,12 +52,19 @@
   .hist td{padding:8px 4px;border-top:1px solid var(--line);}
   .hist td.n{text-align:center;font-weight:700;}
   .hist th.n{text-align:center;}
+  .avatar{width:96px;height:96px;border-radius:50%;border:3px dashed var(--gold);background:#fff7e8 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;margin:6px auto 0;padding:0;overflow:hidden;color:var(--dim);}
+  .avatar.has{border-style:solid;font-size:0;}
+  .avtxt{text-align:center;font-size:13px;color:var(--dim);margin:6px 0 0;}
+  .qui{display:flex;align-items:center;gap:12px;margin-bottom:2px;}
+  .qui .pic{width:56px;height:56px;border-radius:50%;background:#fff7e8 center/cover no-repeat;border:2px solid var(--gold);flex:none;display:flex;align-items:center;justify-content:center;font:800 20px 'Sora',Arial,sans-serif;color:var(--ink);}
+  .qui h2{margin:0;font-size:18px;} .qui small{color:var(--dim);font-size:12.5px;}
+  .lien{background:none;border:0;color:var(--coral);font:700 13px 'Sora',Arial,sans-serif;cursor:pointer;padding:6px 0;margin-top:6px;text-decoration:underline;}
   .skel{text-align:center;padding:40px 10px;color:var(--dim);}
 </style>
 </head>
 <body>
 <div class="top">
-  <div class="logo"><img src="assets/img/icons/komyo-192-v2.png" alt="" width="46" height="46"><span>KOMYO · Équipe terrain</span></div>
+  <div class="logo"><img src="assets/img/icons/komyo-192-v2.png" alt="" width="46" height="46"><span>KOMYO Daily · Équipe terrain</span></div>
   <h1 id="titre">Mon rapport du jour</h1>
   <p id="sous">Quelques secondes suffisent. Même avec une petite connexion.</p>
 </div>
@@ -67,11 +74,43 @@
 
   <div id="invalide" class="card" hidden>
     <h2>Lien non valable</h2>
-    <p class="note" id="invalideMsg">Ce lien ne fonctionne plus. Redemande ton lien personnel à STAR ENTREPRISE (Sarah, assistante virtuelle : wa.me/242055972427).</p>
+    <p class="note" id="invalideMsg">Ce lien ne fonctionne pas. Redemande le lien KOMYO Daily à STAR ENTREPRISE.</p>
   </div>
 
+  <div id="inscCard" class="card" hidden>
+    <h2>Bienvenue dans KOMYO Daily 👋</h2>
+    <p class="note">Crée ton profil une seule fois. Ensuite, tu n'auras plus qu'à remplir ton rapport du jour.</p>
+    <button type="button" class="avatar" id="inscPhoto" aria-label="Ajouter ma photo">📷</button>
+    <p class="avtxt">Touche le cercle pour ajouter ta photo</p>
+    <label class="l" for="inscPrenom">Prénom</label>
+    <input type="text" id="inscPrenom" maxlength="60" autocomplete="given-name">
+    <label class="l" for="inscNom">Nom</label>
+    <input type="text" id="inscNom" maxlength="60" autocomplete="family-name">
+    <label class="l" for="inscTel">Numéro de téléphone</label>
+    <input type="text" id="inscTel" inputmode="tel" maxlength="20" placeholder="Ex. 06 000 00 00" autocomplete="tel">
+    <p class="note">Ton numéro sert seulement à te reconnaître. Seule l'équipe STAR ENTREPRISE le voit.</p>
+    <label class="l" for="inscVille">Ville</label>
+    <select id="inscVille"><option value="">Choisis ta ville…</option><option>Pointe-Noire</option><option>Brazzaville</option><option value="__autre">Autre ville</option></select>
+    <input type="text" id="inscVilleAutre" placeholder="Nom de la ville" maxlength="60" style="margin-top:8px" hidden>
+    <div class="err" id="inscErr" role="alert" hidden></div>
+    <button class="cta" id="inscGo" type="button">Créer mon profil</button>
+  </div>
+
+  <div id="profCard" class="card" hidden>
+    <h2>Mon profil</h2>
+    <button type="button" class="avatar" id="profPhoto" aria-label="Changer ma photo">📷</button>
+    <p class="avtxt">Touche le cercle pour changer ta photo</p>
+    <label class="l" for="profPrenom">Prénom</label><input type="text" id="profPrenom" maxlength="60">
+    <label class="l" for="profNom">Nom</label><input type="text" id="profNom" maxlength="60">
+    <div class="err" id="profErr" role="alert" hidden></div>
+    <button class="cta" id="profGo" type="button">Enregistrer</button>
+    <button class="ghost" id="profFermer" type="button">Annuler</button>
+  </div>
+  <input type="file" id="fichierPhoto" accept="image/*" hidden>
+
   <div id="formCard" class="card" hidden>
-    <h2 id="bonjour">Bonjour</h2>
+    <div class="qui"><div class="pic" id="mapic"></div><div><h2 id="bonjour">Bonjour</h2><small id="matel"></small></div></div>
+    <button class="lien" id="monProfil" type="button">Modifier mon profil</button>
     <p class="note">Remplis ton rapport en fin de journée, puis appuie sur « Envoyer mon rapport ». Tu peux le corriger le jour même en le renvoyant.</p>
 
     <label class="l">Pour quel jour ?</label>
@@ -123,20 +162,25 @@
   'use strict';
   var API = '/api/starvibe-terrain';
   var $ = function(id){ return document.getElementById(id); };
-  var jeton = (new URLSearchParams(location.search).get('j') || '').toLowerCase();
+  var qs = new URLSearchParams(location.search);
+  var cleEquipe = (qs.get('k') || '').toLowerCase();
+  var CLE_J = 'komyo-daily-jeton';
+  var jeton = (lire(CLE_J) || '').toLowerCase();
+  var photoNeuve = '';   // photo choisie, redimensionnée (data URL jpeg)
+  var cibleAvatar = null;
   var etat = { jour:'', aujourdhui:'', hier:'', rapports:[], ville:'' };
   var CHAMPS = ['abonnes','comptes','applis','flyers'];
-  var cleBrouillon = 'komyo-terrain-brouillon-' + jeton.slice(0, 8);
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function dateFr(iso){ var p = String(iso).split('-'); var d = new Date(Date.UTC(+p[0], +p[1]-1, +p[2])); return d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', timeZone:'UTC' }); }
+  var cleBrouillon = 'komyo-daily-brouillon';
   function lire(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function ecrire(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
   function oter(k){ try { localStorage.removeItem(k); } catch(e){} }
   function erreur(m){ var e = $('err'); e.textContent = m || ''; e.hidden = !m; }
   function n(id){ var v = parseInt(String($(id).value).replace(/\D/g, ''), 10); return isNaN(v) ? 0 : v; }
 
-  function invalide(msg){ $('chargement').hidden = true; $('formCard').hidden = true; $('invalide').hidden = false; if (msg) $('invalideMsg').textContent = msg; }
+  function invalide(msg){ montrer('invalide'); if (msg) $('invalideMsg').textContent = msg; }
 
   function choisirJour(j){
     etat.jour = j;
@@ -166,21 +210,37 @@
     $('histBody').innerHTML = rows; $('histCard').hidden = !rows;
   }
   function afficherOk(r, corrige){
-    $('formCard').hidden = true; $('okCard').hidden = false;
+    montrer('okCard');
     $('okTitre').textContent = corrige ? 'Rapport corrigé' : 'Rapport envoyé, merci !';
     $('okTxt').textContent = dateFr(r.jour) + ' · ' + r.ville + (r.zone ? ' · ' + r.zone : '');
     $('recap').innerHTML = '<div><b>' + r.abonnes + '</b><span>Abonnés</span></div><div><b>' + r.comptes + '</b><span>Comptes</span></div><div><b>' + r.applis + '</b><span>Applis</span></div>';
     window.scrollTo(0, 0);
   }
 
+  function initiale(prenom, nom){ return ((prenom || nom || '?').trim().charAt(0) || '?').toUpperCase(); }
+  function poserAvatar(el, url, prenom, nom){
+    if (url) { el.style.backgroundImage = 'url("' + url + '")'; el.textContent = ''; el.classList.add('has'); }
+    else { el.style.backgroundImage = ''; el.classList.remove('has'); if (el.classList.contains('avatar')) el.textContent = '📷'; else el.textContent = initiale(prenom, nom); }
+  }
+  function montrer(id){ ['chargement','invalide','inscCard','profCard','formCard','okCard'].forEach(function(c){ $(c).hidden = (c !== id); }); window.scrollTo(0, 0); }
+
   function charger(){
-    if (!/^[0-9a-f]{32}$/.test(jeton)) return invalide();
+    if (!/^[0-9a-f]{32}$/.test(jeton)) {
+      // pas encore inscrit sur ce téléphone : il faut le lien d'équipe
+      $('chargement').hidden = true;
+      if (/^[0-9a-f]{32}$/.test(cleEquipe)) { montrer('inscCard'); return; }
+      return invalide();
+    }
     fetch(API + '?j=' + encodeURIComponent(jeton)).then(function(r){ return r.json().then(function(d){ return { ok:r.ok, d:d }; }); }).then(function(x){
-      if (!x.ok) return invalide(x.d && x.d.error);
-      var d = x.d;
+      if (!x.ok) {   // profil réinitialisé ou désactivé : on repart de l'inscription si on a le lien d'équipe
+        oter(CLE_J); jeton = '';
+        if (/^[0-9a-f]{32}$/.test(cleEquipe)) return montrer('inscCard');
+        return invalide('Ton profil n\u2019est plus actif. Redemande le lien KOMYO Daily à STAR ENTREPRISE.');
+      }
+      var d = x.d; profil = d;
       etat.aujourdhui = d.aujourdhui; etat.hier = d.hier; etat.rapports = d.rapports || []; etat.ville = d.ville || '';
-      $('chargement').hidden = true; $('formCard').hidden = false;
-      $('bonjour').textContent = 'Bonjour ' + (d.prenom ? d.prenom : d.nom) + ' 👋';
+      montrer('formCard');
+      afficherEntete();
       var dernier = etat.rapports[0];
       poserVille(d.ville || (dernier && dernier.ville) || '');
       var br = lire(cleBrouillon);
@@ -190,10 +250,69 @@
       }
       afficherHistorique();
     }).catch(function(){
-      $('chargement').textContent = 'Pas de connexion pour le moment. Réessaie dans quelques instants.';
+      $('chargement').hidden = false; $('chargement').textContent = 'Pas de connexion pour le moment. Réessaie dans quelques instants.';
       var b = document.createElement('button'); b.className = 'ghost'; b.textContent = 'Réessayer'; b.onclick = function(){ location.reload(); }; $('chargement').appendChild(b);
     });
   }
+  var profil = null;
+  function afficherEntete(){
+    $('bonjour').textContent = 'Bonjour ' + (profil.prenom || profil.nom) + ' 👋';
+    $('matel').textContent = profil.prenom + ' ' + profil.nom + (profil.telephone ? ' · ' + profil.telephone : '');
+    poserAvatar($('mapic'), profil.photo, profil.prenom, profil.nom);
+  }
+
+  // ---- photo : choisie dans la galerie ou prise avec l'appareil, recadrée en carré 256 px (légère, ~15 Ko)
+  function choisirPhoto(cible){ cibleAvatar = cible; $('fichierPhoto').value = ''; $('fichierPhoto').click(); }
+  $('fichierPhoto').addEventListener('change', function(){
+    var f = this.files && this.files[0]; if (!f) return;
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function(){
+      var c = document.createElement('canvas'), T = 256; c.width = T; c.height = T;
+      var cote = Math.min(img.width, img.height), sx = (img.width - cote) / 2, sy = (img.height - cote) / 2;
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, T, T); g.drawImage(img, sx, sy, cote, cote, 0, 0, T, T);
+      URL.revokeObjectURL(url);
+      photoNeuve = c.toDataURL('image/jpeg', 0.82);
+      if (cibleAvatar) poserAvatar(cibleAvatar, photoNeuve);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+  $('inscPhoto').addEventListener('click', function(){ choisirPhoto($('inscPhoto')); });
+  $('profPhoto').addEventListener('click', function(){ choisirPhoto($('profPhoto')); });
+
+  // ---- inscription (une seule fois par téléphone)
+  function villeInsc(){ return $('inscVille').value === '__autre' ? $('inscVilleAutre').value.trim() : $('inscVille').value; }
+  $('inscVille').addEventListener('change', function(){ $('inscVilleAutre').hidden = this.value !== '__autre'; });
+  $('inscGo').addEventListener('click', function(){
+    var e = $('inscErr'); e.hidden = true;
+    var prenom = $('inscPrenom').value.trim(), nom = $('inscNom').value.trim(), tel = $('inscTel').value.trim(), ville = villeInsc();
+    var fail = function(m){ e.textContent = m; e.hidden = false; };
+    if (!prenom || !nom) return fail('Écris ton prénom et ton nom.');
+    if (tel.replace(/\D/g, '').length < 8) return fail('Écris ton numéro de téléphone.');
+    if (!ville) return fail('Choisis ta ville.');
+    var b = $('inscGo'); b.disabled = true; var t = b.textContent; b.textContent = 'Création…';
+    fetch(API, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'inscrire', k:cleEquipe, prenom:prenom, nom:nom, tel:tel, ville:ville, photo:photoNeuve }) }).then(function(r){ return r.json().then(function(d){ return { ok:r.ok, d:d }; }); }).then(function(x){
+      b.disabled = false; b.textContent = t;
+      if (!x.ok) return fail((x.d && x.d.error) || 'Inscription impossible.');
+      jeton = x.d.jeton; ecrire(CLE_J, jeton); photoNeuve = ''; $('chargement').hidden = false; charger();
+    }).catch(function(){ b.disabled = false; b.textContent = t; fail('Pas de réseau pour le moment. Réessaie dans quelques instants.'); });
+  });
+
+  // ---- modifier mon profil
+  $('monProfil').addEventListener('click', function(){
+    photoNeuve = ''; $('profPrenom').value = profil.prenom; $('profNom').value = profil.nom; $('profErr').hidden = true;
+    poserAvatar($('profPhoto'), profil.photo); montrer('profCard');
+  });
+  $('profFermer').addEventListener('click', function(){ photoNeuve = ''; montrer('formCard'); });
+  $('profGo').addEventListener('click', function(){
+    var b = $('profGo'); b.disabled = true;
+    fetch(API, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'profil', j:jeton, prenom:$('profPrenom').value.trim(), nom:$('profNom').value.trim(), photo:photoNeuve }) }).then(function(r){ return r.json().then(function(d){ return { ok:r.ok, d:d }; }); }).then(function(x){
+      b.disabled = false;
+      if (!x.ok) { $('profErr').textContent = (x.d && x.d.error) || 'Enregistrement impossible.'; $('profErr').hidden = false; return; }
+      profil.prenom = x.d.prenom; profil.nom = x.d.nom; profil.photo = x.d.photo || profil.photo; photoNeuve = '';
+      afficherEntete(); montrer('formCard');
+    }).catch(function(){ b.disabled = false; $('profErr').textContent = 'Pas de réseau pour le moment.'; $('profErr').hidden = false; });
+  });
 
   function brouillon(){
     var o = { jour: etat.jour, ville: villeChoisie(), zone: $('zone').value, commentaire: $('commentaire').value };
@@ -232,7 +351,7 @@
   $('jAuj').addEventListener('click', function(){ choisirJour(etat.aujourdhui); });
   $('jHier').addEventListener('click', function(){ choisirJour(etat.hier); });
   $('envoyer').addEventListener('click', envoyer);
-  $('modifier').addEventListener('click', function(){ $('okCard').hidden = true; $('formCard').hidden = false; choisirJour(etat.jour); });
+  $('modifier').addEventListener('click', function(){ montrer('formCard'); choisirJour(etat.jour); });
   window.addEventListener('online', function(){ if (!$('err').hidden && /réseau/.test($('err').textContent)) erreur(''); });
 
   charger();

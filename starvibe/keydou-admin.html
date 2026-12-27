@@ -222,23 +222,15 @@
   <!-- COMMERCIAUX DE TERRAIN : rapports journaliers, qui a rapporté, qui manque -->
   <div id="paneTerr" hidden>
     <div class="formcard" style="margin-bottom:12px">
-      <b>Rapports des commerciaux de terrain</b>
-      <p class="muted" style="margin:6px 0 0;line-height:1.55">Chaque commercial reçoit <b>son lien personnel</b> et remplit son rapport en fin de journée (abonnés, comptes ouverts, applications téléchargées). Tout arrive ici en direct. Ne partage le lien qu'avec la personne concernée.</p>
+      <b>KOMYO Daily — rapports des commerciaux de terrain</b>
+      <p class="muted" style="margin:6px 0 0;line-height:1.55">Tu envoies <b>le même lien à tous</b> par WhatsApp. Chacun crée son profil une fois (photo, nom, prénom, téléphone, ville), puis remplit son rapport en fin de journée. Tout arrive ici en direct.</p>
+      <div class="lnkbox" style="margin-top:10px;word-break:break-all;background:rgba(255,255,255,.06);border:1.5px dashed var(--gold);border-radius:10px;padding:9px 11px;font-size:12.5px" id="terrLien">…</div>
+      <div class="bar" style="margin-top:8px"><button class="btn main" id="terrCopieLien" type="button">Copier le lien</button> <a class="btn ok" id="terrWaLien" style="text-decoration:none;display:inline-block" href="#" target="_blank" rel="noopener">Envoyer par WhatsApp</a> <button class="btn del" id="terrNouvCle" type="button">Nouveau lien d’équipe</button></div>
       <div class="bar" style="margin-top:10px"><label class="muted" for="terrJour">Jour</label> <input id="terrJour" type="date" style="padding:8px;border-radius:10px"> <button class="btn" id="terrOk" type="button">Afficher</button> <button class="btn ok" id="terrCopier" type="button">Copier le point du jour</button> <button class="btn" id="terrExcel" type="button">⬇ Excel (30 jours)</button></div>
     </div>
     <div class="stats" id="terrStats"></div>
     <div class="muted" id="terrMsg" style="margin-bottom:8px"></div>
-    <div class="tablewrap"><table style="min-width:860px"><thead><tr><th>Commercial</th><th>Rapport</th><th>Ville · lieu</th><th>Abonnés</th><th>Comptes</th><th>Applis</th><th>Flyers</th><th>Mot du jour</th><th>7 jours</th><th>Lien</th></tr></thead><tbody id="terrBody"></tbody></table></div>
-    <div class="formcard" style="margin-top:14px">
-      <b>Ajouter un commercial</b>
-      <div class="grid" style="margin-top:10px">
-        <div class="field"><label for="terrNom">Nom</label><input id="terrNom" type="text" maxlength="60" placeholder="Nom"></div>
-        <div class="field"><label for="terrPrenom">Prénom</label><input id="terrPrenom" type="text" maxlength="60" placeholder="Prénom"></div>
-        <div class="field"><label for="terrVille">Ville</label><select id="terrVille"><option value="">—</option><option>Pointe-Noire</option><option>Brazzaville</option></select></div>
-      </div>
-      <div class="bar"><button class="btn main" id="terrCreer" type="button">Créer son lien</button></div>
-      <div class="msg" id="terrCree" hidden></div>
-    </div>
+    <div class="tablewrap"><table style="min-width:980px"><thead><tr><th>Commercial</th><th>Rapport</th><th>Ville · lieu</th><th>Abonnés</th><th>Comptes</th><th>Applis</th><th>Flyers</th><th>Mot du jour</th><th>7 jours</th><th>Actions</th></tr></thead><tbody id="terrBody"></tbody></table></div>
   </div>
 
   <!-- KEYDOU COMPAGNON : testeurs, abonnés, dépôt, installation, usage -->
@@ -629,15 +621,16 @@
       var d = x.d, R = d.resume; terrDonnees = d; $('terrMsg').textContent = '';
       var ecart = R.totaux.comptes > R.comptesCreesKomyo ? ' <span class="pill warn">plus que les comptes réellement créés</span>' : '';
       $('terrStats').innerHTML = '<div class="stat"><b>' + R.rapporte + ' / ' + R.actifs + '</b><span>Ont rapporté</span></div><div class="stat"><b>' + R.manquants + '</b><span>Rapports manquants</span></div><div class="stat"><b>' + R.totaux.abonnes + '</b><span>Abonnés déclarés</span></div><div class="stat"><b>' + R.totaux.comptes + '</b><span>Comptes déclarés</span></div><div class="stat"><b>' + R.totaux.applis + '</b><span>Applis déclarées</span></div><div class="stat"><b>' + R.comptesCreesKomyo + '</b><span>Comptes KOMYO réellement créés ce jour (tous canaux)</span>' + ecart + '</div>';
+      $('terrLien').textContent = d.lienEquipe;
+      $('terrWaLien').href = 'https://wa.me/?text=' + encodeURIComponent('Bonjour ! Voici KOMYO Daily, le rapport du jour des commerciaux. Ouvre ce lien, crée ton profil (photo, nom, prénom, téléphone) puis remplis ton rapport chaque soir : ' + d.lienEquipe);
       $('terrBody').innerHTML = d.lignes.map(function(l){
         var r = l.rapport, nom = esc((l.prenom ? l.prenom + ' ' : '') + l.nom);
         var statut = !l.actif ? '<span class="pill">Désactivé</span>' : (l.aRapporte ? '<span class="pill pay">Rapporté</span>' + (r.modifieLe ? ' <span class="muted">corrigé</span>' : '') : '<span class="pill warn">Manquant</span>');
-        var wa = 'https://wa.me/?text=' + encodeURIComponent('Bonjour ' + (l.prenom || l.nom) + ', voici ton lien personnel pour envoyer ton rapport du jour KOMYO (ne le partage à personne) : ' + l.lien);
-        return '<tr' + (l.actif ? '' : ' style="opacity:.55"') + '><td><b>' + nom + '</b></td><td>' + statut + '</td><td>' + (r ? esc(r.ville + (r.zone ? ' · ' + r.zone : '')) : '—') + '</td><td>' + (r ? r.abonnes : '—') + '</td><td>' + (r ? r.comptes : '—') + '</td><td>' + (r ? r.applis : '—') + '</td><td>' + (r ? r.flyers : '—') + '</td><td style="max-width:240px">' + (r ? esc(r.commentaire) : '') + '</td><td>' + l.rapports7j + ' j · ' + l.comptes7j + ' cptes</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;min-width:200px"><button class="btn" type="button" data-copie="' + esc(l.lien) + '">Copier</button> <a class="btn ok" style="text-decoration:none;display:inline-block" href="' + esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a> <button class="btn" type="button" data-actif="' + l.id + '" data-etat="' + (l.actif ? '1' : '0') + '">' + (l.actif ? 'Désactiver' : 'Réactiver') + '</button> <button class="btn del" type="button" data-neuf="' + l.id + '">Nouveau lien</button></div></td></tr>';
-      }).join('') || '<tr><td colspan="10" class="muted">Aucun commercial pour l\u2019instant. Ajoute le premier ci-dessous : son lien personnel apparaîtra.</td></tr>';
-      Array.prototype.forEach.call($('terrBody').querySelectorAll('button[data-copie]'), function(b){ b.addEventListener('click', function(){ copier(b.getAttribute('data-copie'), b); }); });
+        var pic = l.photo ? '<img src="' + esc(l.photo) + '" alt="" width="40" height="40" loading="lazy" style="border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--gold)">' : '<span style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none">' + esc(((l.prenom || l.nom || '?').charAt(0) || '?').toUpperCase()) + '</span>';
+        return '<tr' + (l.actif ? '' : ' style="opacity:.55"') + '><td><div style="display:flex;align-items:center;gap:10px;min-width:170px">' + pic + '<div><b>' + nom + '</b><div class="muted">' + esc(l.telephone || '') + '</div></div></div></td><td>' + statut + '</td><td>' + (r ? esc(r.ville + (r.zone ? ' · ' + r.zone : '')) : esc(l.villeFixe || '—')) + '</td><td>' + (r ? r.abonnes : '—') + '</td><td>' + (r ? r.comptes : '—') + '</td><td>' + (r ? r.applis : '—') + '</td><td>' + (r ? r.flyers : '—') + '</td><td style="max-width:240px">' + (r ? esc(r.commentaire) : '') + '</td><td>' + l.rapports7j + ' j · ' + l.comptes7j + ' cptes</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;min-width:150px"><button class="btn" type="button" data-actif="' + l.id + '" data-etat="' + (l.actif ? '1' : '0') + '">' + (l.actif ? 'Désactiver' : 'Réactiver') + '</button> <button class="btn del" type="button" data-neuf="' + l.id + '">Réinitialiser</button></div></td></tr>';
+      }).join('') || '<tr><td colspan="10" class="muted">Personne ne s\u2019est encore inscrit. Envoie le lien ci-dessus par WhatsApp : chaque commercial apparaîtra ici avec sa photo.</td></tr>';
       Array.prototype.forEach.call($('terrBody').querySelectorAll('button[data-actif]'), function(b){ b.addEventListener('click', function(){ var on = b.getAttribute('data-etat') !== '1'; if (!on && !confirm('Désactiver ce commercial ? Son lien ne fonctionnera plus (ses anciens rapports restent).')) return; postTerr({ action:'actif', id:Number(b.getAttribute('data-actif')), actif:on }); }); });
-      Array.prototype.forEach.call($('terrBody').querySelectorAll('button[data-neuf]'), function(b){ b.addEventListener('click', function(){ if (!confirm('Créer un nouveau lien ? L\u2019ancien lien cessera de fonctionner (utile si le lien a été partagé par erreur).')) return; postTerr({ action:'nouveau_lien', id:Number(b.getAttribute('data-neuf')) }).then(function(x){ if (x && x.ok) $('terrMsg').textContent = 'Nouveau lien créé. Clique sur Copier ou WhatsApp pour l\u2019envoyer.'; }); }); });
+      Array.prototype.forEach.call($('terrBody').querySelectorAll('button[data-neuf]'), function(b){ b.addEventListener('click', function(){ if (!confirm('Réinitialiser ce commercial ? Son ancien téléphone ne pourra plus envoyer de rapport ; il pourra se réinscrire avec le même numéro sur son nouveau téléphone.')) return; postTerr({ action:'reinitialiser', id:Number(b.getAttribute('data-neuf')) }).then(function(x){ if (x && x.ok) $('terrMsg').textContent = 'Réinitialisé. Il peut se réinscrire avec le lien d\u2019équipe.'; }); }); });
     }).catch(function(){ if (!silencieux) $('terrMsg').textContent = 'Impossible de charger.'; });
   }
   function postTerr(body){
@@ -651,15 +644,10 @@
     else { var ta = document.createElement('textarea'); ta.value = texte; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch(e){} document.body.removeChild(ta); fin(ok); }
   }
   $('terrOk').addEventListener('click', function(){ loadTerr(); });
-  $('terrCreer').addEventListener('click', function(){
-    var nom = $('terrNom').value.trim(); if (!nom){ $('terrMsg').textContent = 'Écris au moins le nom.'; return; }
-    postTerr({ action:'creer', nom:nom, prenom:$('terrPrenom').value.trim(), ville:$('terrVille').value }).then(function(d){
-      if (!d) return;
-      $('terrNom').value = ''; $('terrPrenom').value = '';
-      var wa = 'https://wa.me/?text=' + encodeURIComponent('Bonjour ' + (d.prenom || d.nom) + ', voici ton lien personnel pour envoyer ton rapport du jour KOMYO (ne le partage à personne) : ' + d.lien);
-      var c = $('terrCree'); c.hidden = false; c.innerHTML = 'Lien créé pour <b>' + esc((d.prenom ? d.prenom + ' ' : '') + d.nom) + '</b> : <span style="word-break:break-all">' + esc(d.lien) + '</span><br><button class="btn" type="button" id="terrCopieNeuf" style="margin-top:8px">Copier le lien</button> <a class="btn ok" style="text-decoration:none;display:inline-block;margin-top:8px" href="' + esc(wa) + '" target="_blank" rel="noopener">Envoyer par WhatsApp</a>';
-      $('terrCopieNeuf').addEventListener('click', function(){ copier(d.lien, this); });
-    });
+  $('terrCopieLien').addEventListener('click', function(){ copier($('terrLien').textContent, this); });
+  $('terrNouvCle').addEventListener('click', function(){
+    if (!confirm('Créer un nouveau lien d\u2019équipe ? L\u2019ancien lien n\u2019acceptera plus de nouvelles inscriptions (les commerciaux déjà inscrits continuent normalement).')) return;
+    postTerr({ action:'nouvelle_cle' }).then(function(d){ if (d) $('terrMsg').textContent = 'Nouveau lien créé : envoie-le aux prochains commerciaux.'; });
   });
   $('terrCopier').addEventListener('click', function(){
     if (!terrDonnees) return;
@@ -671,19 +659,19 @@
   $('terrExcel').addEventListener('click', function(){
     var b = this; b.textContent = 'Préparation…';
     authFetch('/api/starvibe-terrain?equipe=1&export=1').then(function(r){ return r.json(); }).then(function(d){
-      var main = [['Jour','Nom','Prénom','Ville','Lieu','Abonnés','Comptes ouverts','Applis téléchargées','Flyers','Mot du jour','Envoyé le']];
+      var main = [['Jour','Nom','Prénom','Téléphone','Ville','Lieu','Abonnés','Comptes ouverts','Applis téléchargées','Flyers','Mot du jour','Envoyé le']];
       var tot = {};
       (d.lignes || []).forEach(function(l){
-        main.push([l.jour.split('-').reverse().join('/'), l.nom, l.prenom, l.ville, l.zone, l.abonnes, l.comptes, l.applis, l.flyers, l.commentaire, new Date(l.envoyeLe).toLocaleString('fr-FR')]);
+        main.push([l.jour.split('-').reverse().join('/'), l.nom, l.prenom, l.telephone, l.ville, l.zone, l.abonnes, l.comptes, l.applis, l.flyers, l.commentaire, new Date(l.envoyeLe).toLocaleString('fr-FR')]);
         var k = l.nom + ' ' + l.prenom; tot[k] = tot[k] || { j:0, a:0, c:0, p:0, f:0 }; tot[k].j++; tot[k].a += l.abonnes; tot[k].c += l.comptes; tot[k].p += l.applis; tot[k].f += l.flyers;
       });
       var par = [['Commercial','Jours rapportés','Abonnés','Comptes ouverts','Applis','Flyers']];
       Object.keys(tot).sort().forEach(function(k){ var t = tot[k]; par.push([k.trim(), t.j, t.a, t.c, t.p, t.f]); });
       var wb = XLSX.utils.book_new();
-      var w1 = XLSX.utils.aoa_to_sheet(main); w1['!cols'] = [{wch:11},{wch:16},{wch:14},{wch:14},{wch:22},{wch:9},{wch:14},{wch:18},{wch:8},{wch:40},{wch:18}];
+      var w1 = XLSX.utils.aoa_to_sheet(main); w1['!cols'] = [{wch:11},{wch:16},{wch:14},{wch:16},{wch:14},{wch:22},{wch:9},{wch:14},{wch:18},{wch:8},{wch:40},{wch:18}];
       var w2 = XLSX.utils.aoa_to_sheet(par); w2['!cols'] = [{wch:26},{wch:14},{wch:10},{wch:14},{wch:9},{wch:9}];
       XLSX.utils.book_append_sheet(wb, w1, 'Rapports'); XLSX.utils.book_append_sheet(wb, w2, 'Par commercial');
-      XLSX.writeFile(wb, 'Rapports-terrain-KOMYO-' + todayStr() + '.xlsx'); b.textContent = '⬇ Excel (30 jours)';
+      XLSX.writeFile(wb, 'KOMYO-Daily-rapports-' + todayStr() + '.xlsx'); b.textContent = '⬇ Excel (30 jours)';
     }).catch(function(){ b.textContent = 'Échec, réessaie'; });
   });
   $('parrOk').addEventListener('click', loadParr);
