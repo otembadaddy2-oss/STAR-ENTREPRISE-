@@ -10,6 +10,7 @@
 // base (même schéma que la vitrine ALPHA).
 import type { Context, Config } from "@netlify/functions";
 import { getStore } from "@netlify/blobs";
+import { r2Configure, r2Envoyer, r2Supprimer } from "./_stockage_r2.mts";
 import { randomBytes } from "node:crypto";
 import { ensureSchema, db, json } from "./_db.mts";
 import { requireAuth } from "./_auth.mts";
@@ -311,15 +312,17 @@ export default async (req: Request, _context: Context) => {
       }
       if (bytes.byteLength === 0) return json({ error: "Fichier vidéo vide" }, 400);
 
-      const store = getStore("starvibe-videos");
       const blobKey = `${Date.now()}-${randomBytes(4).toString("hex")}`;
-      await store.set(blobKey, bytes, { metadata: { typeMime } });
+      // Cloudflare R2 si les clés sont réglées (la lecture ne coûte alors plus de crédits Netlify) ; sinon, ou si R2 répond mal : Netlify Blobs comme avant.
+      let stockage = "blobs";
+      if (r2Configure()) { try { await r2Envoyer(blobKey, bytes, typeMime); stockage = "r2"; } catch { /* repli : stockage habituel */ } }
+      if (stockage === "blobs") await getStore("starvibe-videos").set(blobKey, bytes, { metadata: { typeMime } });
 
       const moderationStatut = pourEnfants || espace === "jeunes" ? "en_attente" : "approuve";   // KOMYO Jeunes : chaque vidéo est vérifiée par le staff avant d'apparaître
 
       const rows = (await sql`
-        INSERT INTO starvibe_videos (account_id, profile_id, legende, type_mime, blob_key, pour_enfants, moderation_statut, espace)
-        VALUES (${accountId}, ${profileId}, ${legende}, ${typeMime}, ${blobKey}, ${pourEnfants}, ${moderationStatut}, ${espace})
+        INSERT INTO starvibe_videos (account_id, profile_id, legende, type_mime, blob_key, pour_enfants, moderation_statut, espace, stockage)
+        VALUES (${accountId}, ${profileId}, ${legende}, ${typeMime}, ${blobKey}, ${pourEnfants}, ${moderationStatut}, ${espace}, ${stockage})
         RETURNING *
       `) as VideoRow[];
       const created = rows[0];
@@ -353,10 +356,10 @@ export default async (req: Request, _context: Context) => {
       const videoId = Number(earlyBody.videoId);
       if (!videoId) return json({ error: "videoId requis" }, 400);
       const gone = (await sql`
-        DELETE FROM starvibe_videos WHERE id = ${videoId} AND account_id = ${accountId} RETURNING blob_key
-      `) as { blob_key: string }[];
+        DELETE FROM starvibe_videos WHERE id = ${videoId} AND account_id = ${accountId} RETURNING blob_key, stockage
+      `) as { blob_key: string; stockage: string }[];
       if (!gone[0]) return json({ error: "Vidéo introuvable, ou ce n'est pas la tienne." }, 404);
-      try { await getStore("starvibe-videos").delete(gone[0].blob_key); } catch { /* le fichier orphelin ne gêne personne */ }
+      try { if (gone[0].stockage === "r2") await r2Supprimer(gone[0].blob_key); else await getStore("starvibe-videos").delete(gone[0].blob_key); } catch { /* le fichier orphelin ne gêne personne */ }
       return json({ ok: true });
     }
 

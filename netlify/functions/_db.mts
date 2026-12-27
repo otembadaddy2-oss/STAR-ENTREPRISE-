@@ -13,7 +13,7 @@ export function db() {
 // Version du schéma = empreinte du texte de ensureSchema() ci-dessous (vérifiée par tools/test-schema.mts).
 // Quand tu modifies une instruction du schéma : lance « node --experimental-strip-types tools/test-schema.mts --ecrire »
 // pour mettre à jour cette ligne. Sans cela, la base ne serait pas mise à jour (le test échoue pour te le rappeler).
-const SCHEMA_VERSION = "1eb11d42de06a274";
+const SCHEMA_VERSION = "8a98a17df365c197";
 
 // Idempotent schema setup — safe to call on every cold start.
 // Rapide : les ~80 instructions ne sont rejouées que si SCHEMA_VERSION a changé depuis la dernière fois
@@ -349,6 +349,8 @@ export async function ensureSchema() {
   await sql`ALTER TABLE starvibe_videos ADD COLUMN IF NOT EXISTS premium BOOLEAN NOT NULL DEFAULT false`;
   // Vidéo premium : date d'ouverture (avant elle, la vidéo reste « Fermée » même pour un abonné) et affiche (image publique).
   await sql`ALTER TABLE starvibe_videos ADD COLUMN IF NOT EXISTS disponible_le TIMESTAMPTZ`;
+  // Où est le fichier : « blobs » (Netlify, comme avant) ou « r2 » (Cloudflare R2, voir _stockage_r2.mts).
+  await sql`ALTER TABLE starvibe_videos ADD COLUMN IF NOT EXISTS stockage TEXT NOT NULL DEFAULT 'blobs'`;
   await sql`ALTER TABLE starvibe_videos ADD COLUMN IF NOT EXISTS affiche_key TEXT`;
   // espace de la vidéo : general (fil principal), talents, business ou decouverte (PIOUPIOU reste marqué par pour_enfants)
   await sql`ALTER TABLE starvibe_videos ADD COLUMN IF NOT EXISTS espace TEXT NOT NULL DEFAULT 'general'`;
