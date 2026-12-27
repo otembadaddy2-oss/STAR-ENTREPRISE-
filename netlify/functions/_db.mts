@@ -13,7 +13,7 @@ export function db() {
 // Version du schéma = empreinte du texte de ensureSchema() ci-dessous (vérifiée par tools/test-schema.mts).
 // Quand tu modifies une instruction du schéma : lance « node --experimental-strip-types tools/test-schema.mts --ecrire »
 // pour mettre à jour cette ligne. Sans cela, la base ne serait pas mise à jour (le test échoue pour te le rappeler).
-const SCHEMA_VERSION = "8a98a17df365c197";
+const SCHEMA_VERSION = "7bc9268f255054d9";
 
 // Idempotent schema setup — safe to call on every cold start.
 // Rapide : les ~80 instructions ne sont rejouées que si SCHEMA_VERSION a changé depuis la dernière fois
@@ -838,6 +838,14 @@ export async function ensureSchema() {
   await sql`ALTER TABLE starvibe_accounts ADD COLUMN IF NOT EXISTS parrain_id INTEGER`;
   await sql`CREATE UNIQUE INDEX IF NOT EXISTS starvibe_accounts_code_parrain_idx ON starvibe_accounts (code_parrain) WHERE code_parrain IS NOT NULL`;
   await sql`CREATE TABLE IF NOT EXISTS starvibe_connexions (account_id INTEGER NOT NULL, jour DATE NOT NULL, PRIMARY KEY (account_id, jour))`;
+  // Commerciaux de terrain et leurs rapports journaliers (lien personnel secret, sans mot de passe à retenir)
+  await sql`CREATE TABLE IF NOT EXISTS starvibe_commerciaux (id SERIAL PRIMARY KEY, jeton TEXT UNIQUE NOT NULL, nom TEXT NOT NULL, prenom TEXT NOT NULL DEFAULT '', ville TEXT NOT NULL DEFAULT '', actif BOOLEAN NOT NULL DEFAULT true, cree_le TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`ALTER TABLE starvibe_commerciaux ADD COLUMN IF NOT EXISTS telephone TEXT NOT NULL DEFAULT ''`;
+  await sql`ALTER TABLE starvibe_commerciaux ADD COLUMN IF NOT EXISTS photo TEXT NOT NULL DEFAULT ''`;
+  await sql`ALTER TABLE starvibe_commerciaux ADD COLUMN IF NOT EXISTS photo_cle TEXT NOT NULL DEFAULT ''`;
+  await sql`ALTER TABLE starvibe_commerciaux ADD COLUMN IF NOT EXISTS libre BOOLEAN NOT NULL DEFAULT false`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS starvibe_commerciaux_tel ON starvibe_commerciaux (telephone) WHERE telephone <> ''`;
+  await sql`CREATE TABLE IF NOT EXISTS starvibe_rapports_terrain (id SERIAL PRIMARY KEY, commercial_id INTEGER NOT NULL REFERENCES starvibe_commerciaux(id) ON DELETE CASCADE, jour DATE NOT NULL, ville TEXT NOT NULL DEFAULT '', zone TEXT NOT NULL DEFAULT '', abonnes INTEGER NOT NULL DEFAULT 0, comptes INTEGER NOT NULL DEFAULT 0, applis INTEGER NOT NULL DEFAULT 0, flyers INTEGER NOT NULL DEFAULT 0, commentaire TEXT NOT NULL DEFAULT '', envoye_le TIMESTAMPTZ NOT NULL DEFAULT now(), modifie_le TIMESTAMPTZ, UNIQUE (commercial_id, jour))`;
   await sql`CREATE TABLE IF NOT EXISTS starvibe_parrainage_gagnants (mois TEXT NOT NULL, rang INTEGER NOT NULL, account_id INTEGER NOT NULL, amis INTEGER NOT NULL DEFAULT 0, envoye_le TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (mois, rang))`;
 
   // Visites : un appareil compté une fois par jour (identifiant tiré au hasard par l'appareil, aucune adresse IP, aucun nom).
