@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KOMYO — Mon rapport du jour</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFFBF3">
+<link rel="icon" href="assets/img/icons/komyo-192-v2.png" type="image/png">
+<link rel="preload" href="/starvibe/assets/fonts/inter-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/starvibe/assets/fonts/komyo-fonts-v1.css">
+<style>
+  :root{--ink:#241536;--gold:#E8A93D;--coral:#FF6B4A;--cream:#FFFBF3;--dim:#6b5f80;--line:#eee2cc;--ok:#1f8f4a;--err:#b3261e;}
+  *{box-sizing:border-box;}
+  [hidden]{display:none!important;}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:'Inter',Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+  h1,h2,h3{font-family:'Sora',Arial,sans-serif;}
+  .top{background:linear-gradient(135deg,#FF6B4A,#E8A93D);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 26px;border-radius:0 0 26px 26px;}
+  .top .logo{display:flex;align-items:center;gap:10px;}
+  .top .logo img{width:46px;height:auto;background:#fff;border-radius:12px;padding:4px;}
+  .top .logo span{font:700 13px 'Sora',Arial,sans-serif;opacity:.95;}
+  .top h1{margin:12px 0 4px;font-size:26px;line-height:1.15;}
+  .top p{margin:0;font-size:14px;opacity:.95;line-height:1.45;}
+  .wrap{max-width:520px;margin:0 auto;padding:18px 18px calc(60px + env(safe-area-inset-bottom));display:grid;gap:14px;}
+  .card{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 10px 24px -18px rgba(36,21,54,.25);}
+  .card h2{margin:0 0 4px;font-size:18px;}
+  .note{font-size:13px;color:var(--dim);line-height:1.5;margin:6px 0 0;}
+  label.l{display:block;font:700 13px 'Sora',Arial,sans-serif;margin:16px 0 6px;}
+  label.l small{font:500 12px 'Inter',Arial,sans-serif;color:var(--dim);}
+  input[type=text],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font:500 16px 'Inter',Arial,sans-serif;color:var(--ink);background:#fff;}
+  textarea{min-height:84px;resize:vertical;}
+  input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid rgba(232,169,61,.55);outline-offset:1px;}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .seg button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 8px;font:700 14px 'Sora',Arial,sans-serif;color:var(--ink);cursor:pointer;}
+  .seg button.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .num{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;}
+  .num button{height:52px;border-radius:14px;border:1.5px solid var(--line);background:#fff7e8;font:800 26px 'Sora',Arial,sans-serif;color:var(--ink);cursor:pointer;}
+  .num button:active{background:var(--gold);}
+  .num input{height:52px;text-align:center;font:800 24px 'Sora',Arial,sans-serif;padding:0;}
+  .cta{width:100%;border:0;border-radius:16px;padding:16px;font:800 17px 'Sora',Arial,sans-serif;color:#fff;background:linear-gradient(135deg,var(--coral),var(--gold));cursor:pointer;margin-top:20px;}
+  .cta[disabled]{opacity:.6;}
+  .ghost{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px;font:700 14px 'Sora',Arial,sans-serif;color:var(--ink);background:#fff;cursor:pointer;margin-top:10px;}
+  .err{color:var(--err);font-size:14px;font-weight:600;margin-top:12px;line-height:1.45;}
+  .okbox{text-align:center;}
+  .okbox .big{font-size:46px;line-height:1;}
+  .recap{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px;}
+  .recap div{background:#fff7e8;border-radius:14px;padding:10px 4px;text-align:center;}
+  .recap b{display:block;font:800 24px 'Sora',Arial,sans-serif;}
+  .recap span{font-size:11.5px;color:var(--dim);}
+  .hist{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;}
+  .hist th{font:700 11px 'Sora',Arial,sans-serif;text-align:left;color:var(--dim);padding:6px 4px;text-transform:uppercase;letter-spacing:.3px;}
+  .hist td{padding:8px 4px;border-top:1px solid var(--line);}
+  .hist td.n{text-align:center;font-weight:700;}
+  .hist th.n{text-align:center;}
+  .skel{text-align:center;padding:40px 10px;color:var(--dim);}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo"><img src="assets/img/icons/komyo-192-v2.png" alt="" width="46" height="46"><span>KOMYO · Équipe terrain</span></div>
+  <h1 id="titre">Mon rapport du jour</h1>
+  <p id="sous">Quelques secondes suffisent. Même avec une petite connexion.</p>
+</div>
+
+<div class="wrap">
+  <div id="chargement" class="card skel">Chargement…</div>
+
+  <div id="invalide" class="card" hidden>
+    <h2>Lien non valable</h2>
+    <p class="note" id="invalideMsg">Ce lien ne fonctionne plus. Redemande ton lien personnel à STAR ENTREPRISE (Sarah, assistante virtuelle : wa.me/242055972427).</p>
+  </div>
+
+  <div id="formCard" class="card" hidden>
+    <h2 id="bonjour">Bonjour</h2>
+    <p class="note">Remplis ton rapport en fin de journée, puis appuie sur « Envoyer mon rapport ». Tu peux le corriger le jour même en le renvoyant.</p>
+
+    <label class="l">Pour quel jour ?</label>
+    <div class="seg"><button type="button" id="jAuj" class="on">Aujourd'hui</button><button type="button" id="jHier">Hier</button></div>
+    <p class="note" id="jourTxt"></p>
+
+    <label class="l" for="ville">Ville</label>
+    <select id="ville"><option value="">Choisis ta ville…</option><option>Pointe-Noire</option><option>Brazzaville</option><option value="__autre">Autre ville</option></select>
+    <input type="text" id="villeAutre" placeholder="Nom de la ville" maxlength="60" style="margin-top:8px" hidden>
+
+    <label class="l" for="zone">Quartier ou lieu <small>(facultatif)</small></label>
+    <input type="text" id="zone" maxlength="80" placeholder="Ex. Marché Total, Mongo-Mpoukou…" autocomplete="off">
+
+    <label class="l" for="abonnes">Abonnés <small>— personnes qui ont pris un abonnement</small></label>
+    <div class="num"><button type="button" data-m="abonnes" aria-label="moins">−</button><input id="abonnes" type="text" inputmode="numeric" pattern="[0-9]*" value="0" aria-label="Nombre d'abonnés"><button type="button" data-p="abonnes" aria-label="plus">+</button></div>
+
+    <label class="l" for="comptes">Comptes ouverts <small>— nouveaux comptes KOMYO</small></label>
+    <div class="num"><button type="button" data-m="comptes" aria-label="moins">−</button><input id="comptes" type="text" inputmode="numeric" pattern="[0-9]*" value="0" aria-label="Nombre de comptes ouverts"><button type="button" data-p="comptes" aria-label="plus">+</button></div>
+
+    <label class="l" for="applis">Applications téléchargées <small>— installées sur un téléphone</small></label>
+    <div class="num"><button type="button" data-m="applis" aria-label="moins">−</button><input id="applis" type="text" inputmode="numeric" pattern="[0-9]*" value="0" aria-label="Nombre d'applications téléchargées"><button type="button" data-p="applis" aria-label="plus">+</button></div>
+
+    <label class="l" for="flyers">Flyers distribués <small>(facultatif)</small></label>
+    <div class="num"><button type="button" data-m="flyers" aria-label="moins">−</button><input id="flyers" type="text" inputmode="numeric" pattern="[0-9]*" value="0" aria-label="Nombre de flyers distribués"><button type="button" data-p="flyers" aria-label="plus">+</button></div>
+
+    <label class="l" for="commentaire">Un mot sur ta journée <small>(facultatif)</small></label>
+    <textarea id="commentaire" maxlength="600" placeholder="Ce qui a bien marché, les difficultés, les questions des clients…"></textarea>
+
+    <div class="err" id="err" role="alert" hidden></div>
+    <button class="cta" id="envoyer" type="button">Envoyer mon rapport</button>
+  </div>
+
+  <div id="okCard" class="card okbox" hidden>
+    <div class="big">✅</div>
+    <h2 id="okTitre">Rapport envoyé</h2>
+    <p class="note" id="okTxt"></p>
+    <div class="recap" id="recap"></div>
+    <button class="ghost" id="modifier" type="button">Corriger mon rapport</button>
+  </div>
+
+  <div id="histCard" class="card" hidden>
+    <h2>Mes 7 derniers rapports</h2>
+    <table class="hist"><thead><tr><th>Jour</th><th class="n">Abonnés</th><th class="n">Comptes</th><th class="n">Applis</th></tr></thead><tbody id="histBody"></tbody></table>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var API = '/api/starvibe-terrain';
+  var $ = function(id){ return document.getElementById(id); };
+  var jeton = (new URLSearchParams(location.search).get('j') || '').toLowerCase();
+  var etat = { jour:'', aujourdhui:'', hier:'', rapports:[], ville:'' };
+  var CHAMPS = ['abonnes','comptes','applis','flyers'];
+  var cleBrouillon = 'komyo-terrain-brouillon-' + jeton.slice(0, 8);
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function dateFr(iso){ var p = String(iso).split('-'); var d = new Date(Date.UTC(+p[0], +p[1]-1, +p[2])); return d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', timeZone:'UTC' }); }
+  function lire(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function ecrire(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function oter(k){ try { localStorage.removeItem(k); } catch(e){} }
+  function erreur(m){ var e = $('err'); e.textContent = m || ''; e.hidden = !m; }
+  function n(id){ var v = parseInt(String($(id).value).replace(/\D/g, ''), 10); return isNaN(v) ? 0 : v; }
+
+  function invalide(msg){ $('chargement').hidden = true; $('formCard').hidden = true; $('invalide').hidden = false; if (msg) $('invalideMsg').textContent = msg; }
+
+  function choisirJour(j){
+    etat.jour = j;
+    $('jAuj').classList.toggle('on', j === etat.aujourdhui);
+    $('jHier').classList.toggle('on', j === etat.hier);
+    $('jourTxt').textContent = dateFr(j);
+    var r = etat.rapports.filter(function(x){ return x.jour === j; })[0];
+    if (r) { remplir(r); $('envoyer').textContent = 'Envoyer la correction'; }
+    else { CHAMPS.forEach(function(c){ $(c).value = 0; }); $('zone').value = ''; $('commentaire').value = ''; $('envoyer').textContent = 'Envoyer mon rapport'; }
+  }
+  function remplir(r){
+    CHAMPS.forEach(function(c){ $(c).value = r[c] || 0; });
+    $('zone').value = r.zone || ''; $('commentaire').value = r.commentaire || '';
+    poserVille(r.ville);
+  }
+  function poserVille(v){
+    var sel = $('ville'), connue = Array.prototype.some.call(sel.options, function(o){ return o.value === v && v !== '__autre'; });
+    if (connue) { sel.value = v; $('villeAutre').hidden = true; }
+    else if (v) { sel.value = '__autre'; $('villeAutre').hidden = false; $('villeAutre').value = v; }
+  }
+  function villeChoisie(){ return $('ville').value === '__autre' ? $('villeAutre').value.trim() : $('ville').value; }
+
+  function afficherHistorique(){
+    var rows = etat.rapports.map(function(r){
+      return '<tr><td>' + esc(dateFr(r.jour).replace(/^\w+\s/, function(m){ return m.slice(0,3) + ' '; })) + '</td><td class="n">' + r.abonnes + '</td><td class="n">' + r.comptes + '</td><td class="n">' + r.applis + '</td></tr>';
+    }).join('');
+    $('histBody').innerHTML = rows; $('histCard').hidden = !rows;
+  }
+  function afficherOk(r, corrige){
+    $('formCard').hidden = true; $('okCard').hidden = false;
+    $('okTitre').textContent = corrige ? 'Rapport corrigé' : 'Rapport envoyé, merci !';
+    $('okTxt').textContent = dateFr(r.jour) + ' · ' + r.ville + (r.zone ? ' · ' + r.zone : '');
+    $('recap').innerHTML = '<div><b>' + r.abonnes + '</b><span>Abonnés</span></div><div><b>' + r.comptes + '</b><span>Comptes</span></div><div><b>' + r.applis + '</b><span>Applis</span></div>';
+    window.scrollTo(0, 0);
+  }
+
+  function charger(){
+    if (!/^[0-9a-f]{32}$/.test(jeton)) return invalide();
+    fetch(API + '?j=' + encodeURIComponent(jeton)).then(function(r){ return r.json().then(function(d){ return { ok:r.ok, d:d }; }); }).then(function(x){
+      if (!x.ok) return invalide(x.d && x.d.error);
+      var d = x.d;
+      etat.aujourdhui = d.aujourdhui; etat.hier = d.hier; etat.rapports = d.rapports || []; etat.ville = d.ville || '';
+      $('chargement').hidden = true; $('formCard').hidden = false;
+      $('bonjour').textContent = 'Bonjour ' + (d.prenom ? d.prenom : d.nom) + ' 👋';
+      var dernier = etat.rapports[0];
+      poserVille(d.ville || (dernier && dernier.ville) || '');
+      var br = lire(cleBrouillon);
+      choisirJour(etat.aujourdhui);
+      if (br && !etat.rapports.some(function(r){ return r.jour === etat.aujourdhui; })) {
+        try { var b = JSON.parse(br); if (b.jour === etat.aujourdhui) { CHAMPS.forEach(function(c){ if (b[c] != null) $(c).value = b[c]; }); $('zone').value = b.zone || ''; $('commentaire').value = b.commentaire || ''; if (b.ville) poserVille(b.ville); } } catch(e){}
+      }
+      afficherHistorique();
+    }).catch(function(){
+      $('chargement').textContent = 'Pas de connexion pour le moment. Réessaie dans quelques instants.';
+      var b = document.createElement('button'); b.className = 'ghost'; b.textContent = 'Réessayer'; b.onclick = function(){ location.reload(); }; $('chargement').appendChild(b);
+    });
+  }
+
+  function brouillon(){
+    var o = { jour: etat.jour, ville: villeChoisie(), zone: $('zone').value, commentaire: $('commentaire').value };
+    CHAMPS.forEach(function(c){ o[c] = n(c); });
+    ecrire(cleBrouillon, JSON.stringify(o));
+  }
+
+  function envoyer(){
+    erreur('');
+    var ville = villeChoisie();
+    if (!ville) return erreur('Choisis ta ville.');
+    var corps = { action:'envoyer', j:jeton, jour:etat.jour, ville:ville, zone:$('zone').value.trim(), commentaire:$('commentaire').value.trim() };
+    CHAMPS.forEach(function(c){ corps[c] = n(c); });
+    var btn = $('envoyer'); btn.disabled = true; var txt = btn.textContent; btn.textContent = 'Envoi en cours…';
+    brouillon();
+    fetch(API, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(corps) }).then(function(r){ return r.json().then(function(d){ return { ok:r.ok, d:d }; }); }).then(function(x){
+      btn.disabled = false; btn.textContent = txt;
+      if (!x.ok) return erreur((x.d && x.d.error) || 'Envoi impossible.');
+      oter(cleBrouillon);
+      etat.rapports = etat.rapports.filter(function(r){ return r.jour !== x.d.rapport.jour; }); etat.rapports.unshift(x.d.rapport);
+      etat.rapports.sort(function(a, b){ return a.jour < b.jour ? 1 : -1; });
+      afficherHistorique(); afficherOk(x.d.rapport, x.d.corrige);
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = txt;
+      erreur('Pas de réseau pour le moment. Ton rapport est gardé dans ce téléphone : appuie encore sur « Envoyer » dès que la connexion revient.');
+    });
+  }
+
+  // petits boutons − et +
+  Array.prototype.forEach.call(document.querySelectorAll('[data-m],[data-p]'), function(b){
+    b.addEventListener('click', function(){ var c = b.getAttribute('data-m') || b.getAttribute('data-p'); var v = n(c) + (b.hasAttribute('data-p') ? 1 : -1); $(c).value = Math.max(0, v); brouillon(); });
+  });
+  CHAMPS.forEach(function(c){ $(c).addEventListener('input', function(){ this.value = this.value.replace(/\D/g, '').slice(0, 5); brouillon(); }); $(c).addEventListener('focus', function(){ if (this.value === '0') this.select(); }); });
+  ['zone','commentaire','villeAutre'].forEach(function(id){ $(id).addEventListener('input', brouillon); });
+  $('ville').addEventListener('change', function(){ $('villeAutre').hidden = this.value !== '__autre'; brouillon(); });
+  $('jAuj').addEventListener('click', function(){ choisirJour(etat.aujourdhui); });
+  $('jHier').addEventListener('click', function(){ choisirJour(etat.hier); });
+  $('envoyer').addEventListener('click', envoyer);
+  $('modifier').addEventListener('click', function(){ $('okCard').hidden = true; $('formCard').hidden = false; choisirJour(etat.jour); });
+  window.addEventListener('online', function(){ if (!$('err').hidden && /réseau/.test($('err').textContent)) erreur(''); });
+
+  charger();
+})();
+</script>
+</body>
+</html>
