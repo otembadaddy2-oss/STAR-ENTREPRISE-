@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { r2Configure, r2Lire } from "./_stockage_r2.mts";
 
 const exec = promisify(execFile);
 
@@ -144,7 +145,7 @@ async function dependancesReelles(sql: Sql): Promise<Dependances> {
   const { poster } = await import("./_msg.mts");
   const { pushAll } = await import("./_push.mts");
   return {
-    lireVideo: async (k) => { const b = await getStore("starvibe-videos").get(k, { type: "arrayBuffer" }); return b ? Buffer.from(b) : null; },
+    lireVideo: async (k) => { const b = await getStore("starvibe-videos").get(k, { type: "arrayBuffer" }); if (b) return Buffer.from(b); return r2Configure() ? await r2Lire(k) : null; },
     extraire: extraireImages,
     juger: jugerAvecIA,
     poster: (id, m) => poster(sql, id, m),

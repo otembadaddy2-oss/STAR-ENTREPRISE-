@@ -6,11 +6,12 @@ import { getStore } from "@netlify/blobs";
 import { ensureSchema, db } from "./_db.mts";
 import { verifySignature } from "./_premium.mts";
 import { estOfficiel } from "./_pioupiou_officiel.mts";
+import { r2Configure, r2LienLecture } from "./_stockage_r2.mts";
 
 const RECENT = new Map<string, { data: ArrayBuffer; typeMime: string }>();
 const MAX_RECENT_BYTES = 120_000_000;
 // Le drapeau « premium » d'une vidéo est gardé 60 s en mémoire : on évite une requête à la base à chaque morceau de vidéo.
-const META = new Map<string, { premium: boolean; t: number }>();
+const META = new Map<string, { premium: boolean; stockage: string; t: number }>();
 
 export default async (req: Request, _context: Context) => {
   const url = new URL(req.url);
@@ -23,18 +24,25 @@ export default async (req: Request, _context: Context) => {
   const { sql } = db();
   // Les épisodes officiels PIOUPIOU (clé « officiel-… ») sont toujours premium et n'ont pas de ligne en base.
   let premium = estOfficiel(key);
+  let stockage = "blobs";
   if (!premium) {
     const m = META.get(key);
-    if (m && Date.now() - m.t < 60_000) premium = m.premium;
+    if (m && Date.now() - m.t < 60_000) { premium = m.premium; stockage = m.stockage; }
     else {
-      const meta = (await sql`SELECT premium FROM starvibe_videos WHERE blob_key = ${key} LIMIT 1`) as { premium: boolean }[];
+      const meta = (await sql`SELECT premium, stockage FROM starvibe_videos WHERE blob_key = ${key} LIMIT 1`) as { premium: boolean; stockage: string }[];
       premium = Boolean(meta[0]?.premium);
+      stockage = meta[0]?.stockage || "blobs";
       if (META.size > 500) META.clear();
-      META.set(key, { premium, t: Date.now() });
+      META.set(key, { premium, stockage, t: Date.now() });
     }
   }
   if (premium && !verifySignature(key, url.searchParams.get("exp"), url.searchParams.get("sig"))) {
     return new Response("Contenu réservé aux abonnés", { status: 403 });
+  }
+  // Vidéo sur Cloudflare R2 : aucun octet ne passe par Netlify. On redirige vers un lien signé valable 1 h (le lecteur garde ses requêtes « Range »).
+  // Les vidéos premium ont déjà passé le contrôle du lien signé ci-dessus ; le lien R2 est de courte durée et propre à chaque lecture.
+  if (stockage === "r2" && r2Configure()) {
+    return new Response(null, { status: 302, headers: { location: r2LienLecture(key, premium ? 600 : 3600), "cache-control": premium ? "private, max-age=120" : "public, max-age=300" } });
   }
   const cacheControl = premium ? "private, max-age=3600" : "public, max-age=31536000, immutable";
 
