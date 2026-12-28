@@ -6,8 +6,11 @@ import { getDatabase } from "@netlify/database";
 
 let initialized = false;
 
+// Un seul client (et donc un seul « tuyau » de connexions) par instance de la fonction, réutilisé par toutes les requêtes qu'elle traite.
+// Avant, chaque appel à db() créait un nouveau client : sous forte charge, des centaines de connexions s'ouvraient en même temps (test de charge : « too many clients »).
+let clientDb: ReturnType<typeof getDatabase> | null = null;
 export function db() {
-  return getDatabase();
+  return (clientDb ??= getDatabase());
 }
 
 // Version du schéma = empreinte du texte de ensureSchema() ci-dessous (vérifiée par tools/test-schema.mts).

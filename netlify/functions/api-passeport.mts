@@ -10,7 +10,7 @@ const brut = (v: unknown) => String(v ?? "").toUpperCase().replace(/[^A-Z0-9-]/g
 
 async function traiter(req: Request, _context: Context): Promise<Response> {
   await ensurePasseport();
-  const sql = db().sql, m = creerMoteur(sql), cpt = creerComptes(sql), aud = creerAudit(sql);   // une seule connexion par requête
+  const { sql } = db(), m = creerMoteur(sql), cpt = creerComptes(sql), aud = creerAudit(sql);   // une seule connexion par requête
   const url = new URL(req.url);
   const ip = () => (req.headers.get("x-nf-client-connection-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0] || "").trim().slice(0, 60);
   const jeton = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
