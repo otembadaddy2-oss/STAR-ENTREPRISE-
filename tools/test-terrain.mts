@@ -65,6 +65,18 @@ const c1 = ((await sql`SELECT id FROM starvibe_commerciaux WHERE telephone = '06
 assert.equal(Number(((await sql`SELECT COUNT(*) AS n FROM starvibe_rapports_terrain WHERE commercial_id = ${c1}`) as { n: string }[])[0].n), 1, "un seul rapport par jour");
 console.log("✓ rapport enregistré, chiffres invalides refusés, correction du même jour sans doublon");
 
+// --- « En retard » : après 20 h (Brazzaville) le jour du rapport, d'après le premier envoi
+const lim = await (await appel(`?j=${i1.jeton}`)).json() as { heureLimite: string; rapports: { enRetard: boolean }[] };
+assert.equal(lim.heureLimite, "20 h");
+await sql`UPDATE starvibe_rapports_terrain SET envoye_le = (${aujourdhui}::date + time '18:30') - interval '1 hour' WHERE commercial_id = ${c1} AND jour = ${aujourdhui}`;   // 18 h 30 à Brazzaville
+assert.equal(((await (await appel(`?j=${i1.jeton}`)).json()) as { rapports: { enRetard: boolean }[] }).rapports[0].enRetard, false, "18 h 30 : à l'heure");
+await sql`UPDATE starvibe_rapports_terrain SET envoye_le = (${aujourdhui}::date + time '20:05') - interval '1 hour' WHERE commercial_id = ${c1} AND jour = ${aujourdhui}`;   // 20 h 05
+assert.equal(((await (await appel(`?j=${i1.jeton}`)).json()) as { rapports: { enRetard: boolean }[] }).rapports[0].enRetard, true, "20 h 05 : en retard");
+const corr = await (await agent({ ...rapport, comptes: 14 })).json() as { rapport: { enRetard: boolean } };
+assert.equal(corr.rapport.enRetard, true, "corriger un rapport en retard ne le remet pas à l'heure");
+await sql`UPDATE starvibe_rapports_terrain SET envoye_le = (${aujourdhui}::date + time '18:30') - interval '1 hour' WHERE commercial_id = ${c1} AND jour = ${aujourdhui}`;
+console.log("✓ « En retard » : 18 h 30 à l'heure, 20 h 05 en retard, une correction ne change pas l'heure du premier envoi");
+
 // --- vue équipe
 const v = await (await eq("?equipe=1")).json() as { lignes: { nom: string; prenom: string; telephone: string; photo: string; aRapporte: boolean; rapport: { comptes: number } | null }[]; resume: { manquants: number; totaux: { comptes: number } } };
 const lj = v.lignes.find((l) => l.nom === "TESTTERRAIN-Moukoko")!, lm = v.lignes.find((l) => l.nom === "TESTTERRAIN-Ndala")!;

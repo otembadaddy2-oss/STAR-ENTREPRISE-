@@ -34,7 +34,9 @@ const MAX_COMMERCIAUX = 400;
 const MESSAGE_LIEN = "Lien non valable. Demande le lien à STAR ENTREPRISE.";
 
 type Ligne = { id: number; jour: string; ville: string; zone: string; abonnes: number; comptes: number; applis: number; flyers: number; commentaire: string; envoye_le: string; modifie_le: string | null };
-const versRapport = (r: Ligne) => ({ id: r.id, jour: r.jour, ville: r.ville, zone: r.zone, abonnes: r.abonnes, comptes: r.comptes, applis: r.applis, flyers: r.flyers, commentaire: r.commentaire, envoyeLe: r.envoye_le, modifieLe: r.modifie_le });
+// Heure limite : 20 h à Brazzaville (UTC+1) le jour du rapport. On regarde le premier envoi (« envoye_le » ne change pas quand on corrige).
+const limiteDuJour = (jour: string) => Date.parse(jour + "T19:00:00Z");
+const versRapport = (r: Ligne) => ({ id: r.id, jour: r.jour, enRetard: new Date(r.envoye_le).getTime() > limiteDuJour(r.jour), ville: r.ville, zone: r.zone, abonnes: r.abonnes, comptes: r.comptes, applis: r.applis, flyers: r.flyers, commentaire: r.commentaire, envoyeLe: r.envoye_le, modifieLe: r.modifie_le });
 const photoUrl = (cle: string) => (cle ? `/api/starvibe-terrain?photo=${cle}` : "");
 
 async function cleEquipe(sql: ReturnType<typeof db>["sql"], renouveler = false): Promise<string> {
@@ -94,7 +96,7 @@ export default async (req: Request, _context: Context) => {
       return json({
         jour, aujourdhui: jourLocal(), lienEquipe: lienEquipe(await cleEquipe(sql)),
         lignes,
-        resume: { actifs: actifs.length, rapporte: actifs.filter((l) => l.aRapporte).length, manquants: actifs.filter((l) => !l.aRapporte).length, totaux: tot, comptesCreesKomyo: cree[0]?.n ?? 0 },
+        resume: { actifs: actifs.length, enRetard: lignes.filter((l) => l.rapport?.enRetard).length, rapporte: actifs.filter((l) => l.aRapporte).length, manquants: actifs.filter((l) => !l.aRapporte).length, totaux: tot, comptesCreesKomyo: cree[0]?.n ?? 0 },
       });
     }
 
@@ -149,7 +151,7 @@ export default async (req: Request, _context: Context) => {
 
   if (req.method === "GET") {
     const recents = (await sql`SELECT id, to_char(jour, 'YYYY-MM-DD') AS jour, ville, zone, abonnes, comptes, applis, flyers, commentaire, envoye_le, modifie_le FROM starvibe_rapports_terrain WHERE commercial_id = ${com.id} ORDER BY starvibe_rapports_terrain.jour DESC LIMIT 7`) as Ligne[];
-    return json({ nom: com.nom, prenom: com.prenom, ville: com.ville, telephone: com.telephone, photo: photoUrl(com.photo_cle), aujourdhui: jourLocal(), hier: jourLocal(-1), rapports: recents.map(versRapport) });
+    return json({ nom: com.nom, prenom: com.prenom, ville: com.ville, telephone: com.telephone, photo: photoUrl(com.photo_cle), aujourdhui: jourLocal(), hier: jourLocal(-1), heureLimite: "20 h", apresLimite: Date.now() > limiteDuJour(jourLocal()), rapports: recents.map(versRapport) });
   }
 
   if (req.method !== "POST") return json({ error: "Action inconnue" }, 400);

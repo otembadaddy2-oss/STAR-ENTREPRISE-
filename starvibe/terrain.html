@@ -139,6 +139,7 @@
     <label class="l" for="commentaire">Un mot sur ta journée <small>(facultatif)</small></label>
     <textarea id="commentaire" maxlength="600" placeholder="Ce qui a bien marché, les difficultés, les questions des clients…"></textarea>
 
+    <p class="note" id="limite">⏰ Heure limite : 20 h chaque jour.</p>
     <div class="err" id="err" role="alert" hidden></div>
     <button class="cta" id="envoyer" type="button">Envoyer mon rapport</button>
   </div>
@@ -188,6 +189,8 @@
     $('jHier').classList.toggle('on', j === etat.hier);
     $('jourTxt').textContent = dateFr(j);
     var r = etat.rapports.filter(function(x){ return x.jour === j; })[0];
+    var tard = (j === etat.hier) || (j === etat.aujourdhui && etat.apres);
+    $('limite').textContent = (tard && !r) ? '⚠️ Il est plus de 20 h : ton rapport sera marqué « En retard ». Envoie-le quand même.' : (r && r.enRetard ? '⚠️ Ce rapport a été envoyé après 20 h.' : '⏰ Heure limite : 20 h chaque jour.');
     if (r) { remplir(r); $('envoyer').textContent = 'Envoyer la correction'; }
     else { CHAMPS.forEach(function(c){ $(c).value = 0; }); $('zone').value = ''; $('commentaire').value = ''; $('envoyer').textContent = 'Envoyer mon rapport'; }
   }
@@ -238,7 +241,7 @@
         return invalide('Ton profil n\u2019est plus actif. Redemande le lien KOMYO Daily à STAR ENTREPRISE.');
       }
       var d = x.d; profil = d;
-      etat.aujourdhui = d.aujourdhui; etat.hier = d.hier; etat.rapports = d.rapports || []; etat.ville = d.ville || '';
+      etat.aujourdhui = d.aujourdhui; etat.hier = d.hier; etat.apres = !!d.apresLimite; etat.rapports = d.rapports || []; etat.ville = d.ville || '';
       montrer('formCard');
       afficherEntete();
       var dernier = etat.rapports[0];
