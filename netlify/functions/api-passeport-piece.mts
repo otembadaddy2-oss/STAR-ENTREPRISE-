@@ -43,7 +43,7 @@ async function traiterPiece(req: Request, _context: Context): Promise<Response> 
   }
   if (!/^PJ-[a-z0-9]{6,30}$/i.test(id)) return json({ error: "Demande invalide." }, 400);
   await ensurePasseport();
-  const sql = db().sql, m = creerMoteur(sql);
+  const { sql } = db(), m = creerMoteur(sql);
   const publique = normaliserCode(url.searchParams.get("public"));
   if (publique) {   // le demandeur : seulement SON dossier (numéro de reçu + code de contrôle)
     const cp = creerComptes(sql), adr = (req.headers.get("x-nf-client-connection-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0] || "").trim().slice(0, 60), idd = brut(url.searchParams.get("dossier"));
