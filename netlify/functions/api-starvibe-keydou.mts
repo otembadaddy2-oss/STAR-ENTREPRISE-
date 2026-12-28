@@ -26,6 +26,7 @@ import annuaireFrance from "./keydou-annuaire-france-2026.json";
 import annuaireCanada from "./keydou-annuaire-canada-2026.json";
 import annuaireAbidjan from "./keydou-annuaire-abidjan-lot1.json";
 import urgences from "./keydou-urgences.json";
+import { validerVoeuPaye } from "./_voeux.mts";
 import { vapidKeys, smsSecret, checkSmsSecret, decisionToken, checkDecisionToken, pushAll, parseSms, last9 } from "./_push.mts";
 
 const ORG = "star_vibe";
@@ -291,6 +292,11 @@ async function validerDepot(sql: any, kind: string, id: number, methode: string,
     if (r.length) await recuAbonnement(sql, id);
     return { ok: r.length > 0, statut: r.length ? "actif" : "deja_traite" };
   }
+  if (kind === "voeu") {
+    // Vœu d'anniversaire (500 FCFA) : payé, reçu émis, livré tout de suite si l'anniversaire est aujourd'hui ou passé, sinon le jour J.
+    const v = await validerVoeuPaye(sql, id, methode, reference);
+    return { ok: v.ok, statut: v.statut };
+  }
   if (kind === "pub") {
     // Annonce visible par tous : le dépôt est reconnu tout de suite ; le message n'est affiché qu'après relecture par l'équipe.
     const r = (await sql`
@@ -314,6 +320,10 @@ async function validerDepot(sql: any, kind: string, id: number, methode: string,
 async function refuserDepot(sql: any, kind: string, id: number): Promise<{ ok: boolean }> {
   if (kind === "abo") {
     const r = (await sql`UPDATE starvibe_subscriptions SET statut = 'paiement_invalide', updated_at = now() WHERE id = ${id} AND statut = 'en_attente_paiement' RETURNING id`) as unknown[];
+    return { ok: r.length > 0 };
+  }
+  if (kind === "voeu") {
+    const r = (await sql`UPDATE starvibe_voeux SET statut = 'refuse' WHERE id = ${id} AND statut = 'en_attente_paiement' RETURNING id`) as unknown[];
     return { ok: r.length > 0 };
   }
   if (kind === "pub") {
@@ -486,7 +496,7 @@ async function creerDemande(sql: any, accountId: number, body: Record<string, un
   return { body: { demande: toApi(rows[0]), paiement: cfg.carte ? { mode: "carte", montantTxt: cfg.montantTxt, lien } : { mode: "mobile_money", montantTxt: cfg.montantTxt } }, status: 201 };
 }
 
-const KIND_LABEL: Record<string, string> = { keydou: "Keydou", abo: "Abonnement KOMYO", pub: "Annonce" };
+const KIND_LABEL: Record<string, string> = { keydou: "Keydou", abo: "Abonnement KOMYO", pub: "Annonce", voeu: "Vœu d'anniversaire" };
 
 // Notification "Valider le dépôt ?" avec boutons Oui / Non sur le téléphone du staff.
 // deno-lint-ignore no-explicit-any
@@ -550,7 +560,7 @@ export default async (req: Request, _context: Context) => {
   // --- Détail d'une demande à valider (page ouverte depuis la notification) ---
   if (req.method === "GET" && url.searchParams.get("decide_info") === "1") {
     const kind = clean(url.searchParams.get("k"), 10), id = Number(url.searchParams.get("r"));
-    if (!["keydou", "abo", "pub"].includes(kind) || !id || !checkDecisionToken(kind, id, Number(url.searchParams.get("exp")), url.searchParams.get("t") || "")) {
+    if (!["keydou", "abo", "pub", "voeu"].includes(kind) || !id || !checkDecisionToken(kind, id, Number(url.searchParams.get("exp")), url.searchParams.get("t") || "")) {
       return json({ error: "Lien expiré ou invalide" }, 403);
     }
     if (kind === "pub") {
@@ -561,6 +571,14 @@ export default async (req: Request, _context: Context) => {
       `) as { id: number; texte: string; plan: string; montant_attendu: number; statut: string; telephone: string; nom: string | null }[];
       if (!r[0]) return json({ error: "Introuvable" }, 404);
       return json({ kind, id, objet: `Annonce : ${String(r[0].texte).slice(0, 60)}`, montant: r[0].montant_attendu, statut: r[0].statut, nom: r[0].nom || "", telephone: r[0].telephone, ville: "", reference: `PUB-${id}` });
+    }
+    if (kind === "voeu") {
+      const r = (await sql`
+        SELECT v.id, v.a_prenom, v.montant_attendu, v.statut, a.telephone, v.de_nom
+        FROM starvibe_voeux v JOIN starvibe_accounts a ON a.id = v.de_account WHERE v.id = ${id}
+      `) as { id: number; a_prenom: string; montant_attendu: number; statut: string; telephone: string; de_nom: string }[];
+      if (!r[0]) return json({ error: "Introuvable" }, 404);
+      return json({ kind, id, objet: `Vœu d'anniversaire pour ${r[0].a_prenom}`, montant: r[0].montant_attendu, statut: r[0].statut === "en_attente_paiement" ? "en_attente_paiement" : r[0].statut, nom: r[0].de_nom, telephone: r[0].telephone, ville: "", reference: `VOEU-${id}` });
     }
     if (kind === "abo") {
       const r = (await sql`
@@ -607,16 +625,23 @@ export default async (req: Request, _context: Context) => {
         SELECT g.id, a.telephone FROM starvibe_pub g JOIN starvibe_accounts a ON a.id = g.account_id
         WHERE g.statut = 'en_attente_paiement' AND g.montant_attendu = ${p.montant} AND g.created_at > now() - interval '48 hours'
       `) as { id: number; telephone: string }[];
+      const vx = (await sql`
+        SELECT v.id, a.telephone FROM starvibe_voeux v JOIN starvibe_accounts a ON a.id = v.de_account
+        WHERE v.statut = 'en_attente_paiement' AND v.montant_attendu = ${p.montant} AND v.created_at > now() - interval '48 hours'
+      `) as { id: number; telephone: string }[];
       const cands = [
         ...kd.map((r) => ({ kind: "keydou", id: r.id, byRef: p.reference === r.id, byPhone: !!p.numero && (last9(r.numero_paiement) === last9(p.numero) || last9(r.telephone) === last9(p.numero)) })),
         ...ab.map((r) => ({ kind: "abo", id: r.id, byRef: false, byPhone: !!p.numero && last9(r.telephone) === last9(p.numero) })),
         ...pb.map((r) => ({ kind: "pub", id: r.id, byRef: false, byPhone: !!p.numero && last9(r.telephone) === last9(p.numero) })),
+        ...vx.map((r) => ({ kind: "voeu", id: r.id, byRef: false, byPhone: !!p.numero && last9(r.telephone) === last9(p.numero) })),
       ];
       const sure = cands.filter((c) => c.byRef || c.byPhone);
       const byRef = sure.filter((c) => c.byRef);
       let unique = byRef.length === 1 ? byRef : (sure.length === 1 ? sure : []);
       // Plusieurs demandes d'abonnement identiques du même numéro (le client a touché plusieurs fois « Choisir ») : la plus récente compte.
-      if (!unique.length && sure.length > 1 && sure.every((c) => c.kind !== "keydou" && c.kind === sure[0].kind)) unique = [sure.reduce((a, b) => (b.id > a.id ? b : a))];
+      if (!unique.length && sure.length > 1 && sure.every((c) => c.kind !== "keydou" && c.kind !== "voeu" && c.kind === sure[0].kind)) unique = [sure.reduce((a, b) => (b.id > a.id ? b : a))];
+      // Plusieurs vœux d'anniversaire en attente du même payeur : un dépôt de 500 FCFA règle le plus ancien (les autres attendent leur propre dépôt).
+      if (!unique.length && sure.length > 1 && sure.every((c) => c.kind === "voeu")) unique = [sure.reduce((a, b) => (b.id < a.id ? b : a))];
       // Repli : le client a payé depuis un autre numéro. Si UNE SEULE demande de ce montant attend
       // (et que le client a touché "J'ai payé" il y a moins de 20 min), le dépôt lui revient.
       let repli = false;
@@ -779,7 +804,7 @@ export default async (req: Request, _context: Context) => {
     // --- Décision "Oui / Non" depuis la notification ou la page de validation (lien signé, 24 h) ---
     if (action === "decider") {
       const kind = clean(body.k, 10), id = Number(body.r), d = clean(body.d, 5);
-      if (!["keydou", "abo", "pub"].includes(kind) || !id || !["oui", "non"].includes(d) || !checkDecisionToken(kind, id, Number(body.exp), clean(body.t, 80))) {
+      if (!["keydou", "abo", "pub", "voeu"].includes(kind) || !id || !["oui", "non"].includes(d) || !checkDecisionToken(kind, id, Number(body.exp), clean(body.t, 80))) {
         return json({ error: "Lien expiré ou invalide" }, 403);
       }
       if (d === "oui") {

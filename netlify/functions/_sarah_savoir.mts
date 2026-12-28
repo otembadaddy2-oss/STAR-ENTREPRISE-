@@ -759,8 +759,11 @@ Pas d'insultes, de haine, de harcèlement, de contenu pour adultes, d'arnaques ;
 | Ma vidéo n'apparaît pas | Vidéo pour enfants : vérifiée avant publication ; sinon vérifier la connexion et réessayer |
 | Un connecteur est gris ou rouge | Gris : pas encore ouvert (pas une panne) ; rouge : Keydou réessaie seul au bout d'une heure |
 
+## 14 bis. Vœu d'anniversaire de Keydou (disponible)
+Un membre adulte offre à un AMI KOMYO adulte un message d'anniversaire dit par la voix de Keydou : **500 FCFA, une seule fois par ami et par anniversaire**. Où : « Offrir un vœu d'anniversaire » dans le menu de l'accueil KOMYO (page voeu.html). L'anniversaire de l'ami doit tomber dans les 30 prochains jours (ou avoir eu lieu depuis moins de 3 jours) ; on reçoit aussi un rappel dans la messagerie la veille. Paiement : dépôt Mobile Money du montant exact (500 FCFA) depuis le numéro du compte, reconnu automatiquement comme pour les 1 500 FCFA ; le reçu arrive dans la messagerie. Livraison : le jour de l'anniversaire (tout de suite si c'est aujourd'hui) ; l'ami voit une enveloppe flottante, la touche, la carte s'ouvre et Keydou dit « Joyeux anniversaire ». Réservé aux amis adultes ; jamais de lien ni de coordonnées dans le petit mot. Ne jamais promettre une voix précise si le message est lu avec la voix du téléphone.
+
 ## 15. Pas encore disponible (ne jamais promettre, aucune date)
-Rediffusion des directs ÉCLAT ; vœu d'anniversaire de Keydou (500 FCFA, voix de Clémence) ; bandeau et post-it BONUS, KOMYO Mboté (médailles et bonus, distinct de STAR MBOTÉ) ; nouveaux connecteurs (ChatGPT, Gmail, Agenda, Drive…) ; les 12 autres hymnes nationaux ; les prochaines séries PIOUPIOU. Réponse type : « C'est en préparation ; nous prévenons les membres dès que c'est ouvert. »
+Rediffusion des directs ÉCLAT ; bandeau et post-it BONUS, KOMYO Mboté (médailles et bonus, distinct de STAR MBOTÉ) ; nouveaux connecteurs (ChatGPT, Gmail, Agenda, Drive…) ; les 12 autres hymnes nationaux ; les prochaines séries PIOUPIOU. Réponse type : « C'est en préparation ; nous prévenons les membres dès que c'est ouvert. »
 Contacts : contact@starentreprise.com · service à la clientèle WhatsApp +242 05 597 24 27 (https://wa.me/242055972427) · formulaire de contact sur l'accueil de KOMYO.
 
 === CATALOGUES ET DOSSIERS DU GROUPE ===

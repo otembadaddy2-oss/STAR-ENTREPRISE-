@@ -50,8 +50,10 @@
       if (!d.messages.length){ liste.innerHTML = '<div class="state">Aucun message pour le moment. Tes reçus arriveront ici dès ton premier paiement confirmé.</div>'; toutLu.hidden = true; return; }
       toutLu.hidden = d.nonLus === 0;
       liste.innerHTML = d.messages.map(function(m){
-        var b = BOUTON[m.kind];
-        var facture = m.lien ? '<a class="btn small" style="margin-top:10px" target="_blank" rel="noopener" href="' + esc(m.lien) + '">Voir la facture KOMYO</a>' : '';
+        var relatif = m.lien && !/^https?:/.test(m.lien);
+        var b = m.kind === 'voeu' && relatif ? ['Ouvrir mon message d\'anniversaire 🎂', m.lien]
+          : (m.kind === 'info' && relatif ? [/^voeu\.html/.test(m.lien) ? 'Offrir un vœu à mon ami' : 'Ouvrir', m.lien] : BOUTON[m.kind]);
+        var facture = m.lien && !relatif ? '<a class="btn small" style="margin-top:10px" target="_blank" rel="noopener" href="' + esc(m.lien) + '">Voir la facture KOMYO</a>' : '';
         var corps = esc(m.texte).replace(/https?:\/\/\S+/g, '').replace(/Votre facture \(avec le logo KOMYO\) :\s*/g, '');
         return '<details class="msgitem' + (m.lu ? '' : ' nonlu') + '" data-id="' + m.id + '"' + (m.lu ? '' : ' open') + '><summary>' + (m.lu ? '' : '<span class="dot"></span>') + esc(m.titre) + '<span class="date">' + esc(quand(m.date)) + '</span></summary><div class="corps">' + corps + (facture ? '<br>' + facture : '') + (b ? '<br><a class="btn small light" style="margin-top:10px" href="' + b[1] + '">' + b[0] + '</a>' : '') + SIGNATURE + '</div></details>';
       }).join('');

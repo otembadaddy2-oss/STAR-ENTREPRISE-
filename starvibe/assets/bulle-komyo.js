@@ -43,6 +43,7 @@
   }
 
   function phrase(ev, court){
+    if (ev.type === 'voeu') return '🎂 <b>' + esc(ev.auteur) + '</b> t\'a envoyé un message d\'anniversaire — touche pour l\'ouvrir';
     if (ev.type === 'like') return '<b>' + esc(ev.auteur) + '</b> a aimé ta vidéo ❤️';
     var t = ev.texte || '';
     var max = court ? 70 : 160;
@@ -295,6 +296,13 @@
       return;
     }
     list.innerHTML = evenements.map(function(e){
+      if (e.type === 'voeu'){
+        return '<a class="kb-item' + (e.nonLu ? ' new' : '') + '" href="voeu.html?o=' + encodeURIComponent(e.voeuId) + '" style="text-decoration:none;color:inherit">' +
+          '<span class="av">' + esc(e.initiales || '?') +
+            (e.photoUrl ? '<img src="' + esc(e.photoUrl) + '" alt="" onerror="this.remove()">' : '') + '</span>' +
+          '<div><div class="tx">' + phrase(e, false) + '</div>' +
+          '<div class="meta">' + quand(e.createdAt) + '</div></div></a>';
+      }
       return '<div class="kb-item' + (e.nonLu ? ' new' : '') + '">' +
         '<span class="av">' + esc(e.initiales || '?') +
           (e.photoUrl ? '<img src="' + esc(e.photoUrl) + '" alt="" onerror="this.remove()">' : '') + '</span>' +
@@ -302,6 +310,13 @@
         '<div class="meta">' + quand(e.createdAt) + (e.legende ? ' · « ' + esc(e.legende.slice(0, 40)) + ' »' : '') + '</div></div>' +
       '</div>';
     }).join('');
+  }
+
+  // Toucher la bulle : si le dernier message non lu est un vœu d'anniversaire, la carte s'ouvre directement ; sinon, la liste.
+  function toucherBulle(){
+    var t = plusRecentNonLu();
+    if (t && t.type === 'voeu' && t.voeuId){ window.location.href = 'voeu.html?o=' + encodeURIComponent(t.voeuId); return; }
+    ouvrirListe();
   }
 
   function ouvrirListe(){
@@ -328,7 +343,7 @@
   sheet.addEventListener('click', function(e){ if (e.target === sheet) fermerListe(); });
   sheet.querySelector('.kb-head button').addEventListener('click', fermerListe);
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !sheet.hidden) fermerListe(); });
-  face.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); ouvrirListe(); } });
+  face.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toucherBulle(); } });
 
   // ---------- Glisser la bulle (vers un bord, ou sur le X pour la masquer) ----------
   var drag = null;
@@ -365,7 +380,7 @@
     drag = null;
     bubble.classList.remove('dragging');
     trash.classList.remove('show');
-    if (!d.moved){ ouvrirListe(); return; }
+    if (!d.moved){ toucherBulle(); return; }
     if (surLaCroix(e.clientX, e.clientY)){
       trash.classList.remove('hot');
       // Masquée ici seulement : les notifications restent non lues dans la liste.

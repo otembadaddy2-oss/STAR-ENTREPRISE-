@@ -637,6 +637,16 @@ export default async (req: Request, _context: Context) => {
         AS n
     `) as { n: string }[];
 
+    // Vœux d'anniversaire reçus (enveloppe) : ils restent « non lus » jusqu'à l'ouverture de la carte.
+    const voeuRows = (await sql`
+      SELECT v.id, v.de_nom, v.livre_le, v.statut, p.photo_key
+      FROM starvibe_voeux v
+      LEFT JOIN starvibe_profiles p ON p.account_id = v.de_account AND p.type_profil = 'personnel'
+      WHERE v.a_account = ${accountId} AND v.statut IN ('livre', 'ouvert') AND v.livre_le > now() - interval '60 days'
+      ORDER BY v.livre_le DESC LIMIT 10
+    `) as { id: number; de_nom: string; livre_le: string; statut: string; photo_key: string | null }[];
+    const voeuxNonLus = voeuRows.filter((r) => r.statut === "livre").length;
+
     const vuesTime = new Date(vuesAt).getTime();
     const evenements = [
       ...likeRows.map((r) => ({
@@ -661,12 +671,24 @@ export default async (req: Request, _context: Context) => {
         legende: r.legende,
         createdAt: r.created_at,
       })),
+      ...voeuRows.map((r) => ({
+        id: `voeu-${r.id}`,
+        type: "voeu" as const,
+        auteur: r.de_nom,
+        initiales: initials(r.de_nom),
+        photoUrl: photoUrl(r.photo_key),
+        texte: "",
+        videoId: "",
+        legende: "",
+        voeuId: r.id,
+        createdAt: r.livre_le,
+      })),
     ]
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 30)
-      .map((e) => ({ ...e, nonLu: new Date(e.createdAt).getTime() > vuesTime }));
+      .map((e) => ({ ...e, nonLu: e.type === "voeu" ? voeuRows.some((v) => `voeu-${v.id}` === e.id && v.statut === "livre") : new Date(e.createdAt).getTime() > vuesTime }));
 
-    return json({ evenements, nonLues: Number(countRows[0]?.n || 0), now: new Date().toISOString() });
+    return json({ evenements, nonLues: Number(countRows[0]?.n || 0) + voeuxNonLus, now: new Date().toISOString() });
   }
 
   // Dépôt des épisodes officiels PIOUPIOU livrés avec le déploiement : sans paramètre, idempotent, ne révèle rien (état seulement).
