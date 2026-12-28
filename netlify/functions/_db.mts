@@ -16,7 +16,7 @@ export function db() {
 // Version du schéma = empreinte du texte de ensureSchema() ci-dessous (vérifiée par tools/test-schema.mts).
 // Quand tu modifies une instruction du schéma : lance « node --experimental-strip-types tools/test-schema.mts --ecrire »
 // pour mettre à jour cette ligne. Sans cela, la base ne serait pas mise à jour (le test échoue pour te le rappeler).
-const SCHEMA_VERSION = "7bc9268f255054d9";
+const SCHEMA_VERSION = "a2a6b449b97a8f25";
 
 // Idempotent schema setup — safe to call on every cold start.
 // Rapide : les ~80 instructions ne sont rejouées que si SCHEMA_VERSION a changé depuis la dernière fois
@@ -710,6 +710,44 @@ export async function ensureSchema() {
       started_at TIMESTAMPTZ,
       expires_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+  `;
+
+  // VŒUX D'ANNIVERSAIRE KOMYO : un ami offre (500 FCFA) un message d'anniversaire à un ami. Une seule fois par personne et par anniversaire
+  // (anniv_annee = année de l'anniversaire visé). L'audio (voix de Keydou) est fabriqué à la livraison et gardé dans la ligne.
+  await sql`
+    CREATE TABLE IF NOT EXISTS starvibe_voeux (
+      id SERIAL PRIMARY KEY,
+      de_account INTEGER NOT NULL REFERENCES starvibe_accounts(id) ON DELETE CASCADE,
+      a_account INTEGER NOT NULL REFERENCES starvibe_accounts(id) ON DELETE CASCADE,
+      de_nom TEXT NOT NULL DEFAULT '',
+      a_prenom TEXT NOT NULL DEFAULT '',
+      message TEXT NOT NULL DEFAULT '',
+      anniv_annee INTEGER NOT NULL,
+      livraison_le DATE NOT NULL,
+      montant_attendu INTEGER NOT NULL DEFAULT 500,
+      montant_recu INTEGER,
+      reference_transaction TEXT NOT NULL DEFAULT '',
+      statut TEXT NOT NULL DEFAULT 'en_attente_paiement',
+      audio_b64 TEXT NOT NULL DEFAULT '',
+      audio_etat TEXT NOT NULL DEFAULT 'aucun',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      paye_le TIMESTAMPTZ,
+      livre_le TIMESTAMPTZ,
+      ouvert_le TIMESTAMPTZ
+    )
+  `;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS starvibe_voeux_unique_idx ON starvibe_voeux (de_account, a_account, anniv_annee) WHERE statut IN ('en_attente_paiement', 'paye', 'livre', 'ouvert')`;
+  await sql`CREATE INDEX IF NOT EXISTS starvibe_voeux_dest_idx ON starvibe_voeux (a_account, statut)`;
+  await sql`CREATE INDEX IF NOT EXISTS starvibe_voeux_livraison_idx ON starvibe_voeux (livraison_le) WHERE statut = 'paye'`;
+  // Rappels « C'est l'anniversaire de … demain » : un seul par personne, par ami et par anniversaire.
+  await sql`
+    CREATE TABLE IF NOT EXISTS starvibe_voeux_rappels (
+      de_account INTEGER NOT NULL,
+      a_account INTEGER NOT NULL,
+      anniv_annee INTEGER NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      PRIMARY KEY (de_account, a_account, anniv_annee)
     )
   `;
 

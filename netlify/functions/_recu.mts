@@ -10,7 +10,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { chiffres, indicatif } from "./_tel.mts";
 import { poster } from "./_msg.mts";
 
-export type KindRecu = "abo" | "keydou" | "pub" | "vente" | "frais" | "renouv";
+export type KindRecu = "abo" | "keydou" | "pub" | "vente" | "frais" | "renouv" | "voeu";
 export interface RecuInfo {
   titre: string;            // ce qui a été acheté
   montant: number;          // FCFA
@@ -207,6 +207,23 @@ export async function recuAnnonce(sql: Sql, pubId: number, libellePlan = ""): Pr
       reference: `PUB-${pubId}`,
     });
   } catch (e) { console.error("recuAnnonce", e); }
+}
+
+/** Reçu d'un vœu d'anniversaire offert à un ami (500 FCFA). */
+export async function recuVoeu(sql: Sql, voeuId: number): Promise<void> {
+  try {
+    const v = ((await sql`
+      SELECT v.*, a.telephone AS tel FROM starvibe_voeux v JOIN starvibe_accounts a ON a.id = v.de_account
+      WHERE v.id = ${voeuId} AND v.statut IN ('paye', 'livre', 'ouvert') LIMIT 1
+    `) as Record<string, unknown>[])[0];
+    if (!v) return;
+    await emettre(sql, "voeu", voeuId, "client", Number(v.de_account), String(v.tel || ""), {
+      titre: `Vœu d'anniversaire pour ${v.a_prenom}`,
+      montant: Number(v.montant_recu ?? v.montant_attendu), payeLe: new Date(String(v.paye_le || v.created_at)),
+      detail: `un message d'anniversaire avec la voix de Keydou, livré à ${v.a_prenom} le jour de son anniversaire`,
+      reference: `VOEU-${voeuId}`,
+    });
+  } catch (e) { console.error("recuVoeu", e); }
 }
 
 /** Accusé de réception d'un achat dans une boutique KOMYO Business : le client reçoit son reçu, le vendeur sa notification de vente. */

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KOMYO — Vœu d'anniversaire</title>
+<meta name="theme-color" content="#FFFBF3">
+<link rel="icon" href="assets/img/icons/komyo-192-v2.png" type="image/png">
+<link rel="preload" href="/starvibe/assets/fonts/inter-latin-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/starvibe/assets/fonts/komyo-fonts-v1.css">
+<style>
+  :root{--ink:#241536;--gold:#E8A93D;--coral:#FF6B4A;--cream:#FFFBF3;--dim:#6b5f80;--line:#eee2cc;--ok:#1f8f4a;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:'Inter',Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+  h1,h2,h3{font-family:'Sora',Arial,sans-serif;}
+  [hidden]{display:none!important;}
+  .top{background:linear-gradient(135deg,#3a1450,#a02c5a 60%,#e8793d);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 20px 28px;border-radius:0 0 26px 26px;}
+  .top a{color:#fff;text-decoration:none;font:700 13px 'Sora',Arial,sans-serif;}
+  .top h1{margin:10px 0 4px;font-size:23px;line-height:1.15;}
+  .top p{margin:0;font-size:13.5px;opacity:.95;line-height:1.45;}
+  .wrap{max-width:480px;margin:0 auto;padding:16px 20px 60px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;}
+  .note{font-size:12.5px;color:var(--dim);line-height:1.5;margin-top:10px;}
+  .mini{font-size:12px;color:var(--dim);}
+  .err{background:#fdecea;color:#b3261e;border:1px solid #f3c2bd;border-radius:10px;padding:9px 12px;font-size:13px;margin-top:12px;}
+  .warn{background:#fff7e0;border:1px solid #ecd9a0;border-radius:10px;padding:9px 12px;font-size:12.5px;margin-top:10px;line-height:1.45;}
+  .okbox{background:#e4f6ea;border:1px solid #bfe5cc;border-radius:14px;padding:14px;margin-top:10px;font-size:14px;line-height:1.5;}
+  .ami{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);}
+  .ami:first-child{border-top:none;}
+  .av{position:relative;overflow:hidden;flex:none;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--coral),var(--gold));color:#fff;display:flex;align-items:center;justify-content:center;font:800 16px 'Sora',Arial,sans-serif;}
+  .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .ami .t{flex:1;min-width:0;}
+  .ami .t b{display:block;font:800 14.5px 'Sora',Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ami .t span{font-size:12.5px;color:var(--dim);}
+  .btn{border:none;border-radius:12px;padding:10px 14px;font:800 13px 'Sora',Arial,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--coral),var(--gold));white-space:nowrap;}
+  .btn[disabled]{opacity:.55;cursor:default;}
+  .btn.sec{background:#241536;}
+  .cta{width:100%;border:none;border-radius:16px;padding:16px;margin-top:16px;font:800 16px 'Sora',Arial,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--coral),var(--gold));box-shadow:0 14px 28px -12px rgba(232,120,60,.8);}
+  .cta:disabled{opacity:.6;}
+  label{display:block;font:700 13px 'Sora',Arial,sans-serif;margin:14px 0 6px;}
+  textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:500 15px 'Inter',Arial,sans-serif;background:#fff;color:var(--ink);resize:none;height:90px;}
+  textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,169,61,.2);}
+  .count{font-size:11.5px;color:var(--dim);text-align:right;margin-top:3px;}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;}
+  .row:first-of-type{border-top:none;}
+  .row b{font-family:'Sora',Arial,sans-serif;text-align:right;}
+  .attend{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;background:#EAF7EF;border:1px solid #BFE5CC;border-radius:12px;padding:11px 12px;margin-top:10px;}
+  .attend i{width:18px;height:18px;border-radius:50%;border:3px solid #2fb35f;border-top-color:transparent;animation:tourne 1s linear infinite;flex:none;}
+  @keyframes tourne{to{transform:rotate(360deg)}}
+  .stop{background:#FFF6E0;border:1px solid #EDD8A0;border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.5;}
+  .stop .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .stop button{flex:1 1 140px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 8px;font:700 12.5px 'Sora',Arial,sans-serif;cursor:pointer;}
+  .st{display:inline-block;font:800 11px 'Sora',Arial,sans-serif;padding:3px 9px;border-radius:999px;background:#eee;}
+  .st.ok{background:#e4f6ea;color:var(--ok);}.st.att{background:#fff3d6;color:#8a6318;}.st.non{background:#fdecea;color:#b3261e;}.st.bleu{background:#e4f0ff;color:#1f4f9a;}
+  /* ---- la carte d'anniversaire ---- */
+  body.carte{background:linear-gradient(160deg,#2b0f3e,#7a1f55 55%,#e8793d);min-height:100vh;color:#fff;}
+  .scene{max-width:440px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 20px 40px;text-align:center;}
+  .scene .retour{display:inline-block;color:#fff;text-decoration:none;font:700 13px 'Sora',Arial,sans-serif;opacity:.85;margin-bottom:10px;}
+  .env{display:block;position:relative;width:240px;height:170px;margin:46px auto 18px;cursor:pointer;background:none;border:none;padding:0;color:inherit;}
+  .env .corps{position:absolute;inset:0;border-radius:14px;background:linear-gradient(135deg,#ffe9c0,#f3c777);box-shadow:0 24px 40px -14px rgba(0,0,0,.55);}
+  .env .rabat{position:absolute;left:0;right:0;top:0;height:92px;background:linear-gradient(135deg,#f6d38b,#e8a93d);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s ease;z-index:3;border-radius:14px 14px 0 0;}
+  .env .lettre{position:absolute;left:14px;right:14px;top:14px;bottom:10px;background:#fff;border-radius:10px;transition:transform .7s ease .25s;z-index:2;display:flex;align-items:center;justify-content:center;font:800 15px 'Sora',Arial,sans-serif;color:#7a1f55;}
+  .env .coeur{position:absolute;left:50%;top:78px;margin-left:-22px;width:44px;height:44px;border-radius:50%;background:#e5243b;z-index:4;display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 6px 12px -4px rgba(0,0,0,.5);animation:bat 1.4s ease-in-out infinite;transition:opacity .3s;}
+  @keyframes bat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+  .env.ouverte .rabat{transform:rotateX(180deg);}
+  .env.ouverte .lettre{transform:translateY(-70px);}
+  .env.ouverte .coeur{opacity:0;animation:none;}
+  .invite{font:600 15px 'Sora',Arial,sans-serif;opacity:.95;margin:8px 0 0;}
+  .papier{background:#fffaf0;color:var(--ink);border-radius:22px;padding:26px 22px 22px;margin-top:20px;box-shadow:0 26px 50px -18px rgba(0,0,0,.6);animation:monte .7s ease both;}
+  @keyframes monte{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+  .papier .gateau{font-size:46px;line-height:1;}
+  .papier h2{margin:10px 0 4px;font-size:25px;line-height:1.2;color:#7a1f55;}
+  .papier .de{font-size:14px;color:var(--dim);display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:12px;}
+  .papier .de .av{width:34px;height:34px;font-size:12px;}
+  .papier .mot{font:500 16px/1.55 'Inter',Arial,sans-serif;margin:12px 0 4px;white-space:pre-wrap;}
+  .papier .keydou{font-size:12.5px;color:var(--dim);margin-top:14px;}
+  .papier .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px;}
+  .papier .acts .btn{padding:11px 16px;}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:5;}
+  @media (prefers-reduced-motion:reduce){.env .coeur,.attend i{animation:none;}.papier{animation:none;}}
+</style>
+</head>
+<body>
+
+<!-- ======== MODE OFFRIR ======== -->
+<div id="vueOffrir" hidden>
+  <div class="top"><a href="accueil.html">← Mon espace</a><h1>Offrir un vœu d'anniversaire 🎂</h1><p>Un message d'anniversaire dit par la voix de Keydou, livré à ton ami le jour de son anniversaire. 500 FCFA, une seule fois par ami et par anniversaire.</p></div>
+  <div class="wrap">
+    <div id="sortie" class="card" hidden style="text-align:center">Connecte-toi à KOMYO pour offrir un vœu.<br><a href="inscription.html?mode=login" style="color:var(--coral);font-weight:700">Se connecter / Créer un compte</a></div>
+    <div id="app" hidden>
+      <div id="choix">
+        <h2 style="margin:6px 0 0;font-size:16px">Les anniversaires de tes amis</h2>
+        <div class="card" id="amis"><div class="note">Chargement…</div></div>
+        <p class="note">On te montre ici tes amis KOMYO adultes dont l'anniversaire tombe dans les 30 prochains jours (ou vient d'avoir lieu). Pas encore d'amis ? Invite-les depuis le fil KOMYO.</p>
+      </div>
+
+      <div id="redaction" hidden>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:12px"><span class="av" id="cAv"></span><div><b id="cNom" style="font:800 16px 'Sora',Arial,sans-serif"></b><div class="mini" id="cQuand"></div></div></div>
+          <label for="mot">Ton petit mot <span class="mini">(facultatif — il s'affiche sur la carte)</span></label>
+          <textarea id="mot" maxlength="200" placeholder="Ex. : Que Dieu te bénisse, grand frère ! Je pense fort à toi."></textarea>
+          <div class="count"><span id="nb">0</span> / 200</div>
+          <p class="note">Keydou dira : « Bonjour <b id="pPrenom"></b> ! Ce message est de la part de <b>toi</b>. Joyeux anniversaire… » avec une musique douce.</p>
+          <div id="err" class="err" hidden></div>
+          <button class="cta" id="btnCreer" type="button">Continuer vers le paiement — 500 FCFA</button>
+          <button class="cta" id="btnRetour" type="button" style="background:#241536;box-shadow:none;margin-top:10px">← Choisir un autre ami</button>
+        </div>
+      </div>
+
+      <div id="paiement" hidden>
+        <div class="card" id="payCard"></div>
+        <button class="cta" id="btnAutre" type="button" style="background:#241536;box-shadow:none">Offrir à un autre ami</button>
+      </div>
+
+      <h2 style="margin:26px 0 6px;font-size:16px">Mes vœux offerts</h2>
+      <div id="mes"><div class="note">Chargement…</div></div>
+      <h2 style="margin:26px 0 6px;font-size:16px">Mes vœux reçus</h2>
+      <div id="recus"><div class="note">Chargement…</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== MODE CARTE ======== -->
+<div id="vueCarte" hidden>
+  <canvas id="confetti"></canvas>
+  <div class="scene">
+    <a class="retour" href="accueil.html">← KOMYO</a>
+    <div id="carteEtat" class="invite">Chargement…</div>
+    <button class="env" id="env" type="button" aria-label="Ouvrir mon message d'anniversaire" hidden>
+      <span class="corps"></span><span class="lettre">🎂</span><span class="rabat"></span><span class="coeur">♥</span>
+    </button>
+    <p class="invite" id="touche" hidden>Touche l'enveloppe pour l'ouvrir</p>
+    <div class="papier" id="papier" hidden>
+      <div class="gateau">🎂</div>
+      <h2 id="pTitre"></h2>
+      <div class="de"><span class="av" id="pAv"></span><span id="pDe"></span></div>
+      <div class="mot" id="pMot"></div>
+      <div class="keydou" id="pKeydou"></div>
+      <div class="acts"><button class="btn" id="btnRejouer" type="button">▶ Réécouter</button><a class="btn sec" id="btnMerci" href="discussions.html" style="text-decoration:none;display:inline-block">Dire merci</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var token = ''; try { token = localStorage.getItem('starvibe_token') || ''; } catch (e) {}
+  var API = '/api/starvibe-voeux';
+  var params = new URLSearchParams(location.search);
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function ini(nom){ return String(nom || '?').trim().split(/\s+/).slice(0, 2).map(function(m){ return m.charAt(0).toUpperCase(); }).join(''); }
+  function api(opts){ opts = opts || {}; return fetch(API + (opts.q || ''), opts.body ? { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + token }, body: JSON.stringify(opts.body) } : { headers:{ 'Authorization':'Bearer ' + token } }); }
+  function jolie(d){ try { return new Date(String(d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('fr-FR', { day:'numeric', month:'long', timeZone:'UTC' }); } catch (e) { return ''; } }
+  function avatar(el, nom, photo){ el.innerHTML = esc(ini(nom)) + (photo ? '<img src="' + esc(photo) + '" alt="" onerror="this.remove()">' : ''); }
+
+  if (params.get('o')) { carte(Number(params.get('o'))); } else { offrir(); }
+
+  /* =================== MODE OFFRIR =================== */
+  function offrir(){
+    $('vueOffrir').hidden = false;
+    if (!token){ $('sortie').hidden = false; return; }
+    $('app').hidden = false;
+    var choisi = null, veille = null;
+
+    function quand(j){ return j === 0 ? 'Anniversaire aujourd\'hui 🎉' : j === 1 ? 'Anniversaire demain' : j > 1 ? 'Anniversaire dans ' + j + ' jours' : 'Anniversaire il y a ' + (-j) + ' jour' + (j < -1 ? 's' : ''); }
+    function charger(){
+      api({ q:'?amis=1' }).then(function(r){ if (r.status === 401){ try { localStorage.removeItem('starvibe_token'); } catch (e) {} $('app').hidden = true; $('sortie').hidden = false; return null; } return r.json(); }).then(function(d){
+        if (!d) return;
+        var box = $('amis');
+        if (d.autorise === false){ box.innerHTML = '<div class="note">' + esc(d.message) + '</div>'; return; }
+        if (!d.amis.length){ box.innerHTML = '<div class="note">Aucun de tes amis n\'a son anniversaire dans les 30 prochains jours. Reviens bientôt : un rappel arrive aussi dans ta messagerie la veille.</div>'; return; }
+        box.innerHTML = d.amis.map(function(a, i){
+          return '<div class="ami"><span class="av" data-av="' + i + '"></span><div class="t"><b>' + esc(a.nom) + '</b><span>' + quand(a.jours) + '</span></div>' +
+            (a.dejaOffert ? '<span class="st ok">Déjà offert ✓</span>' : '<button class="btn" data-i="' + i + '" type="button">Offrir</button>') + '</div>';
+        }).join('');
+        [].forEach.call(box.querySelectorAll('[data-av]'), function(el){ var a = d.amis[Number(el.getAttribute('data-av'))]; avatar(el, a.nom, a.photoUrl); });
+        [].forEach.call(box.querySelectorAll('button[data-i]'), function(b){ b.addEventListener('click', function(){ choisir(d.amis[Number(b.getAttribute('data-i'))]); }); });
+        var pre = Number(params.get('pour'));
+        if (pre){ var a = d.amis.filter(function(x){ return x.profilId === pre && !x.dejaOffert; })[0]; if (a){ params.delete('pour'); choisir(a); } }
+      }).catch(function(){ $('amis').innerHTML = '<div class="note">Impossible de charger la liste. Vérifie ta connexion.</div>'; });
+    }
+    function choisir(a){
+      choisi = a; $('choix').hidden = true; $('redaction').hidden = false; $('paiement').hidden = true; erreur('');
+      avatar($('cAv'), a.nom, a.photoUrl); $('cNom').textContent = a.nom; $('cQuand').textContent = quand(a.jours);
+      $('pPrenom').textContent = String(a.nom).split(/\s+/)[0];
+      $('mot').value = ''; $('nb').textContent = '0';
+    }
+    function erreur(m){ $('err').textContent = m || ''; $('err').hidden = !m; }
+    $('mot').addEventListener('input', function(){ $('nb').textContent = this.value.length; });
+    $('btnRetour').addEventListener('click', function(){ $('redaction').hidden = true; $('choix').hidden = false; });
+    $('btnAutre').addEventListener('click', function(){ clearInterval(veille); $('paiement').hidden = true; $('choix').hidden = false; charger(); });
+    $('btnCreer').addEventListener('click', function(){
+      if (!choisi) return;
+      var b = this; b.disabled = true; b.textContent = 'Un instant…'; erreur('');
+      api({ body:{ action:'creer', profilId: choisi.profilId, message: $('mot').value.trim() } }).then(function(r){ return r.json().then(function(d){ return { ok:r.ok, d:d }; }); }).then(function(res){
+        b.disabled = false; b.textContent = 'Continuer vers le paiement — 500 FCFA';
+        if (!res.ok){ erreur(res.d.error || 'Impossible pour le moment.'); return; }
+        paiement(res.d.voeu); mes();
+      }).catch(function(){ b.disabled = false; b.textContent = 'Continuer vers le paiement — 500 FCFA'; erreur('Connexion interrompue. Réessaie dans un instant.'); });
+    });
+
+    function paiement(v){
+      $('redaction').hidden = true; $('paiement').hidden = false;
+      $('payCard').innerHTML = '<h2 style="margin:0 0 8px;font-size:17px">Paiement de ' + fmt(v.montantAttendu) + ' FCFA</h2>' +
+        '<div class="row"><span>Pour</span><b>' + esc(v.aPrenom) + '</b></div>' +
+        '<div class="row"><span>Livraison</span><b>' + esc(jolie(v.livraisonLe)) + '</b></div>' +
+        '<div class="row"><span>Montant exact</span><b>' + fmt(v.montantAttendu) + ' FCFA</b></div>' +
+        '<div class="row"><span>Dépôt Mobile Money au</span><b>' + esc(v.numeroReception) + '</b></div>' +
+        '<div class="row"><span>Référence</span><b>' + esc(v.referencePaiement) + '</b></div>' +
+        '<p class="note">1. Ouvre <b>MTN Mobile Money</b> ou <b>Airtel Money</b> sur ton téléphone.<br>2. Envoie exactement <b>' + fmt(v.montantAttendu) + ' FCFA</b> au numéro ci-dessus, <b>depuis le téléphone dont le numéro est celui de ton compte KOMYO</b>.<br>3. C\'est tout : ton dépôt est reconnu tout seul, et le message est livré à ' + esc(v.aPrenom) + ' le jour de son anniversaire (tout de suite si c\'est aujourd\'hui).</p>' +
+        '<div id="attendBox"><div class="attend" role="status" aria-live="polite"><i></i>En attente de ton dépôt… cette page se met à jour toute seule.</div></div>' +
+        '<div class="warn"><b>Montant exact : ' + fmt(v.montantAttendu) + ' FCFA.</b> Un autre montant ne livre pas le vœu. Ne donne jamais ton code secret Mobile Money à personne.</div>';
+      surveiller(v);
+    }
+    function surveiller(v){
+      clearInterval(veille); var debut = Date.now();
+      function fin(h){ var b = $('attendBox'); if (b) b.innerHTML = h; }
+      function verifier(cb){
+        api({ q:'?suivi=' + v.id }).then(function(r){ return r.json(); }).then(function(d){
+          var x = d.voeu;
+          if (x && ['paye', 'livre', 'ouvert'].indexOf(x.statut) >= 0){
+            clearInterval(veille); veille = null; mes();
+            fin('<div class="okbox"><b>✅ Paiement reçu !</b><br>' + (x.statut === 'paye' ? 'Ton vœu sera livré à ' + esc(x.aPrenom) + ' le ' + esc(jolie(x.livraisonLe)) + '.' : 'Ton vœu est livré : ' + esc(x.aPrenom) + ' a reçu son enveloppe.') + ' Ton reçu est dans ta messagerie KOMYO.</div>');
+            if (cb) cb(true); return;
+          }
+          if (cb) cb(false);
+        }).catch(function(){ if (cb) cb(false); });
+      }
+      function arret(){
+        clearInterval(veille); veille = null;
+        fin('<div class="stop"><b>Nous n\'avons pas encore reçu ton dépôt.</b><br>Si tu as déjà envoyé l\'argent, touche « Vérifier maintenant ». Si tu as changé d\'avis, annule cette demande.<div class="acts"><button type="button" id="btnVerif">Vérifier maintenant</button><button type="button" id="btnAnnul" style="color:#9a2f2a">Annuler cette demande</button></div><div id="verifMsg" class="mini" style="margin-top:8px"></div></div>');
+        $('btnVerif').addEventListener('click', function(){ $('verifMsg').textContent = 'Vérification…'; verifier(function(ok){ if (!ok) $('verifMsg').textContent = 'Toujours pas reçu. Si tu viens de payer, réessaie dans une minute.'; }); });
+        $('btnAnnul').addEventListener('click', function(){ if (!window.confirm('Annuler ce vœu non payé ?')) return; api({ body:{ action:'annuler', id:v.id } }).then(function(){ $('btnAutre').click(); mes(); }); });
+      }
+      veille = setInterval(function(){ if (document.hidden) return; if (Date.now() - debut > 10 * 60 * 1000){ arret(); return; } verifier(); }, 6000);
+    }
+
+    function mes(){
+      api({ q:'?mes=1' }).then(function(r){ return r.json(); }).then(function(d){
+        var e = d.envoyes || [];
+        $('mes').innerHTML = e.length ? e.map(function(x){
+          var st = x.statut === 'ouvert' ? '<span class="st ok">Ouvert par ' + esc(x.aPrenom) + ' ✓</span>' : x.statut === 'livre' ? '<span class="st bleu">Livré · pas encore ouvert</span>' : x.statut === 'paye' ? '<span class="st bleu">Payé · livraison le ' + esc(jolie(x.livraisonLe)) + '</span>' : x.statut === 'en_attente_paiement' ? '<span class="st att">En attente de paiement</span>' : '<span class="st non">' + (x.statut === 'refuse' ? 'Dépôt non trouvé' : 'Annulé') + '</span>';
+          return '<div class="card" style="margin-top:10px"><div style="font-weight:700;font-size:14px;margin-bottom:6px">Pour ' + esc(x.aPrenom) + '</div>' + st + ' <span class="mini">· ' + fmt(x.montantAttendu) + ' FCFA · ' + esc(x.referencePaiement) + '</span>' + (['paye', 'livre', 'ouvert'].indexOf(x.statut) >= 0 ? ' <a href="voeu.html?o=' + x.id + '" style="font-size:12.5px;font-weight:700;color:var(--coral)">Voir la carte</a>' : '') + '</div>';
+        }).join('') : '<div class="note">Tu n\'as encore offert aucun vœu.</div>';
+        var rc = d.recus || [];
+        $('recus').innerHTML = rc.length ? rc.map(function(x){ return '<div class="card" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b style="font:800 14px \'Sora\',Arial,sans-serif">De la part de ' + esc(x.de) + '</b><div class="mini">' + (x.ouvert ? 'Déjà ouvert' : 'Pas encore ouvert 🎁') + '</div></div><a class="btn" style="text-decoration:none" href="voeu.html?o=' + x.id + '">' + (x.ouvert ? 'Revoir' : 'Ouvrir') + '</a></div>'; }).join('') : '<div class="note">Aucun vœu reçu pour le moment.</div>';
+      }).catch(function(){});
+    }
+    charger(); mes();
+  }
+
+  /* =================== MODE CARTE =================== */
+  function carte(id){
+    document.body.classList.add('carte'); $('vueCarte').hidden = false;
+    if (!token){ $('carteEtat').innerHTML = 'Connecte-toi à KOMYO pour ouvrir ton message.<br><a href="inscription.html?mode=login" style="color:#ffe27a;font-weight:800">Se connecter</a>'; return; }
+    var data = null, audioUrl = null, lecteur = null, musique = null;
+    api({ q:'?ouvrir=' + id }).then(function(r){ return r.json().then(function(d){ return { ok:r.ok, d:d }; }); }).then(function(res){
+      if (!res.ok){ $('carteEtat').textContent = res.d.error || 'Ce message est introuvable.'; return; }
+      data = res.d;
+      $('carteEtat').hidden = true;
+      if (data.estDestinataire){ $('env').hidden = false; $('touche').hidden = false; $('env').addEventListener('click', ouvrir); }
+      else { ouvrir(); }   // celui qui a offert le vœu voit directement la carte
+    }).catch(function(){ $('carteEtat').textContent = 'Connexion interrompue. Réessaie dans un instant.'; });
+
+    function ouvrir(){
+      $('env').classList.add('ouverte'); $('touche').hidden = true;
+      setTimeout(function(){ $('env').hidden = true; montrer(); }, 700);
+    }
+    function montrer(){
+      var prenom = data.prenom;
+      $('pTitre').textContent = 'Joyeux anniversaire ' + prenom + ' !';
+      $('pDe').textContent = data.estDestinataire ? 'De la part de ' + data.de : 'Message pour ' + prenom;
+      avatar($('pAv'), data.de, data.photoUrl);
+      $('pMot').textContent = data.message || '';
+      $('pMot').hidden = !data.message;
+      $('pKeydou').textContent = 'Avec la voix de Keydou · KOMYO, le monde en mouvement';
+      $('papier').hidden = false; $('btnMerci').hidden = !data.estDestinataire;
+      confettis(); jouer();
+      $('btnRejouer').addEventListener('click', function(){ confettis(); jouer(); });
+    }
+
+    /* --- la voix : fichier fabriqué par le serveur, sinon voix du téléphone --- */
+    function texteVoix(){
+      var e = data.de, p = data.prenom;
+      return 'Bonjour ' + p + ' ! Ce message est de la part de ' + e + '. Joyeux anniversaire ' + p + ' ! Que cette nouvelle année de vie t\'apporte la santé, la joie, et de très belles surprises. ' + e + ' pense à toi aujourd\'hui, et toute l\'équipe de KOMYO te souhaite une merveilleuse journée.';
+    }
+    function arreter(){
+      try { if (lecteur){ lecteur.pause(); lecteur = null; } } catch (e) {}
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      try { if (musique){ musique.stop(); musique = null; } } catch (e) {}
+    }
+    function jouer(){
+      arreter();
+      if (data.audio){
+        var charge = audioUrl ? Promise.resolve(audioUrl) : fetch(API + '?audio=' + id, { headers:{ 'Authorization':'Bearer ' + token } }).then(function(r){ if (!r.ok) throw new Error('audio'); return r.blob(); }).then(function(b){ audioUrl = URL.createObjectURL(b); return audioUrl; });
+        charge.then(function(u){
+          lecteur = new Audio(u); lecteur.onended = function(){ chanson(); };
+          return lecteur.play();
+        }).catch(function(){ lireTexte(); });
+      } else { lireTexte(); }
+    }
+    function lireTexte(){
+      try {
+        if (!window.speechSynthesis) { chanson(); return; }
+        var u = new SpeechSynthesisUtterance(texteVoix()); u.lang = 'fr-FR'; u.rate = 0.95; u.pitch = 1.1;
+        var vx = window.speechSynthesis.getVoices().filter(function(v){ return /^fr/i.test(v.lang); });
+        var f = vx.filter(function(v){ return /female|femme|amelie|audrey|marie|thomas|google/i.test(v.name); })[0] || vx[0];
+        if (f) u.voice = f;
+        u.onend = function(){ chanson(); };
+        window.speechSynthesis.speak(u);
+      } catch (e) { chanson(); }
+    }
+    /* --- la musique : la chanson de Carry si elle est déposée, sinon une boîte à musique douce --- */
+    function chanson(){
+      fetch('assets/audio/voeu/chanson.mp3', { method:'HEAD' }).then(function(r){
+        if (!r.ok || !/audio/.test(r.headers.get('content-type') || '')) throw new Error('absent');
+        lecteur = new Audio('assets/audio/voeu/chanson.mp3'); lecteur.volume = 0.8; return lecteur.play();
+      }).catch(function(){ boiteAMusique(); });
+    }
+    function boiteAMusique(){
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        var ctx = new AC(), t0 = ctx.currentTime + 0.1, tempo = 0.52;
+        // Air traditionnel « Joyeux anniversaire » (domaine public), en do majeur.
+        var F = { C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392, A4:440, B4:493.88, C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99 };
+        var air = [['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',1],['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',2]];
+        var t = t0, nodes = [];
+        air.forEach(function(n){
+          var o = ctx.createOscillator(), g = ctx.createGain(), o2 = ctx.createOscillator();
+          o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = F[n[0]]; o2.frequency.value = F[n[0]] * 2;
+          var d = n[1] * tempo;
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d * 1.7);
+          o.connect(g); o2.connect(g); g.connect(ctx.destination);
+          o.start(t); o2.start(t); o.stop(t + d * 1.8); o2.stop(t + d * 1.8); nodes.push(o, o2);
+          t += d;
+        });
+        musique = { stop: function(){ try { ctx.close(); } catch (e) {} } };
+      } catch (e) {}
+    }
+    window.addEventListener('pagehide', arreter);
+
+    /* --- confettis (sauf si le téléphone demande moins d'animations) --- */
+    function confettis(){
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var c = $('confetti'), x = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight;
+      var couleurs = ['#ffe27a', '#ff6b4a', '#ffffff', '#e8a93d', '#ff8fb1', '#8be0b0'], p = [];
+      for (var i = 0; i < 110; i++) p.push({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.6, r: 4 + Math.random() * 5, vy: 1.6 + Math.random() * 2.6, vx: -1 + Math.random() * 2, a: Math.random() * 6, va: -.15 + Math.random() * .3, c: couleurs[i % couleurs.length] });
+      var fin = Date.now() + 5200;
+      (function boucle(){
+        x.clearRect(0, 0, c.width, c.height);
+        p.forEach(function(q){ q.x += q.vx; q.y += q.vy; q.a += q.va; x.save(); x.translate(q.x, q.y); x.rotate(q.a); x.fillStyle = q.c; x.fillRect(-q.r, -q.r / 2, q.r * 2, q.r); x.restore(); });
+        if (Date.now() < fin) requestAnimationFrame(boucle); else x.clearRect(0, 0, c.width, c.height);
+      })();
+    }
+  }
+})();
+</script>
+</body>
+</html>
