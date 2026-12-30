@@ -111,11 +111,13 @@
     if (ios && safari) return { titre: 'Sur iPhone / iPad (Safari)', li: [
       'Touche <b>Partager</b> ⬆️ (carré avec une flèche, en bas de l\'écran)',
       'Fais défiler et choisis <b>Sur l\'écran d\'accueil</b> ➕',
-      'Touche <b>Ajouter</b> : KOMYO est sur ton écran !' ] };
+      'Touche <b>Ajouter</b> : KOMYO est sur ton écran !',
+      'Ouvre KOMYO depuis l\'icône et connecte-toi avec <b>le même numéro et le même code PIN</b> (l\'iPhone garde l\'application séparée de Safari)' ] };
     if (ios) return { titre: 'Sur iPhone / iPad (' + (chromeIos ? 'Chrome' : firefox ? 'Firefox' : 'ce navigateur') + ')', li: [
       'Touche <b>Partager</b> ⬆️ (dans la barre d\'adresse ou le menu <b>•••</b>)',
       'Choisis <b>Sur l\'écran d\'accueil</b> ➕ (sinon ouvre cette page dans Safari)',
-      'Touche <b>Ajouter</b> : KOMYO est sur ton écran !' ] };
+      'Touche <b>Ajouter</b> : KOMYO est sur ton écran !',
+      'Ouvre KOMYO depuis l\'icône et connecte-toi avec <b>le même numéro et le même code PIN</b>' ] };
     if (android) return { titre: 'Sur Android' + (firefox ? ' (Firefox)' : ''), li: [
       'Touche le menu <b>⋮</b> du navigateur, puis <b>Installer l\'application</b> (ou <b>Ajouter à l\'écran d\'accueil</b>)',
       'Rien de tel ? Touche <b>Partager…</b> et cherche <b>Ajouter à l\'écran d\'accueil</b>',
@@ -140,6 +142,9 @@
 
   function peutAfficher(){
     if (ls(K_DONE) === '1' || dejaApp()) return false;
+    // Pages de formulaire (inscription, connexion) : la carte ne doit jamais recouvrir les champs ni le bouton « Valider ».
+    // Elle s'affichera sur la page suivante, une fois le compte créé.
+    if (document.documentElement.hasAttribute('data-komyo-sans-carte')) return false;
     if (ss(K_SESSION) === '1') return false;
     var t = parseInt(ls(K_LATER) || '0', 10);
     if (t && Date.now() - t < REPORT) return false;
@@ -155,6 +160,12 @@
   // Pas d'événement d'installation au bout de quelques secondes : appareil sans installation automatique.
   window.addEventListener('load', function(){
     setTimeout(function(){ if (!evt && explicable()) planifier(); }, ATTENTE_EVT);
+  });
+
+  // Si quelqu'un touche un champ de saisie pendant que la carte est ouverte (clavier de l'iPhone), on la range tout de suite.
+  document.addEventListener('focusin', function(ev){
+    var t = ev.target;
+    if (box && t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) fermer(true);
   });
 
   var css =
