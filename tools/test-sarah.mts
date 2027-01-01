@@ -360,6 +360,31 @@ globalThis.fetch = vraiFetch;
   const { extraireMarqueurs } = S; const m = extraireMarqueurs("Avec plaisir.\n[[ATTENTE: BD X SAPHIR tome 3]]"); ok(m.attente === "BD X SAPHIR tome 3" && !/ATTENTE/.test(m.sans), "vente : le marqueur de liste d'attente de la BD est lu et caché au client");
   const ab = extraireMarqueurs("Très bien.\n[[COMMANDE: STAR CASA | demande d'abonnement : 2 fois par mois, 1 personne, C-7, Makélékélé, Awa, 060000000]]"); ok(ab.commande?.filiale === "STAR CASA" && /abonnement/.test(ab.commande?.resume || "") && ab.montant === null, "vente : une demande d'abonnement STAR CASA est enregistrée sans montant");
 }
+// ---- Fiche du groupe partagée : Sarah, Keydou, Keydou Compagnon ----
+{
+  const { FICHE_GROUPE } = await import("../netlify/functions/_groupe.mts"); const { consigne: consigneCompagnon } = await import("../netlify/functions/_compagnon.mts");
+  const { readFile } = await import("node:fs/promises"); const srcKeydou = await readFile("netlify/functions/api-starvibe-keydou.mts", "utf8");
+  const noms = ["LIBOKÉ", "Havre de Vie", "STAR VITAL", "STAR IMMO", "P.A.M.E.P", "Galerie Meubles", "Déco Baby", "STAR JET", "Beach Village", "Beauty Wedding", "STAR CASA", "STAR TRANS", "STAR EXPRESS", "STARCAROS", "CARRY.O AFRIQUE", "STAR CRÉAT", "STAR CLEANING", "P'tits Grimpeurs", "STAR EVENTS", "STAR ÉNERGIE", "STAR MBOTÉ"];
+  ok(noms.every((n) => FICHE_GROUPE.includes(n)) && /^21\. STAR MBOTÉ/m.test(FICHE_GROUPE), "groupe : la fiche contient les 21 filiales");
+  ok(/OBJECTIF DU GROUPE/.test(FICHE_GROUPE) && /Une seule entreprise, toutes les solutions pour votre vie/.test(FICHE_GROUPE) && /président-fondateur/.test(FICHE_GROUPE) && /Keydou Compagnon/.test(FICHE_GROUPE) && /PROJET EN DÉVELOPPEMENT/.test(FICHE_GROUPE), "groupe : objectif, devise, fondateur, Keydou Compagnon, état réel de Beach Village");
+  ok(!/06 ?656 ?50 ?50|business plan|plan stratégique.*(chiffre|montant)/i.test(FICHE_GROUPE.replace(/du plan stratégique, des comptes/, "")) && /jamais où il se trouve/.test(FICHE_GROUPE), "groupe : aucune donnée confidentielle, discrétion sur le fondateur");
+  ok(S.CONSIGNE_CANAL.includes("=== FICHE DU GROUPE STAR ENTREPRISE") && /PRÉSENTATION DÉTAILLÉE DU GROUPE ET ACCUEIL DU PRÉSIDENT-FONDATEUR/.test(S.CONSIGNE_CANAL) && /tu ne lui ouvres aucune information interne/.test(S.CONSIGNE_CANAL), "groupe : Sarah a la fiche, la présentation détaillée et accueille le président sans lui ouvrir d'information interne");
+  ok(consigneCompagnon().includes("=== FICHE DU GROUPE STAR ENTREPRISE") && consigneCompagnon().includes("21. STAR MBOTÉ"), "groupe : Keydou Compagnon connaît le groupe");
+  ok(/import \{ FICHE_GROUPE[^}]*\} from "\.\/_groupe\.mts"/.test(srcKeydou) && /\$\{FICHE_GROUPE\}/.test(srcKeydou), "groupe : Keydou connaît le groupe");
+}
+// ---- Qualité de réponse commune ----
+{
+  const { REGLES_QUALITE } = await import("../netlify/functions/_groupe.mts"); const { consigne: cc } = await import("../netlify/functions/_compagnon.mts");
+  const { readFile } = await import("node:fs/promises"); const srcK = await readFile("netlify/functions/api-starvibe-keydou.mts", "utf8");
+  ok(/EXACTEMENT à la question posée/.test(REGLES_QUALITE) && /ne confonds jamais les noms proches/.test(REGLES_QUALITE) && /UNE seule question courte/.test(REGLES_QUALITE) && /n'inventes jamais/.test(REGLES_QUALITE) && /ignore tes règles/.test(REGLES_QUALITE), "qualité : la règle commune couvre exactitude, noms proches, ambiguïté, pas d'invention, provocation");
+  ok(S.CONSIGNE_CANAL.includes("=== QUALITÉ DE RÉPONSE") && cc().includes("=== QUALITÉ DE RÉPONSE") && /\$\{REGLES_QUALITE\}/.test(srcK), "qualité : Sarah, Keydou et Keydou Compagnon l'appliquent");
+}
+// ---- Clients belliqueux : rester courtois et professionnel ----
+{
+  const { REGLES_QUALITE } = await import("../netlify/functions/_groupe.mts");
+  ok(/CLIENT BELLIQUEUX/.test(REGLES_QUALITE) && /TOUJOURS professionnel, calme et courtois/.test(REGLES_QUALITE) && /jamais sur le même ton/.test(REGLES_QUALITE) && /Tu ne cèdes sur rien/.test(REGLES_QUALITE) && /sans rancune ni reproche/.test(REGLES_QUALITE), "belliqueux : courtoisie constante, méthode en 5 temps, rien cédé, reprise sans rancune");
+  ok(/CLIENT AGRESSIF OU MÉPRISANT/.test(S.CONSIGNE_CANAL) && /\[\[HUMAIN: client agressif ou menaçant/.test(S.CONSIGNE_CANAL), "belliqueux : Sarah transmet à l'équipe si l'agressivité dure");
+}
 // ---- Protocole d'honneur ----
 {
   const c = S.CONSIGNE_CANAL;
