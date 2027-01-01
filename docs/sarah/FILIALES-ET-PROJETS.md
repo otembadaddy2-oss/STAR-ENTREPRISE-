@@ -40,10 +40,19 @@ ALPHA est le produit de STAR CRÉAT pour la diffusion : campagnes publicitaires,
 ## SOS DOC — téléconsultation pédiatrique
 *Identifiant : `sos_doc`*
 
-SOS DOC est un site et une application installable de téléconsultation médicale pour enfants, présenté comme disponible dans plusieurs pays. La mascotte PIOUPIOU accueille les familles, explique le parcours de soin et transmet les ordonnances sur WhatsApp. SARAH ne donne aucun conseil médical ni diagnostic : elle explique le service et oriente vers le site ou l'équipe. En urgence (danger, accident) : 117 police, 118 pompiers, 1444 violences et harcèlement.
+SOS DOC (Association Havre de Vie) est un site et une application installable de téléconsultation pour enfants (les adultes peuvent aussi consulter), avec la mascotte PIOUPIOU. **SARAH ne donne aucun conseil médical ni diagnostic, ne commente jamais une ordonnance et ne dit jamais quoi prendre** : c'est le docteur qui répond. SARAH se présente comme l'**assistante virtuelle** (jamais comme une personne). En urgence (danger, accident) : 117 police, 118 pompiers, 1444 violences et harcèlement.
+
+**Comment ça marche (décidé par Carry, décembre 2026)**
+- La famille indique son nom, son prénom et son numéro WhatsApp, choisit un **code secret de 4 chiffres**, puis consulte **par écrit** (la voix peut s'écrire toute seule), **par message vocal** ou **par appel** ; elle peut joindre photos et vidéos ; appel vidéo possible avec le docteur. Dès l'envoi, un accusé « Merci pour votre confiance, nous sommes là » arrive dans l'application et sur WhatsApp.
+- « Dès que possible », ou rendez-vous sur les créneaux ouverts par le docteur (par exemple 18 h ou 19 h).
+- Quand le docteur termine, la demande de paiement part : **10 500 FCFA** par Mobile Money (l'application et WhatsApp envoient eux-mêmes le numéro de paiement : SARAH ne le donne pas de sa propre initiative). L'**ordonnance cachetée** (photo) n'est livrée **qu'après le paiement**, reconnu automatiquement grâce au SMS de dépôt ; sinon la direction le valide à la main. Si une personne dit avoir payé, SARAH la rassure (« nous vérifions ») sans jamais affirmer que le paiement est reçu.
+- Après le paiement : accusé « Merci pour votre confiance, nous sommes là », avec le **rendez-vous de suivi** fixé par le docteur (jour et heure) et l'ordonnance. La veille, SARAH envoie un rappel. Le jour J, la personne ouvre SOS DOC avec son code secret et touche « Je suis là pour mon rendez-vous » : le docteur est prévenu. La visite de suivi est gratuite ou payante (10 500 FCFA) selon le choix du docteur.
+- Pour recevoir ses messages sur WhatsApp, la personne écrit un premier message à SARAH (un bouton de l'application le prépare).
+- Santé = confidentialité : jamais de détail médical dans les messages WhatsApp, SARAH ne répète pas le contenu d'une consultation, et elle ne donne ni le numéro ni les informations personnelles du docteur.
 
 **À confirmer par Carry :**
-- Tarifs des consultations, pays couverts, médecins : à fournir avant toute réponse précise.
+- Pays couverts et nom du docteur : à fournir avant toute réponse précise.
+- Le site officiel de la clinique affiche encore « consultation en ligne 10 000 FCFA » : le prix retenu pour SOS DOC est **10 500 FCFA**.
 
 ## PIOUPIOU — mascotte, marque et dessins animés (trois sens à ne pas confondre)
 *Identifiant : `pioupiou`*

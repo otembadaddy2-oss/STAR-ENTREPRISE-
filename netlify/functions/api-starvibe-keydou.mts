@@ -27,6 +27,7 @@ import annuaireCanada from "./keydou-annuaire-canada-2026.json";
 import annuaireAbidjan from "./keydou-annuaire-abidjan-lot1.json";
 import urgences from "./keydou-urgences.json";
 import { validerVoeuPaye } from "./_voeux.mts";
+import { validerPaiement as validerPaiementSosdoc } from "./_sosdoc.mts";   // SOS DOC : consultation payée → ordonnance livrée
 import { vapidKeys, smsSecret, checkSmsSecret, decisionToken, checkDecisionToken, pushAll, parseSms, last9 } from "./_push.mts";
 
 const ORG = "star_vibe";
@@ -292,6 +293,11 @@ async function validerDepot(sql: any, kind: string, id: number, methode: string,
     if (r.length) await recuAbonnement(sql, id);
     return { ok: r.length > 0, statut: r.length ? "actif" : "deja_traite" };
   }
+  if (kind === "sosdoc") {
+    // SOS DOC (10 500 FCFA) : consultation payée → l'ordonnance cachetée est livrée, l'accusé WhatsApp part avec le rendez-vous de suivi.
+    const v = await validerPaiementSosdoc(sql, id, methode, reference);
+    return { ok: v.ok, statut: v.statut };
+  }
   if (kind === "voeu") {
     // Vœu d'anniversaire (500 FCFA) : payé, reçu émis, livré tout de suite si l'anniversaire est aujourd'hui ou passé, sinon le jour J.
     const v = await validerVoeuPaye(sql, id, methode, reference);
@@ -320,6 +326,10 @@ async function validerDepot(sql: any, kind: string, id: number, methode: string,
 async function refuserDepot(sql: any, kind: string, id: number): Promise<{ ok: boolean }> {
   if (kind === "abo") {
     const r = (await sql`UPDATE starvibe_subscriptions SET statut = 'paiement_invalide', updated_at = now() WHERE id = ${id} AND statut = 'en_attente_paiement' RETURNING id`) as unknown[];
+    return { ok: r.length > 0 };
+  }
+  if (kind === "sosdoc") {
+    const r = (await sql`UPDATE sosdoc_consults SET paiement = 'demande', declare_le = NULL WHERE id = ${id} AND paiement IN ('demande', 'declare') RETURNING id`) as unknown[];
     return { ok: r.length > 0 };
   }
   if (kind === "voeu") {
@@ -496,7 +506,7 @@ async function creerDemande(sql: any, accountId: number, body: Record<string, un
   return { body: { demande: toApi(rows[0]), paiement: cfg.carte ? { mode: "carte", montantTxt: cfg.montantTxt, lien } : { mode: "mobile_money", montantTxt: cfg.montantTxt } }, status: 201 };
 }
 
-const KIND_LABEL: Record<string, string> = { keydou: "Keydou", abo: "Abonnement KOMYO", pub: "Annonce", voeu: "Vœu d'anniversaire" };
+const KIND_LABEL: Record<string, string> = { keydou: "Keydou", abo: "Abonnement KOMYO", pub: "Annonce", voeu: "Vœu d'anniversaire", sosdoc: "Consultation SOS DOC" };
 
 // Notification "Valider le dépôt ?" avec boutons Oui / Non sur le téléphone du staff.
 // deno-lint-ignore no-explicit-any
@@ -629,7 +639,18 @@ export default async (req: Request, _context: Context) => {
         SELECT v.id, a.telephone FROM starvibe_voeux v JOIN starvibe_accounts a ON a.id = v.de_account
         WHERE v.statut = 'en_attente_paiement' AND v.montant_attendu = ${p.montant} AND v.created_at > now() - interval '48 hours'
       `) as { id: number; telephone: string }[];
+      // SOS DOC : consultations terminées dont le paiement de 10 500 FCFA est demandé (ou déclaré par la famille) ; le numéro payeur est comparé sans jamais stocker de numéro en clair.
+      let sd: { id: number; byPhone: boolean }[] = [];
+      try {
+        const { ensureSosdoc, empreinteTel } = await import("./_sosdoc.mts"); await ensureSosdoc();
+        const lignes = (await sql`
+          SELECT c.id, c.payeur_num, pa.tel_hash FROM sosdoc_consults c JOIN sosdoc_patients pa ON pa.id = c.patient_id
+          WHERE c.paiement IN ('demande', 'declare') AND c.prix = ${p.montant} AND c.terminee_le > now() - interval '7 days'
+        `) as { id: number; payeur_num: string; tel_hash: string }[];
+        sd = lignes.map((r) => ({ id: r.id, byPhone: !!p.numero && (empreinteTel(p.numero) === r.tel_hash || (!!r.payeur_num && last9(r.payeur_num) === last9(p.numero))) }));
+      } catch (e) { console.error("sms sosdoc", e); }
       const cands = [
+        ...sd.map((r) => ({ kind: "sosdoc", id: r.id, byRef: false, byPhone: r.byPhone })),
         ...kd.map((r) => ({ kind: "keydou", id: r.id, byRef: p.reference === r.id, byPhone: !!p.numero && (last9(r.numero_paiement) === last9(p.numero) || last9(r.telephone) === last9(p.numero)) })),
         ...ab.map((r) => ({ kind: "abo", id: r.id, byRef: false, byPhone: !!p.numero && last9(r.telephone) === last9(p.numero) })),
         ...pb.map((r) => ({ kind: "pub", id: r.id, byRef: false, byPhone: !!p.numero && last9(r.telephone) === last9(p.numero) })),
@@ -639,7 +660,7 @@ export default async (req: Request, _context: Context) => {
       const byRef = sure.filter((c) => c.byRef);
       let unique = byRef.length === 1 ? byRef : (sure.length === 1 ? sure : []);
       // Plusieurs demandes d'abonnement identiques du même numéro (le client a touché plusieurs fois « Choisir ») : la plus récente compte.
-      if (!unique.length && sure.length > 1 && sure.every((c) => c.kind !== "keydou" && c.kind !== "voeu" && c.kind === sure[0].kind)) unique = [sure.reduce((a, b) => (b.id > a.id ? b : a))];
+      if (!unique.length && sure.length > 1 && sure.every((c) => c.kind !== "keydou" && c.kind !== "voeu" && c.kind !== "sosdoc" && c.kind === sure[0].kind)) unique = [sure.reduce((a, b) => (b.id > a.id ? b : a))];
       // Plusieurs vœux d'anniversaire en attente du même payeur : un dépôt de 500 FCFA règle le plus ancien (les autres attendent leur propre dépôt).
       if (!unique.length && sure.length > 1 && sure.every((c) => c.kind === "voeu")) unique = [sure.reduce((a, b) => (b.id < a.id ? b : a))];
       // Repli : le client a payé depuis un autre numéro. Si UNE SEULE demande de ce montant attend

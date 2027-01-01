@@ -46,6 +46,9 @@ Source : catalogue officiel de la galerie en ligne (page `www.starentreprise.com
 ## Bandes dessinées et univers X SAPHIR
 - Les créations X SAPHIR (scénarios, bandes dessinées, ARENA) : Sarah les présente avec ce qui est écrit dans ses fiches. **Aucun prix n'est publié à ce jour** : elle dit que l'équipe confirme le tarif, tant que la direction n'a pas écrit les prix dans la console (carte « Prix et consignes »).
 - La version BD du livre « De l'Ombre à la Lumière » est vendue **10 550 FCFA** (voir plus haut).
+- **BD X SAPHIR, tomes 1 à 10** : prix et disponibilité de chaque tome **non confirmés à ce jour**. Sarah présente l'univers, ne fixe aucun prix, ne dit pas qu'un tome est disponible et ne calcule aucun pack ; elle propose de prévenir le client dès la mise en vente (liste d'attente, seulement s'il répond OUI). Dès que la direction a écrit prix et disponibilité dans la console, elle procède comme pour le livre : tome(s), nom, téléphone, montant exact, paiement reconnu, **puis** livraison du PDF.
+- **Principe de vente de Sarah** : elle ne vend pas elle-même, elle conseille et oriente ; l'achat passe par le système de paiement validé ; le livre, la BD ou tout produit numérique n'est remis qu'**après** le paiement reconnu, jamais avant.
+- **STAR CASA, demande d'abonnement** : aucune formule d'abonnement ni aucun prix n'est défini à ce jour. Sarah recueille la fréquence, le nombre de personnes, les coiffures, l'adresse, le nom et le téléphone, enregistre une commande « demande d'abonnement » et dit que l'équipe confirme la formule et le tarif avant la première prestation.
 
 ## À retenir
 Quand la direction publie un nouveau prix dans la console, il **remplace** ce qui est écrit ici.
