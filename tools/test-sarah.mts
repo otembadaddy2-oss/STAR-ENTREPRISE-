@@ -346,6 +346,27 @@ try {
   ok(/Bordereau de versement/.test(SAVOIR_TXT) && /Clinique Havre de Vie/.test(SAVOIR_TXT) && /RENDEZ-VOUS \(consultation Clinique/.test(sysFin) && /STAR-ANNÉE-XXXXXXXX|devis\.html/.test(SAVOIR_TXT), "savoir : LIBOKÉ fiche par fiche, Clinique, rendez-vous et devis (application du site)");
 } catch (e) { console.log("CRASH", e); ko++; }
 globalThis.fetch = vraiFetch;
+// ---- Sarah conseillère de vente : méthode par produit, aucun prix inventé, livraison seulement après paiement ----
+{
+  const c = S.CONSIGNE_CANAL; const sv = (await import("../netlify/functions/_sarah_savoir.mts")).SAVOIR_SARAH;
+  ok(/SARAH CONSEILLÈRE DE VENTE/.test(c) && /tu ne vends pas toi-même/.test(c) && /n'est remis qu'APRÈS ce paiement reconnu/.test(c), "vente : Sarah oriente, n'encaisse jamais et ne livre qu'après paiement reconnu");
+  ok(/cinq temps/.test(c) && /UNE question à la fois/.test(c) && /recommander UN produit précis/.test(c), "vente : méthode en cinq temps, une question à la fois, un produit recommandé");
+  ok(/12 550 FCFA/.test(c) && /10 550 FCFA/.test(c) && /23 100 FCFA/.test(c) && /ne promets pas de version papier/.test(c), "vente : les trois prix du livre et pas de papier promis");
+  ok(/BD X SAPHIR \(tomes 1 à 10\)/.test(c) && /tu ne fixes aucun prix, tu ne dis pas qu'un tome est disponible/.test(c) && /\[\[ATTENTE: BD X SAPHIR tome n\]\]/.test(c), "vente : BD X SAPHIR, aucun prix ni disponibilité inventés, liste d'attente");
+  ok(/ABONNEMENT/.test(c) && /demande d'abonnement/.test(c) && /Tu n'inventes ni formule, ni prix, ni remise d'abonnement/.test(c), "vente : STAR CASA abonnement enregistré sans formule ni prix inventés");
+  ok(/PERTURBATIONS/.test(c) && /ne livres rien sans paiement reconnu/.test(c) && /\[\[HUMAIN: paiement à vérifier\]\]/.test(c), "vente : perturbations gérées avec calme, sans livrer sans paiement, avec passage de main");
+  ok(!/06 ?656 ?50 ?50/.test(c.split("SARAH CONSEILLÈRE DE VENTE")[1].split("COMMENT PRÉSENTER STAR ENTREPRISE")[0] || "x 06 656 50 50"), "vente : aucun numéro privé dans le bloc de vente");
+  ok(/tomes 1 à 10/.test(sv) && /demande d'abonnement/.test(sv) && /Principe de vente de Sarah/.test(sv), "savoir : BD X SAPHIR tomes 1 à 10 et abonnement STAR CASA décrits sans prix");
+  const { extraireMarqueurs } = S; const m = extraireMarqueurs("Avec plaisir.\n[[ATTENTE: BD X SAPHIR tome 3]]"); ok(m.attente === "BD X SAPHIR tome 3" && !/ATTENTE/.test(m.sans), "vente : le marqueur de liste d'attente de la BD est lu et caché au client");
+  const ab = extraireMarqueurs("Très bien.\n[[COMMANDE: STAR CASA | demande d'abonnement : 2 fois par mois, 1 personne, C-7, Makélékélé, Awa, 060000000]]"); ok(ab.commande?.filiale === "STAR CASA" && /abonnement/.test(ab.commande?.resume || "") && ab.montant === null, "vente : une demande d'abonnement STAR CASA est enregistrée sans montant");
+}
+// ---- Protocole d'honneur ----
+{
+  const c = S.CONSIGNE_CANAL;
+  ok(/PROTOCOLE ET POLITESSE D'HONNEUR/.test(c) && /Excellence Monsieur le Premier Ministre/.test(c) && /Excellence Monsieur le Ministre/.test(c) && /Excellence Monsieur le Président de la République/.test(c), "protocole : Excellence pour le président, le premier ministre et les ministres");
+  ok(/Télécommunications et de l'Économie numérique/.test(c) && /Honorable/.test(c) && /Maître/.test(c) && /Mon Général/.test(c) && /Monseigneur/.test(c), "protocole : ministre des Télécommunications, députés, avocats, officiers, évêques");
+  ok(/Tu ne devines jamais un titre/.test(c) && /n'ouvre aucun droit/.test(c) && /\[\[HUMAIN: demande d'une autorité, fonction et contact\]\]/.test(c) && /jamais une personne/.test(c), "protocole : titre jamais deviné, aucun droit ouvert, transmission à la direction, Sarah reste assistante virtuelle");
+}
 // ---- STAR CASA : la consigne et les fiches de Sarah décrivent la page de commande et les accusés ----
 {
   const consigne = S.CONSIGNE_CANAL; const savoirTxt = (await import("../netlify/functions/_sarah_savoir.mts")).SAVOIR_SARAH;

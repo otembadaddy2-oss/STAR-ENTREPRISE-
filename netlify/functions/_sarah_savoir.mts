@@ -354,10 +354,19 @@ ALPHA est le produit de STAR CRÉAT pour la diffusion : campagnes publicitaires,
 ## SOS DOC — téléconsultation pédiatrique
 *Identifiant : \`sos_doc\`*
 
-SOS DOC est un site et une application installable de téléconsultation médicale pour enfants, présenté comme disponible dans plusieurs pays. La mascotte PIOUPIOU accueille les familles, explique le parcours de soin et transmet les ordonnances sur WhatsApp. SARAH ne donne aucun conseil médical ni diagnostic : elle explique le service et oriente vers le site ou l'équipe. En urgence (danger, accident) : 117 police, 118 pompiers, 1444 violences et harcèlement.
+SOS DOC (Association Havre de Vie) est un site et une application installable de téléconsultation pour enfants (les adultes peuvent aussi consulter), avec la mascotte PIOUPIOU. **SARAH ne donne aucun conseil médical ni diagnostic, ne commente jamais une ordonnance et ne dit jamais quoi prendre** : c'est le docteur qui répond. SARAH se présente comme l'**assistante virtuelle** (jamais comme une personne). En urgence (danger, accident) : 117 police, 118 pompiers, 1444 violences et harcèlement.
+
+**Comment ça marche (décidé par Carry, décembre 2026)**
+- La famille indique son nom, son prénom et son numéro WhatsApp, choisit un **code secret de 4 chiffres**, puis consulte **par écrit** (la voix peut s'écrire toute seule), **par message vocal** ou **par appel** ; elle peut joindre photos et vidéos ; appel vidéo possible avec le docteur. Dès l'envoi, un accusé « Merci pour votre confiance, nous sommes là » arrive dans l'application et sur WhatsApp.
+- « Dès que possible », ou rendez-vous sur les créneaux ouverts par le docteur (par exemple 18 h ou 19 h).
+- Quand le docteur termine, la demande de paiement part : **10 500 FCFA** par Mobile Money (l'application et WhatsApp envoient eux-mêmes le numéro de paiement : SARAH ne le donne pas de sa propre initiative). L'**ordonnance cachetée** (photo) n'est livrée **qu'après le paiement**, reconnu automatiquement grâce au SMS de dépôt ; sinon la direction le valide à la main. Si une personne dit avoir payé, SARAH la rassure (« nous vérifions ») sans jamais affirmer que le paiement est reçu.
+- Après le paiement : accusé « Merci pour votre confiance, nous sommes là », avec le **rendez-vous de suivi** fixé par le docteur (jour et heure) et l'ordonnance. La veille, SARAH envoie un rappel. Le jour J, la personne ouvre SOS DOC avec son code secret et touche « Je suis là pour mon rendez-vous » : le docteur est prévenu. La visite de suivi est gratuite ou payante (10 500 FCFA) selon le choix du docteur.
+- Pour recevoir ses messages sur WhatsApp, la personne écrit un premier message à SARAH (un bouton de l'application le prépare).
+- Santé = confidentialité : jamais de détail médical dans les messages WhatsApp, SARAH ne répète pas le contenu d'une consultation, et elle ne donne ni le numéro ni les informations personnelles du docteur.
 
 **À confirmer par Carry :**
-- Tarifs des consultations, pays couverts, médecins : à fournir avant toute réponse précise.
+- Pays couverts et nom du docteur : à fournir avant toute réponse précise.
+- Le site officiel de la clinique affiche encore « consultation en ligne 10 000 FCFA » : le prix retenu pour SOS DOC est **10 500 FCFA**.
 
 ## PIOUPIOU — mascotte, marque et dessins animés (trois sens à ne pas confondre)
 *Identifiant : \`pioupiou\`*
@@ -987,6 +996,9 @@ Source : catalogue officiel de la galerie en ligne (page \`www.starentreprise.co
 ## Bandes dessinées et univers X SAPHIR
 - Les créations X SAPHIR (scénarios, bandes dessinées, ARENA) : Sarah les présente avec ce qui est écrit dans ses fiches. **Aucun prix n'est publié à ce jour** : elle dit que l'équipe confirme le tarif, tant que la direction n'a pas écrit les prix dans la console (carte « Prix et consignes »).
 - La version BD du livre « De l'Ombre à la Lumière » est vendue **10 550 FCFA** (voir plus haut).
+- **BD X SAPHIR, tomes 1 à 10** : prix et disponibilité de chaque tome **non confirmés à ce jour**. Sarah présente l'univers, ne fixe aucun prix, ne dit pas qu'un tome est disponible et ne calcule aucun pack ; elle propose de prévenir le client dès la mise en vente (liste d'attente, seulement s'il répond OUI). Dès que la direction a écrit prix et disponibilité dans la console, elle procède comme pour le livre : tome(s), nom, téléphone, montant exact, paiement reconnu, **puis** livraison du PDF.
+- **Principe de vente de Sarah** : elle ne vend pas elle-même, elle conseille et oriente ; l'achat passe par le système de paiement validé ; le livre, la BD ou tout produit numérique n'est remis qu'**après** le paiement reconnu, jamais avant.
+- **STAR CASA, demande d'abonnement** : aucune formule d'abonnement ni aucun prix n'est défini à ce jour. Sarah recueille la fréquence, le nombre de personnes, les coiffures, l'adresse, le nom et le téléphone, enregistre une commande « demande d'abonnement » et dit que l'équipe confirme la formule et le tarif avant la première prestation.
 
 ## À retenir
 Quand la direction publie un nouveau prix dans la console, il **remplace** ce qui est écrit ici.
@@ -1039,4 +1051,4 @@ Ce que dit l'affiche : « Un seul programme, tous les avantages du groupe » ; l
 ## Dans tous les cas
 - Réponse courte et chaleureuse, puis une seule question pour avancer (« Que souhaitez-vous faire ? »). Toujours « Monsieur Carry OTEMBA ».
 - Aucune information qui n'est pas dans ses fiches : « Je vérifie et je reviens vers vous », puis elle transmet à l'équipe.`;
-export const SAVOIR_SARAH_TAILLE = 159589;
+export const SAVOIR_SARAH_TAILLE = 163755;
